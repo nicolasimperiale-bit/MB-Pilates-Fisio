@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MB Pilates Fisio</title>
+<meta name="theme-color" content="#f8dbe4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MB Pilates Fisio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calma clínica, como la ficha de una fisio — precisa, cálida, sin ruido
+   IDEA: la ficha de pautas que la profesional entrega: indicado / complementario / evitar
+   PICTURE: el buscador de dolencias con las tres columnas de resultado, arriba de todo
+   COLOUR and TYPE: banda petróleo profundo, blanco, verde-azul para indicado, ámbar complementario, coral para evitar; Outfit + Figtree
+   LAYOUT: banda superior con buscador, chips de dolencias, tres columnas que se apilan en móvil; repositorio debajo */
+:root{color-scheme:light dark;
+--bg:light-dark(#fdf7f9,#150e11);--ink:light-dark(#2b1b22,#f5e9ee);--mute:light-dark(#6f5a63,#bba3ad);
+--band:light-dark(#f8dbe4,#3a2029);--bandink:light-dark(#3b1f2b,#fbe9ef);--card:light-dark(#ffffff,#21161b);--line:light-dark(#f0dde4,#3d2b33);
+--pri:light-dark(#b4476e,#ec98b4);--priink:light-dark(#ffffff,#2a1019);--soft:light-dark(#fcebf1,#2c1a21);
+--ok:light-dark(#0f7a6c,#4cc3b0);--okbg:light-dark(#e3f4f1,#11302c);
+--co:light-dark(#a86a00,#f0b545);--cobg:light-dark(#fbf1dc,#33280f);
+--no:light-dark(#c2412a,#ff8b73);--nobg:light-dark(#fde8e3,#3a1a14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:var(--bandink);padding-bottom:28px}
+header h1{font-size:clamp(30px,4.4vw,46px);font-weight:700}
+header p{margin:8px 0 18px;opacity:.85;max-width:62ch}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.iglink{display:inline-flex;align-items:center;gap:8px;font:600 15px Figtree,sans-serif;color:var(--bandink);text-decoration:none;min-height:44px;padding:0 14px;border-radius:22px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.iglink:hover{background:var(--card)}
+.iglink.foot{color:var(--pri);background:none;padding:0;margin-bottom:6px}
+.ig{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}.ig .dot{fill:currentColor;stroke:none}
+.hclr{min-height:52px}
+.yt{display:inline-flex;align-items:center;gap:8px;margin:4px 0 6px;font:600 15px Figtree,sans-serif;color:#fff;background:#c4302b;text-decoration:none;min-height:44px;padding:0 16px;border-radius:10px}
+.yt svg{width:18px;height:18px;fill:currentColor}
+.ythint{font-size:13px;color:var(--mute);margin:0 0 4px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid color-mix(in srgb,var(--bandink) 30%,transparent);background:transparent;color:var(--bandink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--pri);color:var(--priink);border-color:var(--pri)}
+.search{display:flex;gap:10px;flex-wrap:wrap;position:relative}
+.search input{flex:1 1 260px;font:500 17px Figtree,sans-serif;min-height:52px;padding:0 18px;border-radius:12px;border:1px solid color-mix(in srgb,var(--pri) 25%,transparent);background:var(--card);color:var(--ink)}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.sugg{position:absolute;top:56px;left:0;right:0;background:var(--card);color:var(--ink);border-radius:12px;box-shadow:0 12px 30px #0004;z-index:5;overflow:hidden}
+.sugg button{display:block;width:100%;text-align:left;font:16px Figtree,sans-serif;padding:12px 18px;min-height:44px;border:0;background:none;color:inherit;cursor:pointer}
+.sugg button:hover,.sugg button.act{background:var(--soft)}
+.sugg small{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font:500 14px Figtree,sans-serif;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--bandink) 18%,transparent);background:color-mix(in srgb,var(--card) 65%,transparent);color:var(--bandink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pri);color:var(--priink);border-color:var(--pri)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 16px;border:0;background:none;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rhead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.rhead h2{font-size:clamp(26px,3vw,34px)}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pri);padding:12px 16px;border-radius:10px;margin:0 0 18px;color:var(--mute);max-width:90ch}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.col{border-radius:14px;padding:16px;background:var(--card);border:1px solid var(--line)}
+.col h3{font-size:19px;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.col .sub{font-size:14px;color:var(--mute);margin:0 0 12px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.ok .dot{background:var(--ok)}.co .dot{background:var(--co)}.no .dot{background:var(--no)}
+.ok{border-top:5px solid var(--ok)}.co{border-top:5px solid var(--co)}.no{border-top:5px solid var(--no)}
+.ex{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;padding:10px 10px;border-radius:10px;border:0;background:none;cursor:pointer;min-height:44px}
+.ex:hover{background:var(--bg)}
+.ex b{font-weight:600;display:block}
+.ex span.f{font-size:14px;color:var(--mute)}
+.tag{flex:none;font:600 12px Figtree,sans-serif;padding:3px 8px;border-radius:6px;margin-top:2px;white-space:nowrap}
+.tag.M{background:var(--okbg);color:var(--ok)}.tag.R{background:var(--cobg);color:var(--co)}
+.empty{color:var(--mute);font-size:14px;padding:8px 10px}
+.why{font-size:14px;margin:4px 0 0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.card:hover{border-color:var(--mute)}
+.card h3{font-size:18px;margin:6px 0 4px}
+.card p{margin:0;font-size:14px;color:var(--mute)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.filters input{flex:1 1 220px;font:16px Figtree,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.count{color:var(--mute);font-size:14px}
+dialog{border:0;border-radius:16px;padding:0;max-width:560px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+.dlg{padding:22px}
+.dlg h2{font-size:26px;margin:8px 0 6px}
+.dlg .meta{color:var(--mute);font-size:14px}
+.dlg ul{padding-left:18px;margin:6px 0 12px}
+.dlg h4{margin:14px 0 4px;font:600 15px Figtree,sans-serif}
+.close{float:right;font:600 15px Figtree,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+footer{color:var(--mute);font-size:14px}
+.recent{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:14px;opacity:.9}
+.recent button{font:500 14px Figtree,sans-serif;min-height:32px;padding:0 10px;border-radius:8px;border:0;background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--bandink);cursor:pointer}
+.alayout{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+.form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:8px}
+.form h3{font-size:20px;margin-bottom:4px}
+.form label{font-weight:600;font-size:15px;margin-top:6px}
+.form input,.form textarea,.snote input{font:16px Figtree,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{font:500 14px Figtree,sans-serif;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--pri);color:var(--priink);border-color:var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--pri);color:var(--priink);border-color:var(--pri)}
+.btn.del{color:var(--no)}
+.btn.del.sure{background:var(--no);color:#fff;border-color:var(--no)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.clr{color:var(--no);border-color:currentColor;background:transparent}
+.filebtn{display:inline-flex;align-items:center;min-height:50px;font-weight:600;margin:0}
+.backup{margin-top:16px}
+.side{display:grid;align-content:start}
+.msg{margin:0;font-size:14px;color:var(--mute);min-height:1.2em}
+.alist{display:grid;gap:12px}
+.acard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.acard h3{font-size:20px}
+.acard .ptags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ptag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px;background:var(--okbg);color:var(--ok)}
+.acard .notas{margin:4px 0 0;color:var(--mute);font-size:15px;white-space:pre-wrap}
+.acard details{margin-top:10px}
+.acard summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
+.slog{list-style:none;padding:0;margin:8px 0}
+.slog li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.slog time{color:var(--mute);font-size:13px;display:block}
+.snote{display:flex;gap:8px;margin-top:6px}
+.snote input{flex:1}
+.back{font:600 15px Figtree,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+@media(max-width:860px){.alayout{grid-template-columns:minmax(0,1fr)}}
+.cmeta{display:grid;grid-template-columns:2fr 2fr 1fr;gap:12px;margin-bottom:18px}
+.cmeta label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.cmeta input,.cmeta select{font:16px Figtree,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
+.hint{margin:0 0 8px;color:var(--mute);font-size:14px}
+.plist{display:grid;gap:6px;max-height:70vh;overflow:auto;padding-right:4px}
+.pi{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px;cursor:grab}
+.pi.dragging,.ci.dragging{opacity:.4}
+.pi .nm{flex:1}.pi .nm b{display:block;font-weight:600}.pi .nm span{font-size:13px;color:var(--mute)}
+.rk{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.rk.ok{background:var(--okbg);color:var(--ok);border:0}.rk.co{background:var(--cobg);color:var(--co);border:0}.rk.no{background:var(--nobg);color:var(--no);border:0}
+.ib{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 20px Figtree,sans-serif;cursor:pointer;line-height:1}
+.ib.sm{width:34px;height:34px;font-size:16px}
+.cls{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;position:sticky;top:12px}
+.ctot{margin-bottom:10px}.ctot b{font:700 28px Outfit,sans-serif}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .2s}
+.bar i.over{background:var(--no)}
+.clist{list-style:none;padding:0;margin:0;min-height:120px;border:2px dashed var(--line);border-radius:12px;padding:6px;display:grid;gap:6px;align-content:start}
+.clist.over{border-color:var(--ok);background:var(--okbg)}
+.clist .empty{text-align:center;padding:30px 10px}
+.ci{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;background:var(--bg);border-radius:10px;padding:8px;cursor:grab}
+.ci.drop{box-shadow:0 -3px 0 var(--ok)}
+.ci .n{font:700 16px Outfit,sans-serif;color:var(--mute);width:22px;text-align:right}
+.ci b{font-weight:600}.ci small{display:block;font-size:13px;color:var(--mute)}.ci small.warn{color:var(--no);font-weight:600}
+.ci input{width:64px;font:16px Figtree,sans-serif;min-height:40px;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:right}
+.ci .tm{display:flex;align-items:center;gap:4px;font-size:14px;white-space:nowrap}
+.ci .acts{display:flex;gap:4px}
+.sh{font-size:18px;margin:20px 0 8px}
+.csaved{display:grid;gap:8px}
+.cs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+.cs .t{flex:1 1 160px}.cs .t b{display:block}.cs .t span{font-size:13px;color:var(--mute)}
+.mbar{display:none}
+@media(max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr)}.cls{position:static}.cmeta{grid-template-columns:minmax(0,1fr)}.plist{max-height:none}
+ .mbar:not([hidden]){display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:4;background:var(--pri);color:var(--priink);text-decoration:none;text-align:center;font-weight:600;padding:14px;border-radius:12px;box-shadow:0 8px 24px #0005}
+ #v-clase{padding-bottom:90px}}
+@media(max-width:520px){.ci{grid-template-columns:auto minmax(0,1fr) auto}.ci .acts{grid-column:2/4;justify-content:flex-end}}
+.fig-ex{display:block;width:100%;height:100%}
+.fig-ex .pz{fill:var(--line)}.fig-ex .st{stroke:var(--co);stroke-width:1;opacity:.8}
+.fig-ex .bd{fill:none;stroke:var(--pri);stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}.fig-ex .hd{fill:var(--pri)}
+.th{flex:none;width:76px;height:52px;border-radius:8px;background:var(--soft);padding:2px}
+.th.sm{width:56px;height:38px;background:var(--card)}
+.cin{display:flex;gap:8px;align-items:center}
+.cfig{display:block;height:110px;margin:-2px -4px 8px;border-radius:8px;background:var(--soft);padding:4px}
+.dfig{height:180px;background:var(--soft);border-radius:12px;padding:8px;margin:6px 0 10px}
+.ex .f .tag{font-size:11px;padding:1px 6px;margin-right:4px}
+.pi .nm .tag{font-size:11px;padding:1px 6px;margin-right:2px}
+@media(max-width:520px){.th{width:60px;height:42px}.th.sm{width:46px;height:32px}}
+.evbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin:0 0 18px}
+.evbox summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.ev{border-top:1px solid var(--line);padding:10px 0}.ev p{margin:6px 0}.ev ul{margin:4px 0 0;padding-left:18px}.ev li{margin:3px 0}
+.ev a{color:var(--pri)}.evh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lvl{font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px;white-space:nowrap}
+.lvl.l1{background:var(--okbg);color:var(--ok)}.lvl.l2{background:var(--cobg);color:var(--co)}.lvl.l3{background:var(--line);color:var(--mute)}
+.evfoot{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin:4px 0 12px}
+.gpanel{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:14px;padding:16px;margin-bottom:18px;display:grid;gap:8px}
+.gpanel h3{font-size:21px}.glab{font-weight:600;font-size:15px;margin-top:4px}
+.pick small{color:var(--mute)}.pick button[aria-pressed=true] small{color:inherit;opacity:.85}
+.gsum{font:700 18px Outfit,sans-serif}.gcols .col{max-height:480px;overflow:auto}
+.gi{display:flex;align-items:center;gap:4px}.gi .ex{flex:1}
+.gwarn{border-radius:12px;padding:12px 16px;margin:8px 0;color:var(--ink)}.gwarn.r{background:var(--nobg);border:2px solid var(--no)}.gwarn.a{background:var(--cobg);border:2px solid var(--co)}
+.gwarn>b{font:700 17px Outfit,sans-serif}.gwarn.r>b{color:var(--no)}.gwarn.a>b{color:var(--co)}.gwarn ul{margin:6px 0;padding-left:18px}.gwarn li{margin:3px 0}.gwarn p{margin:4px 0 0;font-size:14px}.gwarn .count{display:block;margin-top:6px}
+.gwarn.mini{font-size:14px;font-weight:600;padding:8px 12px;margin:0 0 10px}
+.gpanel .note{margin:4px 0}.gpanel .evbox{margin:0}
+[hidden]{display:none!important}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.col{animation:in .35s ease both}.co{animation-delay:.06s}.no{animation-delay:.12s}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="brand"><h1>MB Pilates Fisio</h1><a class="iglink" href="https://www.instagram.com/mbpilates.fisio/" target="_blank" rel="noopener"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle class="dot" cx="17.3" cy="6.7" r="1.2"/></svg>@mbpilates.fisio</a></div>
+  <p>Escribí una dolencia y mirá qué ejercicios de Mat y Reformer priorizar, cuáles suman como complemento y cuáles evitar.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-buscar" aria-selected="true">Buscador por dolencia</button>
+    <button class="tab" role="tab" id="t-repo" aria-selected="false">Repositorio de ejercicios</button>
+    <button class="tab" role="tab" id="t-alum" aria-selected="false">Alumnos</button>
+    <button class="tab" role="tab" id="t-clase" aria-selected="false">Armar clase</button>
+  </div>
+  <div id="hb">
+    <div class="search">
+      <input id="q" type="search" placeholder="Ej.: hernia lumbar, embarazo, hombro, rodilla…" autocomplete="off" aria-label="Buscar dolencia">
+      <div class="sugg" id="sugg" hidden></div>
+      <button class="btn clr hclr" id="hclear" type="button" hidden>Limpiar filtros</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="recent" id="recent" hidden><span>Búsquedas recientes:</span><span id="recentList"></span></div>
+  </div>
+</div></header>
+
+<main>
+<section class="band" id="v-buscar"><div class="wrap">
+  <div class="rhead">
+    <div><button class="back" id="pback" hidden>← Volver a alumnos</button><h2 id="ptitle"></h2></div>
+    <div class="row" style="margin:0"><button class="btn pri" id="pmake">Armar clase con esto</button><div class="seg" id="ap1">
+      <button data-a="all" aria-pressed="true">Todos</button><button data-a="M" aria-pressed="false">Mat</button><button data-a="R" aria-pressed="false">Reformer</button>
+    </div></div>
+  </div>
+  <p class="note" id="pnote"></p>
+  <details class="evbox" id="pevbox"><summary>Qué dice la evidencia y fuentes</summary><div id="pev"></div><p class="evfoot">Importante: las fuentes respaldan los principios (qué tipo de movimiento conviene o se evita). La elección de cada ejercicio concreto es razonamiento clínico a partir de esos principios, no algo estudiado ejercicio por ejercicio.</p></details>
+  <div class="cols" id="cols"></div>
+</div></section>
+
+<section class="band" id="v-repo" hidden><div class="wrap">
+  <div class="rhead"><h2>Repositorio de ejercicios</h2><span class="count" id="count"></span></div>
+  <div class="filters">
+    <input id="rq" type="search" placeholder="Buscar ejercicio o foco (core, glúteo, extensión…)" aria-label="Buscar ejercicio">
+    <div class="seg" id="ap2"><button data-a="all" aria-pressed="true">Todos</button><button data-a="M" aria-pressed="false">Mat</button><button data-a="R" aria-pressed="false">Reformer</button></div>
+    <div class="seg" id="lv"><button data-l="all" aria-pressed="true">Todo nivel</button><button data-l="Básico" aria-pressed="false">Básico</button><button data-l="Intermedio" aria-pressed="false">Interm.</button><button data-l="Avanzado" aria-pressed="false">Avanz.</button></div>
+    <button class="btn clr" id="rclear" type="button" hidden>Limpiar filtros</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band" id="v-alum" hidden><div class="wrap">
+  <div class="rhead"><h2>Alumnos</h2><span class="count" id="acount"></span></div>
+  <p class="note" id="astatus">Conectando…</p>
+  <div class="alayout">
+    <div class="side">
+    <form class="form" id="aform" autocomplete="off">
+      <h3 id="aformt">Nuevo alumno</h3>
+      <label for="anom">Nombre</label>
+      <input id="anom" required maxlength="80" placeholder="Nombre y apellido">
+      <label>Patologías <span class="count">(podés marcar varias)</span></label>
+      <div class="pick" id="apats"></div>
+      <label for="anotas">Notas</label>
+      <textarea id="anotas" rows="3" maxlength="2000" placeholder="Ej.: dolor al flexionar, operada en 2023, viene 2 veces por semana"></textarea>
+      <div class="row"><button class="btn pri" id="asave" type="submit">Guardar alumno</button><button class="btn" id="acancel" type="button" hidden>Cancelar</button></div>
+      <p class="msg" id="amsg"></p>
+    </form>
+    <div class="form backup" id="backup">
+      <h3>Copia de seguridad</h3>
+      <p class="msg">Guardá un archivo con todos tus alumnos, sesiones y clases, o cargá uno que exportaste antes.</p>
+      <div class="row">
+        <button class="btn pri" type="button" id="bexp">Exportar alumnos</button>
+        <label class="btn filebtn" for="bfile">Importar archivo</label>
+        <input type="file" id="bfile" accept=".json,application/json" hidden>
+      </div>
+      <div class="row" id="bconfirm" hidden><button class="btn pri" type="button" id="bdo">Importar</button><button class="btn" type="button" id="bno">Cancelar</button></div>
+      <p class="msg" id="bmsg"></p>
+    </div>
+    </div>
+    <div>
+      <div class="filters"><input id="aq" type="search" placeholder="Buscar por nombre o patología" aria-label="Buscar alumno"><button class="btn clr" id="aclear" type="button" hidden>Limpiar búsqueda</button></div>
+      <div id="alist" class="alist"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="v-clase" hidden><div class="wrap">
+  <div class="rhead"><h2>Armar clase</h2><span class="count" id="cstatus"></span></div>
+  <div class="cmeta">
+    <label>Nombre de la clase<input id="cnom" maxlength="80" placeholder="Ej.: Reformer espalda — martes 18 h"></label>
+    <label>Para<select id="cctx"></select></label>
+    <label>Duración objetivo (min)<input id="cgoal" type="number" min="5" max="180" step="5" value="50"></label>
+  </div>
+  <div class="gpanel" id="gpanel" hidden>
+    <h3>Clase multipatológica</h3>
+    <p class="hint">Marcá quién viene: patologías sueltas o alumnos ya cargados (se suman todas sus patologías). Te muestro qué sirve a todos, qué complementa y qué hay que evitar.</p>
+    <span class="glab">Patologías del grupo</span><div class="pick" id="gpats"></div>
+    <span class="glab">O elegí alumnos</span><div class="pick" id="galum"></div>
+    <div id="gres"></div>
+  </div>
+  <div class="cgrid">
+    <div class="pal">
+      <div class="filters">
+        <input id="cq" type="search" placeholder="Buscar ejercicio" aria-label="Buscar ejercicio para la clase">
+        <div class="seg" id="ap3"><button data-a="all" aria-pressed="true">Todos</button><button data-a="M" aria-pressed="false">Mat</button><button data-a="R" aria-pressed="false">Reformer</button></div>
+        <button class="btn clr" id="cclear" type="button" hidden>Limpiar filtros</button>
+      </div>
+      <p class="hint">Arrastrá ejercicios a la clase o tocá <b>+</b>.</p>
+      <div class="plist" id="plist"></div>
+    </div>
+    <div class="cls" id="cls">
+      <div class="ctot"><div><b id="ctotal">0 min</b> <span class="count" id="cgoalt"></span></div><div class="bar"><i id="cbar"></i></div></div>
+      <div id="cwarn"></div><ol class="clist" id="clist"></ol>
+      <div class="row">
+        <button class="btn pri" id="csave">Guardar clase</button><button class="btn" id="ccopy">Copiar clase</button><button class="btn" id="cnew">Nueva clase</button>
+      </div>
+      <p class="msg" id="cmsg"></p>
+      <h3 class="sh">Clases guardadas</h3>
+      <div id="csaved" class="csaved"></div>
+    </div>
+  </div>
+</div>
+<a class="mbar" id="mbar" href="#cls" hidden></a>
+</section>
+
+<footer class="band"><div class="wrap"><a class="iglink foot" href="https://www.instagram.com/mbpilates.fisio/" target="_blank" rel="noopener"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle class="dot" cx="17.3" cy="6.7" r="1.2"/></svg>Seguinos en Instagram: @mbpilates.fisio</a><br>Guía orientativa para profesionales, basada en revisiones sistemáticas, guías y consensos citados en cada patología («Qué dice la evidencia y fuentes»). Las listas concretas de ejercicios aplican esos principios con criterio clínico y no fueron validadas ejercicio por ejercicio. No reemplaza la valoración: fase de la lesión, dolor, irritabilidad y tolerancia de cada paciente mandan.</div></footer>
+</main>
+
+<dialog id="dlg"><div class="dlg" id="dbody"></div></dialog>
+
+<script>
+{
+const EX=[
+// id, nombre, aparato (M/R), nivel, foco, descripción
+["hundred","The Hundred","M","Básico","Core, respiración","Supino, cabeza y hombros elevados, bombeo de brazos con respiración 5/5. Modificable con pies en mesa y cabeza apoyada."],
+["rollup","Roll Up","M","Intermedio","Flexión articulada, core","Articulación de la columna desde supino a sedente en flexión y regreso."],
+["rollover","Roll Over","M","Avanzado","Flexión e inversión","Piernas por encima de la cabeza con carga sobre columna cervical-dorsal en flexión."],
+["legcircle","Single Leg Circle","M","Básico","Disociación de cadera, estabilidad pélvica","Supino, círculos con una pierna manteniendo la pelvis quieta."],
+["rolling","Rolling Like a Ball","M","Intermedio","Flexión, control","Rodar sobre la espalda en bolita y volver al equilibrio."],
+["sls","Single Leg Stretch","M","Intermedio","Core, coordinación","Cabeza elevada, alternar rodilla al pecho y extensión de la otra pierna."],
+["dls","Double Leg Stretch","M","Intermedio","Core, palanca larga","Cabeza elevada, extender brazos y piernas a la vez y recoger."],
+["scissors","Single Straight Leg (Scissors)","M","Intermedio","Core, isquiotibiales","Tijeras con piernas estiradas y tracción hacia la cara."],
+["chestlift","Chest Lift","M","Básico","Recto abdominal","Elevación de cabeza y hombros desde supino con pies apoyados."],
+["deadbug","Dead Bug / Toe Taps","M","Básico","Estabilidad lumbopélvica","Supino en mesa, bajar talones o extender brazo-pierna opuestos con columna neutra."],
+["heelslide","Heel Slides","M","Básico","Transverso, control pélvico","Deslizar un talón por el suelo manteniendo pelvis y respiración estables."],
+["breath","Respiración + activación de suelo pélvico","M","Básico","Transverso, suelo pélvico","Respiración costal con activación coordinada de suelo pélvico y transverso."],
+["pelvictilt","Pelvic Tilt / Imprint","M","Básico","Movilidad lumbopélvica","Báscula pélvica suave en supino, rodillas flexionadas."],
+["bridge","Shoulder Bridge / Puente","M","Básico","Glúteos, isquios, articulación","Elevar la pelvis articulando o en bloque neutro, según la indicación."],
+["spinestretch","Spine Stretch Forward","M","Básico","Flexión, isquios","Sentado, flexión articulada hacia delante con brazos al frente."],
+["openleg","Open Leg Rocker","M","Avanzado","Equilibrio, flexión","Equilibrio en V con piernas abiertas y rodar."],
+["corkscrew","Corkscrew","M","Avanzado","Rotación y flexión","Círculos de ambas piernas con elevación de pelvis."],
+["saw","Saw","M","Intermedio","Rotación + flexión","Sentado con piernas abiertas, rotación y flexión hacia el pie contrario."],
+["swanprep","Swan Prep / Cobra","M","Básico","Extensión torácica","Prono, extensión suave de la parte alta de la espalda con apoyo de manos."],
+["swan","Swan Dive","M","Avanzado","Extensión completa","Extensión de columna amplia con balanceo."],
+["slkick","Single Leg Kick","M","Intermedio","Isquios, extensores","Prono sobre antebrazos, patadas alternas."],
+["dlkick","Double Leg Kick","M","Intermedio","Extensión, apertura de pecho","Prono, patadas dobles y extensión de tronco con manos atrás."],
+["neckpull","Neck Pull","M","Avanzado","Flexión con manos tras la nuca","Roll up con manos detrás de la cabeza."],
+["sidekick","Side Kick Series","M","Básico","Glúteo medio, estabilidad","Decúbito lateral, series de pierna superior con tronco estable."],
+["clam","Clam","M","Básico","Glúteo medio, rotadores externos","Decúbito lateral, rodillas flexionadas, abrir la rodilla superior."],
+["teaser","Teaser","M","Avanzado","Core, equilibrio en flexión","Equilibrio en V elevando tronco y piernas."],
+["swimming","Swimming","M","Intermedio","Extensores, cadena posterior","Prono, alternar brazos y piernas opuestas elevadas."],
+["legpullfront","Leg Pull Front / Plancha","M","Intermedio","Carga en brazos, core","Plancha frontal con elevación alterna de piernas."],
+["sidebend","Side Bend / Plancha lateral","M","Intermedio","Oblicuos, carga en hombro","Plancha lateral con flexión lateral de tronco."],
+["seal","Seal","M","Intermedio","Flexión, rodar","Rodar en flexión con palmadas de pies."],
+["spinetwist","Spine Twist","M","Básico","Rotación axial en neutro","Sentado erguido, rotación de tronco sin flexión."],
+["birddog","Bird Dog / Cuadrupedia","M","Básico","Estabilidad lumbopélvica","Cuadrupedia, extender brazo y pierna opuestos con columna neutra."],
+["catcow","Cat-Cow","M","Básico","Movilidad segmentaria","Cuadrupedia, alternar flexión y extensión suaves de columna."],
+["mermaidm","Mermaid (Mat)","M","Básico","Flexión lateral, respiración","Sentado de lado, inclinación lateral con brazo por encima."],
+["chestexp","Chest Expansion / Retracción escapular","M","Básico","Extensión torácica, escápulas","Sentado o de pie con banda, abrir el pecho y llevar brazos atrás."],
+// REFORMER
+["footwork","Footwork","R","Básico","Cadena inferior, alineación","Supino en el carro, empujes con dedos, arcos, talones y relevé."],
+["slfootwork","Single Leg Footwork","R","Básico","Control unipodal, rodilla","Footwork con una pierna, controlando alineación de rodilla."],
+["rhundred","Hundred (Reformer)","R","Intermedio","Core, respiración","Hundred con correas en las manos."],
+["rbridge","Bridging (Reformer)","R","Básico","Glúteos, isquios","Puente con pies en la barra, articulado o neutro, con o sin empuje del carro."],
+["frogs","Frogs / Leg Circles en correas","R","Básico","Aductores, cadera, estabilidad pélvica","Pies en correas: ranas, círculos y aperturas con pelvis estable."],
+["shortspine","Short Spine","R","Avanzado","Flexión e inversión","Piernas por encima de la cabeza con carga en columna alta."],
+["longspine","Long Spine","R","Avanzado","Flexión e inversión","Variante de articulación en inversión con piernas largas."],
+["elephant","Elephant","R","Intermedio","Isquios, carga en brazos","De pie en el carro, manos en la barra, empujar con columna redondeada o neutra."],
+["kneestretch","Knee Stretches","R","Intermedio","Core, flexores de cadera","Rodillas en el carro, manos en la barra, empujar el carro hacia atrás."],
+["running","Running in Place","R","Básico","Tobillo, pantorrilla","Pies en la barra, alternar flexión de tobillos tipo carrera."],
+["stomachmassage","Stomach Massage (redondo)","R","Intermedio","Core en flexión","Sentado en el carro con columna redondeada empujando con los pies."],
+["shortboxround","Short Box: Round Back","R","Intermedio","Flexión, core","Sentado en el box, rodar hacia atrás en flexión."],
+["shortboxflat","Short Box: Flat Back","R","Intermedio","Core en neutro","Sentado en el box, inclinar el tronco atrás con espalda neutra."],
+["shortboxtwist","Short Box: Twist & Reach","R","Avanzado","Rotación + flexión/extensión","Rotar y alcanzar hacia atrás desde el box."],
+["longstretch","Long Stretch","R","Avanzado","Plancha, carga en hombros","Plancha sobre el carro moviéndolo con los pies."],
+["downstretch","Down Stretch","R","Avanzado","Extensión, carga en brazos","Rodillas en el carro, extensión de tronco empujando."],
+["upstretch","Up Stretch","R","Avanzado","Flexión, carga en hombros","Pica con carga en brazos y movimiento del carro."],
+["mermaidr","Mermaid (Reformer)","R","Básico","Flexión lateral, dorsal","Sentado de lado, empujar el carro con la mano e inclinarse."],
+["sidesplits","Side Splits","R","Intermedio","Aductores, equilibrio","De pie sobre carro y plataforma, abrir y cerrar las piernas."],
+["rowing","Rowing (Back/Front)","R","Intermedio","Espalda alta, hombro","Sentado, series de remo con correas."],
+["armsupine","Arm Work en supino","R","Básico","Escápulas, hombro","Supino, correas en las manos: presión hacia abajo, triceps, círculos pequeños."],
+["swanbox","Swan on Long Box","R","Intermedio","Extensión torácica","Prono sobre el long box, empujar la barra y extender columna."],
+["pullstraps","Pulling Straps","R","Básico","Extensores, dorsal","Prono sobre el long box, tirar de las correas hacia la cadera."],
+["backstroke","Backstroke","R","Intermedio","Core, coordinación","Supino con correas, movimiento de brazos y piernas tipo espalda."],
+["semicircle","Semicircle","R","Avanzado","Extensión y movilidad","Puente con hombros apoyados y movimiento del carro en extensión."],
+["kneelarms","Kneeling Arm Series","R","Intermedio","Hombro, core de pie","Arrodillado en el carro, series de brazos con correas."],
+["lunge","Eve's Lunge / Estocada","R","Intermedio","Flexores de cadera","Pie adelante en la plataforma, estirar el flexor de cadera de la pierna atrás."],
+["tendon","Tendon Stretch","R","Avanzado","Flexión con carga en brazos","Sentado en la barra, elevar el cuerpo empujando el carro."],
+["feetstraps","Feet in Straps: Ext. rango corto","R","Básico","Isquios, cadera","Pies en correas, extensiones y bajadas en rango controlado."],
+["standingfoot","Standing Footwork / Balance","R","Intermedio","Equilibrio, tobillo","De pie sobre plataforma y carro, control de apoyo y propiocepción."],
+["jumpboard","Jumpboard","R","Intermedio","Impacto, potencia","Saltos en supino contra la tabla de salto."]
+];
+const P=[
+{id:"lumbalgia",n:"Lumbalgia inespecífica",k:"dolor lumbar lumbago espalda baja",note:"Priorizar control motor en neutro y movilidad tolerada. Progresar carga según dolor.",
+ ok:["breath","pelvictilt","deadbug","birddog","bridge","footwork","rbridge","catcow","clam"],
+ co:["sidekick","swanprep","mermaidm","mermaidr","pullstraps","spinetwist","heelslide","frogs"],
+ no:["rollover","shortspine","longspine","corkscrew","teaser","jumpboard","swan"]},
+{id:"hernia",n:"Hernia discal lumbar",k:"protrusión disco lumbar hernia de disco",note:"Habitualmente sensible a la flexión cargada: favorecer neutro y extensión suave tolerada. Revisar si hay irradiación.",
+ ok:["breath","deadbug","birddog","swanprep","footwork","bridge","pullstraps","clam"],
+ co:["sidekick","swimming","heelslide","rbridge","swanbox","armsupine","spinetwist"],
+ no:["rollup","rollover","rolling","seal","teaser","neckpull","saw","spinestretch","shortspine","longspine","stomachmassage","shortboxround","jumpboard"]},
+{id:"estenosis",n:"Estenosis lumbar / Espondilolistesis",k:"espondilolistesis estenosis canal lumbar espondilolisis",note:"Suele empeorar en extensión: favorecer posturas con leve flexión y estabilidad en neutro.",
+ ok:["pelvictilt","breath","deadbug","heelslide","footwork","clam","bridge","catcow"],
+ co:["spinestretch","mermaidm","mermaidr","frogs","sidekick","armsupine","stomachmassage"],
+ no:["swan","dlkick","swanbox","semicircle","downstretch","swimming","shortboxtwist","jumpboard"]},
+{id:"ciatica",n:"Ciática / radiculopatía",k:"ciatico nervio ciatico irradiado pierna",note:"Evitar estiramiento neural sostenido de la cadena posterior en fase irritable. Movimiento suave y sin provocar síntomas distales.",
+ ok:["breath","pelvictilt","deadbug","bridge","clam","birddog","footwork"],
+ co:["swanprep","sidekick","heelslide","mermaidm","armsupine","catcow"],
+ no:["scissors","saw","spinestretch","rollup","tendon","elephant","feetstraps","rollover","jumpboard"]},
+{id:"osteoporosis",n:"Osteoporosis / osteopenia",k:"osteopenia huesos densidad osea",note:"Evitar flexión de columna con carga y rotación combinada con flexión. Priorizar extensión, fuerza, impacto adaptado y equilibrio. Si ya hubo fractura vertebral, consultar antes de sumar impacto.",
+ ok:["swanprep","pullstraps","swimming","footwork","bridge","standingfoot","sidekick","chestexp"],
+ co:["birddog","clam","rowing","kneelarms","swanbox","slfootwork","lunge","jumpboard"],
+ no:["rollup","rollover","rolling","seal","teaser","corkscrew","saw","neckpull","shortspine","longspine","stomachmassage","shortboxround","shortboxtwist","dls","hundred"]},
+{id:"cervicalgia",n:"Cervicalgia / dolor de cuello",k:"cuello cervical cervicales tension",note:"Hacer los ejercicios supinos con la cabeza apoyada. Trabajar estabilidad escapular y extensión torácica.",
+ ok:["armsupine","chestexp","swanprep","pullstraps","rowing","breath","mermaidm","mermaidr"],
+ co:["footwork","bridge","birddog","spinetwist","catcow","deadbug"],
+ no:["hundred","chestlift","neckpull","rollover","shortspine","longspine","dls","sls","teaser","rolling","seal"]},
+{id:"hombro",n:"Hombro: síndrome subacromial / tendinopatía",k:"manguito rotador hombro pinzamiento tendinitis supraespinoso",note:"Evitar apoyo de peso en brazos y trabajo por encima de la cabeza con carga en fase dolorosa.",
+ ok:["armsupine","chestexp","rowing","pullstraps","footwork","bridge","sidekick"],
+ co:["deadbug","breath","mermaidr","clam","frogs","swanprep"],
+ no:["longstretch","upstretch","downstretch","legpullfront","sidebend","elephant","tendon","kneestretch","semicircle"]},
+{id:"rodilla",n:"Rodilla: dolor patelofemoral / condromalacia",k:"rotula condromalacia rodilla menisco patela",note:"Controlar la alineación y limitar la flexión profunda con carga. Fortalecer glúteo medio.",
+ ok:["footwork","slfootwork","clam","sidekick","bridge","rbridge","feetstraps"],
+ co:["frogs","legcircle","standingfoot","running","birddog","deadbug"],
+ no:["kneestretch","downstretch","lunge","jumpboard","sidesplits","kneelarms"]},
+{id:"cadera",n:"Artrosis o prótesis de cadera",k:"coxartrosis protesis cadera reemplazo",note:"En prótesis por vía posterior, las precauciones clásicas son evitar flexión mayor de 90°, aducción pasada la línea media y rotación interna. Revisiones recientes cuestionan que hagan falta, pero manda la indicación del cirujano: confirmar vía de abordaje y pautas.",
+ ok:["footwork","bridge","rbridge","clam","sidekick","heelslide","breath"],
+ co:["feetstraps","standingfoot","birddog","armsupine","swanprep","pelvictilt"],
+ no:["corkscrew","rolling","seal","openleg","teaser","tendon","rollover","sidesplits","jumpboard"]},
+{id:"embarazo",n:"Embarazo",k:"embarazada gestacion prenatal",note:"Desde el segundo trimestre evitar estar mucho tiempo boca arriba. Evitar también prono, flexión abdominal intensa e inversiones (precaución práctica). Adaptar por trimestre y con aval médico.",
+ ok:["breath","birddog","catcow","clam","sidekick","mermaidm","mermaidr","rowing"],
+ co:["footwork","frogs","kneelarms","chestexp","spinetwist","bridge"],
+ no:["hundred","rollup","rollover","teaser","dls","neckpull","swan","swimming","dlkick","shortspine","longspine","jumpboard","rolling","seal"]},
+{id:"diastasis",n:"Diástasis abdominal / posparto",k:"diastasis rectos postparto puerperio",note:"Priorizar transverso y suelo pélvico. La lista de «evitar» es prudencia clínica: la evidencia no demuestra que la flexión abdominal sea dañina, así que se puede reintroducir de forma gradual según control de la línea alba.",
+ ok:["breath","heelslide","deadbug","bridge","clam","birddog","sidekick"],
+ co:["footwork","armsupine","mermaidm","frogs","catcow","swanprep"],
+ no:["hundred","chestlift","rollup","teaser","dls","sls","neckpull","rhundred","longstretch","legpullfront","jumpboard"]},
+{id:"suelo",n:"Suelo pélvico débil / incontinencia",k:"incontinencia urinaria perdidas suelo pelvico",note:"Evitar picos de presión intraabdominal e impacto. Coordinar respiración con activación del suelo pélvico.",
+ ok:["breath","bridge","clam","heelslide","deadbug","footwork","frogs"],
+ co:["sidekick","birddog","mermaidm","rbridge","armsupine"],
+ no:["jumpboard","teaser","rollup","hundred","dls","neckpull","rhundred"]},
+{id:"hiperlordosis",n:"Hiperlordosis",k:"lordosis lumbar aumentada anteversion",note:"Movilizar la pelvis, estirar flexores de cadera y fortalecer abdominales profundos y glúteos.",
+ ok:["pelvictilt","bridge","deadbug","lunge","clam","footwork","catcow"],
+ co:["spinestretch","rbridge","mermaidm","sidekick","frogs","heelslide"],
+ no:["swan","dlkick","semicircle","downstretch","dls","scissors"]},
+{id:"hipercifosis",n:"Hipercifosis dorsal",k:"cifosis joroba espalda encorvada postura",note:"Priorizar extensión torácica y fuerza de extensores y escápulas. Limitar la flexión sostenida.",
+ ok:["swanprep","pullstraps","swanbox","chestexp","rowing","swimming","armsupine"],
+ co:["mermaidm","mermaidr","spinetwist","birddog","footwork","bridge"],
+ no:["rollover","rolling","seal","shortspine","longspine","neckpull","teaser"]},
+{id:"escoliosis",n:"Escoliosis",k:"desviacion columna curva lateral",note:"Programa individual según la curva. Trabajo asimétrico y alargamiento axial solo tras valoración.",
+ ok:["breath","mermaidm","mermaidr","birddog","sidekick","swanprep","footwork"],
+ co:["pullstraps","swimming","bridge","clam","rowing","spinetwist"],
+ no:["rollover","shortspine","longspine","corkscrew","jumpboard","shortboxtwist"]},
+{id:"tobillo",n:"Esguince / inestabilidad de tobillo",k:"tobillo esguince torcedura inestabilidad",note:"Recuperar rango, fuerza de pantorrilla y propiocepción. Introducir impacto al final.",
+ ok:["footwork","running","slfootwork","standingfoot","bridge"],
+ co:["frogs","feetstraps","sidekick","clam","deadbug"],
+ no:["jumpboard","sidesplits"]}
+];
+const byId=Object.fromEntries(EX.map(e=>[e[0],e]));
+/* Evidencia por patología. lv: 1 = respaldo sólido (revisión Cochrane / guía), 2 = evidencia limitada o consenso de expertos, 3 = práctica clínica / biomecánica */
+const EVID={
+lumbalgia:{lv:2,t:"Revisión Cochrane: Pilates mejora dolor y discapacidad frente a no hacer casi nada (evidencia baja a moderada), pero no es mejor que otros ejercicios.",s:[["Yamato et al. 2015 · Cochrane — Pilates for low back pain","https://pubmed.ncbi.nlm.nih.gov/26133923/"]]},
+hernia:{lv:3,t:"No hay ensayos de Pilates específicos para hernia. Evitar la flexión repetida con carga se apoya en estudios biomecánicos (en columnas animales) que la asocian a la herniación.",s:[["Callaghan y McGill 2001 · flexión repetida y herniación","https://pubmed.ncbi.nlm.nih.gov/11114441/"],["Drake et al. 2010 · flexión más torsión","https://pubmed.ncbi.nlm.nih.gov/19815318/"],["Yamato et al. 2015 · Cochrane Pilates y lumbalgia","https://pubmed.ncbi.nlm.nih.gov/26133923/"]]},
+estenosis:{lv:2,t:"La evidencia sobre ejercicio en estenosis es limitada. Los programas que se estudian suelen usar flexión lumbar y la extensión suele empeorar los síntomas.",s:[["Comer et al. 2023 · revisión de ejercicio en estenosis","https://eprints.whiterose.ac.uk/208852/"],["Revisión 2015 · ejercicio en estenosis lumbar","https://pmc.ncbi.nlm.nih.gov/articles/PMC6125093/"]]},
+ciatica:{lv:3,t:"Práctica clínica: no encontré un estudio específico de Pilates para ciática. Las pautas siguen el criterio de no provocar síntomas en la pierna.",s:[]},
+osteoporosis:{lv:2,t:"Consenso internacional: fuerza, impacto adaptado, equilibrio y extensión de columna; evitar flexión marcada de columna. Con fractura vertebral previa, las pautas son más prudentes. Un estudio clásico asoció los ejercicios de flexión a más fracturas vertebrales.",s:[["Too Fit To Fracture 2014 · recomendaciones de ejercicio","https://pubmed.ncbi.nlm.nih.gov/24281053/"],["Consenso 2022 · ejercicio y osteoporosis","https://pmc.ncbi.nlm.nih.gov/articles/PMC9304091/"],["Sinaki y Mikkelsen 1984 · flexión vs extensión","https://pubmed.ncbi.nlm.nih.gov/6487063/"]]},
+cervicalgia:{lv:2,t:"Pocos estudios: hay evidencia moderada de que Pilates mejora dolor y función en dolor cervical. Hacer los supinos con la cabeza apoyada es práctica clínica.",s:[["Cemin et al. 2017 · revisión Pilates y dolor cervical","https://doi.org/10.1590/1980-5918.030.S01.AR05"],["Lazoura et al. 2025 · metaanálisis Pilates y cervicalgia crónica","https://doi.org/10.1186/s12891-025-08888-2"]]},
+hombro:{lv:1,t:"El ejercicio es el tratamiento de primera línea para el dolor subacromial. Evitar apoyo de peso en brazos en fase dolorosa es práctica clínica.",s:[["Haik et al. 2016 · BJSM revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/27288517/"],["Revisión de revisiones 2020","https://www.pubmed.gov/31726927/"],["Metaanálisis 2024 · estabilización escapular","https://pmc.ncbi.nlm.nih.gov/articles/PMC10940535/"]]},
+rodilla:{lv:2,t:"Consenso internacional: ejercicio combinando cadera y rodilla para el dolor patelofemoral. Limitar la flexión profunda con carga es práctica clínica.",s:[["Collins et al. 2018 · consenso de dolor patelofemoral","https://doi.org/10.1136/bjsports-2018-099397"]]},
+cadera:{lv:2,t:"Las precauciones tras prótesis por vía posterior son tradicionales, pero revisiones recientes no encuentran que reduzcan las luxaciones. Seguir siempre la pauta del cirujano.",s:[["Crompton et al. 2020 · precauciones tras vía posterior","https://doi.org/10.1080/17453674.2020.1795598"],["Metaanálisis 2024 · precauciones de cadera","https://pmc.ncbi.nlm.nih.gov/articles/PMC11651519/"]]},
+embarazo:{lv:1,t:"Guía del ACOG: el ejercicio es recomendable en la mayoría de embarazos. Desde el segundo trimestre, evitar estar mucho tiempo boca arriba. Evitar el prono es precaución práctica.",s:[["ACOG Committee Opinion 804 (2020)","https://doi.org/10.1097/AOG.0000000000003772"],["NIH/NCBI · guía para pacientes sobre ejercicio en el embarazo","https://www.ncbi.nlm.nih.gov/books/NBK582697/"]]},
+diastasis:{lv:2,t:"Evidencia de calidad baja a moderada: el ejercicio abdominal reduce un poco la separación. No hay un programa demostrado como mejor.",s:[["Gluppe et al. 2021 · revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/34391661/"],["Benjamin et al. 2023 · metaanálisis","https://pubmed.ncbi.nlm.nih.gov/36934466/"]]},
+suelo:{lv:1,t:"Revisión Cochrane: el entrenamiento del suelo pélvico cura o mejora la incontinencia de esfuerzo (evidencia alta a moderada). Evitar picos de presión es práctica clínica.",s:[["Dumoulin et al. 2018 · Cochrane","https://pubmed.ncbi.nlm.nih.gov/30288727/"]]},
+hiperlordosis:{lv:3,t:"Práctica clínica. Los estudios sobre Pilates y postura son pocos y de calidad variable.",s:[["Li et al. 2024 · Pilates, deformidades de columna y postura","https://doi.org/10.1186/s13102-024-00843-3"]]},
+hipercifosis:{lv:2,t:"Evidencia limitada: fortalecer extensores mejora la postura y, en osteoporosis, se asoció a menos fracturas vertebrales.",s:[["Li et al. 2024 · Pilates y postura","https://doi.org/10.1186/s13102-024-00843-3"],["Too Fit To Fracture 2014","https://pubmed.ncbi.nlm.nih.gov/24281053/"]]},
+escoliosis:{lv:2,t:"Metaanálisis con estudios de baja calidad: Pilates podría mejorar ángulo de Cobb, dolor y rotación, pero hay que interpretarlo con cautela.",s:[["Metaanálisis 2021 · Pilates y escoliosis","https://www.pubmed.gov/34596121/"],["Kuru Çolak et al. 2023 · revisión de alcance","https://doi.org/10.1007/s43390-023-00668-z"]]},
+tobillo:{lv:1,t:"El entrenamiento propioceptivo y de equilibrio reduce las recaídas de esguince.",s:[["McKeon y Hertel 2008 · revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/18523567/"],["Metaanálisis 2023 · prevención de esguince lateral","https://pubmed.ncbi.nlm.nih.gov/36630892/"]]}
+};
+const EVL={1:"Respaldo sólido",2:"Evidencia limitada / consenso",3:"Práctica clínica"};
+function evHtml(ids){return ids.map(id=>{const e=EVID[id];if(!e)return"";const p=P.find(x=>x.id==id);
+  return `<div class="ev"><div class="evh"><span class="lvl l${e.lv}">${EVL[e.lv]}</span>${ids.length>1?`<b>${esc(p.n)}</b>`:""}</div><p>${esc(e.t)}</p>${e.s.length?`<ul>${e.s.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>`:'<p class="count">Sin fuente específica.</p>'}</div>`}).join("")}
+/* dibujos: figura esquemática por ejercicio */
+// [prop,hx,hy,torso,lThigh,lShin,rThigh,rShin,lUpArm,lForearm,rUpArm,rForearm,headAngle?,straps?]
+const POSE={
+hundred:["m",64,55,165,40,40,40,40,5,5,2,2],
+rollup:["m",58,55,65,0,0,2,2,20,10,15,5],
+rollover:["m",46,34,250,165,180,168,182,0,0,2,2,180],
+legcircle:["m",66,55,180,90,90,0,0,355,355,353,353],
+rolling:["m",58,52,115,65,250,60,245,35,-20,30,-25],
+sls:["m",64,55,165,110,30,15,15,30,30,28,32],
+dls:["m",64,55,165,30,30,35,35,160,160,165,165],
+scissors:["m",64,55,165,100,100,15,15,70,80,60,85],
+chestlift:["m",64,55,160,50,-60,55,-55,10,10,8,8],
+deadbug:["m",64,55,180,90,0,25,25,90,90,170,170],
+heelslide:["m",64,55,180,45,-45,0,0,355,355,353,353],
+breath:["m",64,55,180,50,-50,52,-52,340,40,345,35],
+pelvictilt:["m",64,54,180,50,-50,52,-52,355,355,353,353],
+bridge:["m",60,42,213,10,-75,12,-73,0,0,2,2,180],
+spinestretch:["m",40,55,50,0,0,2,2,10,0,5,-5],
+openleg:["m",58,54,120,55,55,60,60,45,45,50,50],
+corkscrew:["m",64,55,180,105,105,110,110,355,355,353,353],
+saw:["m",40,55,70,0,0,10,0,330,320,160,170],
+swanprep:["m",66,55,165,0,0,3,3,225,0,222,2,150],
+swan:["m",66,55,145,0,0,5,5,160,160,155,155],
+slkick:["m",66,55,160,0,115,3,3,250,180,248,182],
+dlkick:["m",66,55,175,0,125,2,128,0,0,355,355],
+neckpull:["m",58,55,75,0,0,2,2,110,10,115,15],
+sidekick:["m",66,55,180,0,0,20,20,200,80,0,0,150],
+clam:["m",66,55,180,15,190,50,200,200,80,0,0,150],
+teaser:["m",58,54,120,42,42,45,45,40,40,45,45],
+swimming:["m",66,52,172,8,8,355,355,172,172,165,165,168],
+legpullfront:["m",55,45,165,345,345,0,0,265,265,262,262],
+sidebend:["m",58,44,150,335,335,338,338,262,262,120,120],
+seal:["m",58,52,115,70,260,62,250,300,280,295,285],
+spinetwist:["m",45,55,90,0,0,2,2,180,180,0,0],
+birddog:["m",68,40,180,270,0,0,0,270,270,180,180],
+catcow:["m",68,40,175,270,0,272,0,270,270,268,268],
+mermaidm:["m",55,55,115,0,180,350,185,140,130,250,260],
+chestexp:["s",60,28,90,270,270,272,272,250,245,255,250],
+footwork:["r",60,48,180,30,-12,32,-14,355,355,353,353],
+slfootwork:["r",60,48,180,30,-12,80,10,355,355,353,353],
+rhundred:["rs",64,48,165,40,40,40,40,355,355,350,350,null,"h"],
+rbridge:["r",60,38,215,10,-40,12,-42,0,0,2,2,180],
+frogs:["rs",58,48,180,50,10,45,5,355,355,353,353,null,"f"],
+shortspine:["rs",40,28,250,165,180,168,182,0,0,2,2,180,"f"],
+longspine:["rs",42,26,255,150,150,155,155,0,0,2,2,180,"f"],
+elephant:["r",55,20,310,268,268,270,270,343,343,345,345],
+kneestretch:["r",52,34,340,255,180,258,180,345,345,343,343],
+running:["r",60,48,180,15,0,18,-5,355,355,353,353],
+stomachmassage:["r",56,46,100,25,-10,27,-12,240,270,235,265],
+shortboxround:["rb",48,38,125,0,330,2,330,30,0,25,355],
+shortboxflat:["rb",48,38,135,0,330,2,330,135,135,140,140],
+shortboxtwist:["rb",48,38,110,0,330,2,330,30,20,170,170],
+longstretch:["r",48,36,15,195,195,197,197,340,340,338,338],
+downstretch:["r",50,38,30,250,180,252,180,335,335,333,333],
+upstretch:["r",58,16,320,250,250,252,252,333,333,330,330],
+mermaidr:["r",60,46,60,0,180,355,185,330,330,120,110],
+sidesplits:["r",60,22,90,255,255,285,285,180,180,0,0],
+rowing:["rs",40,46,95,0,0,2,2,120,110,115,105,null,"h"],
+armsupine:["rs",62,48,180,30,-12,32,-14,90,90,92,92,null,"h"],
+swanbox:["rbl",50,36,20,185,185,183,183,335,335,333,333],
+pullstraps:["rbls",60,36,170,0,0,2,2,355,355,352,352,null,"h"],
+backstroke:["rs",62,48,180,60,60,65,65,100,100,110,110,null,"h"],
+semicircle:["r",64,34,210,25,-30,27,-32,0,0,2,2,185],
+kneelarms:["rs",50,32,90,270,180,272,182,10,10,355,0,null,"h"],
+lunge:["r",62,34,90,0,270,210,185,270,270,272,272],
+tendon:["r",84,40,100,190,190,192,192,280,280,275,275],
+feetstraps:["rs",58,48,180,65,65,60,60,355,355,353,353,null,"f"],
+standingfoot:["r",60,22,90,262,262,278,278,170,170,10,10],
+jumpboard:["rj",40,48,180,5,5,8,8,355,355,353,353]
+};
+function fig(id){const p=POSE[id];if(!p)return"";const[pr,hx,hy,T,lt,ls,rt,rs,lua,lfa,rua,rfa,H,S]=p;
+  const r=a=>a*Math.PI/180,pt=(x,y,a,L)=>[x+L*Math.cos(r(a)),y-L*Math.sin(r(a))],f=n=>n.toFixed(1);
+  const sh=pt(hx,hy,T,22),hd=pt(...sh,H==null?T:H,6.5);
+  const lk=pt(hx,hy,lt,15),lf=pt(...lk,ls,15),rk=pt(hx,hy,rt,15),rf=pt(...rk,rs,15);
+  const le=pt(...sh,lua,11),lh=pt(...le,lfa,10),re=pt(...sh,rua,11),rh=pt(...re,rfa,10);
+  const L=(a,b,c)=>`<polyline points="${[a,b,c].map(q=>f(q[0])+","+f(q[1])).join(" ")}"/>`;
+  let pz="";
+  if(pr=="m")pz=`<rect x="8" y="58" width="104" height="3" rx="1.5"/>`;
+  else if(pr=="s")pz=`<rect x="20" y="58" width="80" height="2" rx="1"/>`;
+  else{pz=`<rect x="6" y="56" width="104" height="3" rx="1.5"/><rect x="8" y="59" width="3" height="6"/><rect x="105" y="59" width="3" height="6"/><rect x="22" y="49" width="52" height="5" rx="1.5"/><rect x="88" y="38" width="3" height="19" rx="1"/><rect x="85" y="36" width="9" height="3" rx="1.5"/>`;
+    if(pr.includes("s"))pz+=`<rect x="7" y="22" width="2.5" height="34"/>`;
+    if(pr=="rb")pz+=`<rect x="34" y="39" width="30" height="10" rx="1.5"/>`;
+    if(pr.startsWith("rbl"))pz+=`<rect x="24" y="39" width="50" height="10" rx="1.5"/>`;
+    if(pr=="rj")pz+=`<rect x="73" y="28" width="4" height="26" rx="1.5"/>`}
+  let st="";if(S){const post=[8.5,23];const ends=S=="h"?[lh,rh]:[lf,rf];st=ends.map(e=>`<line x1="${post[0]}" y1="${post[1]}" x2="${f(e[0])}" y2="${f(e[1])}"/>`).join("")}
+  const pts=[lf,lk,rf,rk,lh,le,rh,re,sh,[hx,hy],[hd[0]-5,hd[1]-5],[hd[0]+5,hd[1]+5]];
+  let x0=Math.min(...pts.map(q=>q[0]))-7,x1=Math.max(...pts.map(q=>q[0]))+7,y0=Math.min(...pts.map(q=>q[1]))-7,y1=Math.max(pr=="m"||pr=="s"?62:58,...pts.map(q=>q[1]))+4;
+  if(pr[0]=="r"){x0=Math.min(x0,4);x1=Math.max(x1,112);y1=Math.max(y1,66)}
+  const AR=1.45;let w=x1-x0,h=y1-y0;if(w/h<AR){const d=h*AR-w;x0-=d/2;w=h*AR}else{const d=w/AR-h;y0-=d;h=w/AR}
+  return `<svg class="fig-ex" viewBox="${f(x0)} ${f(y0)} ${f(w)} ${f(h)}" aria-hidden="true"><g class="pz">${pz}</g><g class="st">${st}</g><g class="bd">${L(lf,lk,[hx,hy])}${L(lh,le,sh)}<line x1="${f(hx)}" y1="${f(hy)}" x2="${f(sh[0])}" y2="${f(sh[1])}"/>${L(rf,rk,[hx,hy])}${L(rh,re,sh)}</g><circle class="hd" cx="${f(hd[0])}" cy="${f(hd[1])}" r="5"/></svg>`}
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const $=id=>document.getElementById(id);
+let cur=P[1],ap="all",ap2="all",lv="all",sel=-1;
+
+const exBtn=e=>`<button class="ex" data-ex="${e[0]}"><span class="th">${fig(e[0])}</span><span><b>${esc(e[1])}</b><span class="f"><span class="tag ${e[2]}">${e[2]=="M"?"Mat":"Reformer"}</span> ${esc(e[4])}</span></span></button>`;
+function renderP(){
+  $("ptitle").textContent=cur.n;$("pnote").textContent=cur.note;$("pev").innerHTML=evHtml(cur.alumno?(cur.pats||[]):[cur.id]);
+  const col=(cls,t,sub,ids)=>{const list=ids.map(i=>byId[i]).filter(e=>e&&(ap=="all"||e[2]==ap));
+    return `<div class="col ${cls}"><h3><span class="dot"></span>${t} <span class="count">${list.length}</span></h3><p class="sub">${sub}</p>${list.map(exBtn).join("")||'<div class="empty">Sin ejercicios en este aparato.</div>'}</div>`};
+  $("cols").innerHTML=col("ok","Principales","Base del trabajo para esta dolencia",cur.ok)+col("co","Complementarios","Suman una vez tolerados los principales",cur.co)+col("no","Evitar","No usar con esta dolencia",cur.no);
+  document.querySelectorAll("#chips .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.p==cur.id));
+  $("pback").hidden=!cur.alumno;
+}
+$("chips").innerHTML=P.map(p=>`<button class="chip" data-p="${p.id}" aria-pressed="false">${esc(p.n.split(/[\/:]/)[0].trim())}</button>`).join("");
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cur=P.find(p=>p.id==b.dataset.p);$("q").value="";hideS();renderP();addRecent(cur.id)});
+
+const matches=q=>{q=norm(q.trim());if(!q)return[];const w=q.split(/\s+/);return P.filter(p=>{const h=norm(p.n+" "+p.k);return w.every(x=>h.includes(x))})};
+function hideS(){$("sugg").hidden=true;sel=-1}
+function showS(){const m=matches($("q").value);sel=-1;
+  if(!$("q").value.trim()){hideS();return}
+  $("sugg").innerHTML=m.length?m.map((p,i)=>`<button data-p="${p.id}" data-i="${i}">${esc(p.n)}</button>`).join(""):`<button disabled><small>No encontré esa dolencia. Probá con otra palabra (ej.: lumbar, hombro, embarazo).</small></button>`;
+  $("sugg").hidden=false}
+function pick(id){cur=P.find(p=>p.id==id);$("q").value=cur.n;hideS();renderP();addRecent(id);hClr();$("v-buscar").scrollIntoView({behavior:"smooth",block:"start"})}
+$("q").addEventListener("input",showS);
+$("q").addEventListener("keydown",e=>{const bs=[...$("sugg").querySelectorAll("button[data-p]")];
+  if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();if(!bs.length)return;sel=(sel+(e.key=="ArrowDown"?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle("act",i==sel))}
+  else if(e.key=="Enter"){const b=bs[sel]||bs[0];if(b)pick(b.dataset.p)}
+  else if(e.key=="Escape")hideS()});
+$("sugg").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b)pick(b.dataset.p)});
+document.addEventListener("click",e=>{if(!e.target.closest(".search"))hideS()});
+
+function seg(id,attr,set){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));set(b.dataset[attr])})}
+const resetSeg=id=>$(id).querySelectorAll("button").forEach((x,i)=>x.setAttribute("aria-pressed",i==0));
+seg("ap1","a",v=>{ap=v;renderP();hClr()});
+function hClr(){$("hclear").hidden=!$("q").value.trim()&&ap=="all"}
+$("q").addEventListener("input",hClr);
+$("hclear").onclick=()=>{$("q").value="";ap="all";resetSeg("ap1");hideS();renderP();hClr();$("q").focus()};seg("ap2","a",v=>{ap2=v;renderR()});seg("lv","l",v=>{lv=v;renderR()});
+
+function renderR(){const q=norm($("rq").value.trim());$("rclear").hidden=!q&&ap2=="all"&&lv=="all";
+  const list=EX.filter(e=>(ap2=="all"||e[2]==ap2)&&(lv=="all"||e[3]==lv)&&(!q||norm(e[1]+" "+e[4]+" "+e[5]).includes(q)));
+  $("count").textContent=`${list.length} de ${EX.length} ejercicios`;
+  $("grid").innerHTML=list.map(e=>`<button class="card" data-ex="${e[0]}"><span class="cfig">${fig(e[0])}</span><span class="cmt"><span class="tag ${e[2]}">${e[2]=="M"?"Mat":"Reformer"}</span> <span class="count">${e[3]}</span></span><h3>${esc(e[1])}</h3><p>${esc(e[4])}</p></button>`).join("")||'<p class="empty">Ningún ejercicio coincide con ese filtro.</p>'}
+$("rq").addEventListener("input",renderR);
+
+const ytUrl=e=>"https://www.youtube.com/results?search_query="+encodeURIComponent(e[1].split("/")[0].replace(/\(.*?\)/g,"").trim()+" pilates "+(e[2]=="M"?"mat":"reformer")+" tutorial");
+function openEx(id){const e=byId[id];if(!e)return;
+  const rel=k=>P.filter(p=>p[k].includes(id)).map(p=>`<li>${esc(p.n)}</li>`).join("")||"<li>—</li>";
+  $("dbody").innerHTML=`<button class="close" id="cl">Cerrar</button><span class="tag ${e[2]}">${e[2]=="M"?"Mat":"Reformer"}</span> <span class="meta">${e[3]} · ${esc(e[4])}</span><h2>${esc(e[1])}</h2><div class="dfig">${fig(id)}</div><p>${esc(e[5])}</p>
+  <a class="yt" href="${ytUrl(e)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Ver cómo se hace en YouTube</a><p class="ythint">Abre una búsqueda de vídeos de este ejercicio.</p>
+  <h4 style="color:var(--ok)">Principal en</h4><ul>${rel("ok")}</ul><h4 style="color:var(--co)">Complementario en</h4><ul>${rel("co")}</ul><h4 style="color:var(--no)">Evitar en</h4><ul>${rel("no")}</ul>`;
+  $("cl").onclick=()=>$("dlg").close();$("dlg").showModal()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ex]");if(b)openEx(b.dataset.ex)});
+$("dlg").addEventListener("click",e=>{if(e.target==$("dlg"))$("dlg").close()});
+
+function tab(v){const m={buscar:"",repo:"#repositorio",alum:"#alumnos",clase:"#clase"};
+  for(const k in m){$("t-"+k).setAttribute("aria-selected",k==v);$("v-"+k).hidden=k!=v}
+  $("hb").hidden=v!="buscar";try{history.replaceState(null,"",m[v]||location.pathname)}catch(_){}}
+$("t-buscar").onclick=()=>tab("buscar");$("t-repo").onclick=()=>tab("repo");$("t-alum").onclick=()=>tab("alum");$("t-clase").onclick=()=>{tab("clase");renderC()};
+if(location.hash=="#repositorio")tab("repo");if(location.hash=="#alumnos")tab("alum");
+
+/* ---------- Historial: búsquedas recientes y alumnos (guardado privado por usuario) ---------- */
+const pName=id=>(P.find(p=>p.id==id)||{}).n||id;
+const fmt=t=>{try{return new Date(t).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"})}catch(_){return""}};
+let perfil=null,alCol=null,recientes=[],alumnos=[],editId=null,formPats=new Set(),sureId=null,ready=false;
+
+function renderRecent(){const r=recientes.filter(id=>P.some(p=>p.id==id));$("recent").hidden=!r.length;
+  $("recentList").innerHTML=r.map(id=>`<button data-r="${esc(id)}">${esc(pName(id).split(/[\/:]/)[0].trim())}</button>`).join(" ")}
+$("recentList").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(b)pick(b.dataset.r)});
+async function addRecent(id){const n=[id,...recientes.filter(x=>x!=id)].slice(0,8);if(n.join()==recientes.join())return;recientes=n;renderRecent();
+  if(perfil)try{await perfil.set({recientes:n})}catch(_){}}
+
+$("apats").innerHTML=P.map(p=>`<button type="button" data-p="${p.id}" aria-pressed="false">${esc(p.n)}</button>`).join("");
+$("apats").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const id=b.dataset.p;formPats.has(id)?formPats.delete(id):formPats.add(id);b.setAttribute("aria-pressed",formPats.has(id))});
+function resetForm(){editId=null;formPats=new Set();$("aform").reset();$("aformt").textContent="Nuevo alumno";$("asave").textContent="Guardar alumno";$("acancel").hidden=true;
+  $("apats").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"))}
+$("acancel").onclick=()=>{resetForm();$("amsg").textContent=""};
+$("aform").addEventListener("submit",async e=>{e.preventDefault();if(!alCol)return;
+  const nombre=$("anom").value.trim();if(!nombre){$("amsg").textContent="Falta el nombre.";return}
+  if(!formPats.size){$("amsg").textContent="Marcá al menos una patología.";return}
+  const prev=alumnos.find(a=>a.id==editId);const now=Date.now();
+  const body={nombre,pats:[...formPats],notas:$("anotas").value.trim(),creado:prev?prev.creado:now,actualizado:now,sesiones:prev?prev.sesiones||[]:[]};
+  $("asave").disabled=true;$("amsg").textContent="Guardando…";
+  try{await (editId?alCol.doc(editId):alCol.doc()).set(body);$("amsg").textContent=editId?"Cambios guardados.":"Alumno guardado.";resetForm()}
+  catch(err){$("amsg").textContent=err&&err.code=="quota_exceeded"?"No hay más espacio para guardar.":"No se pudo guardar. Probá de nuevo."}
+  $("asave").disabled=false});
+
+function planFor(a){const ok=new Set(),co=new Set(),no=new Set();const ps=(a.pats||[]).map(id=>P.find(p=>p.id==id)).filter(Boolean);
+  ps.forEach(p=>{p.no.forEach(x=>no.add(x))});ps.forEach(p=>p.ok.forEach(x=>{if(!no.has(x))ok.add(x)}));ps.forEach(p=>p.co.forEach(x=>{if(!no.has(x)&&!ok.has(x))co.add(x)}));
+  const note=ps.map(p=>p.n+": "+p.note).join(" · ")+(ps.length>1?" — Con varias patologías se excluye todo lo que esté contraindicado en cualquiera de ellas.":"");
+  return {id:"alumno",alumno:true,aid:a.id,pats:ps.map(p=>p.id),n:"Plan para "+a.nombre,note,ok:[...ok],co:[...co],no:[...no]}}
+
+function renderA(){const q=norm($("aq").value.trim());$("aclear").hidden=!q;const open=new Set([...document.querySelectorAll(".acard details[open]")].map(d=>d.closest("[data-a]").dataset.a));
+  const list=alumnos.filter(a=>!q||norm(a.nombre+" "+(a.pats||[]).map(pName).join(" ")).includes(q));
+  $("acount").textContent=alumnos.length?`${alumnos.length} alumno${alumnos.length==1?"":"s"}`:"";
+  if(!ready){$("alist").innerHTML="";return}
+  $("alist").innerHTML=list.map(a=>{const s=(a.sesiones||[]).slice().reverse();return `<article class="acard" data-a="${esc(a.id)}">
+    <h3>${esc(a.nombre)}</h3><span class="count">Alta ${fmt(a.creado)}${a.actualizado&&a.actualizado!=a.creado?" · Actualizado "+fmt(a.actualizado):""}</span>
+    <div class="ptags">${(a.pats||[]).map(id=>`<span class="ptag">${esc(pName(id))}</span>`).join("")}</div>
+    ${a.notas?`<p class="notas">${esc(a.notas)}</p>`:""}
+    <div class="row"><button class="btn pri" data-act="plan">Ver plan de ejercicios</button><button class="btn" data-act="edit">Editar</button><button class="btn del${sureId==a.id?" sure":""}" data-act="del">${sureId==a.id?"¿Seguro? Borrar":"Borrar"}</button></div>
+    <details${open.has(a.id)?" open":""}><summary>Historial de sesiones (${s.length})</summary>
+      <form class="snote" data-act="ses"><input maxlength="500" placeholder="Nota de la sesión de hoy" aria-label="Nota de sesión"><button class="btn" type="submit">Añadir</button></form>
+      <ul class="slog">${s.map(x=>`<li><time>${fmt(x.t)}</time>${esc(x.txt)}</li>`).join("")||'<li class="count">Todavía no hay sesiones registradas.</li>'}</ul>
+    </details></article>`}).join("")||`<p class="empty">${alumnos.length?"Ningún alumno coincide con esa búsqueda.":"Todavía no hay alumnos. Cargá el primero con el formulario."}</p>`}
+$("aq").addEventListener("input",renderA);
+$("alist").addEventListener("click",async e=>{const b=e.target.closest("button[data-act]");if(!b)return;const card=b.closest("[data-a]");const a=alumnos.find(x=>x.id==card.dataset.a);if(!a)return;
+  if(b.dataset.act=="plan"){cur=planFor(a);tab("buscar");$("q").value="";renderP();$("v-buscar").scrollIntoView({block:"start"})}
+  else if(b.dataset.act=="edit"){editId=a.id;formPats=new Set(a.pats||[]);$("anom").value=a.nombre;$("anotas").value=a.notas||"";
+    $("apats").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",formPats.has(x.dataset.p)));
+    $("aformt").textContent="Editar alumno";$("asave").textContent="Guardar cambios";$("acancel").hidden=false;$("amsg").textContent="";$("aform").scrollIntoView({behavior:"smooth"})}
+  else if(b.dataset.act=="del"){if(sureId!=a.id){sureId=a.id;renderA();return}sureId=null;try{await alCol.doc(a.id).delete()}catch(_){$("astatus").textContent="No se pudo borrar. Probá de nuevo."}}});
+$("alist").addEventListener("submit",async e=>{e.preventDefault();const f=e.target.closest("form[data-act=ses]");if(!f)return;const inp=f.querySelector("input");const txt=inp.value.trim();if(!txt)return;
+  const a=alumnos.find(x=>x.id==f.closest("[data-a]").dataset.a);if(!a)return;
+  try{await alCol.doc(a.id).update({sesiones:[...(a.sesiones||[]),{t:Date.now(),txt}].slice(-200),actualizado:Date.now()});inp.value=""}catch(_){$("astatus").textContent="No se pudo guardar la sesión."}});
+$("pback").onclick=()=>{tab("alum");window.scrollTo({top:0})};
+
+/* ---------- Armar clase ---------- */
+const DUR={footwork:6,slfootwork:4,frogs:4,rowing:5,kneelarms:4,armsupine:4,sidekick:5,stomachmassage:4,jumpboard:5,breath:3,mermaidr:3,mermaidm:3,shortboxround:3,shortboxflat:3,shortboxtwist:3,hundred:2,rhundred:2,catcow:2,pelvictilt:2,standingfoot:4,feetstraps:4,legcircle:3,clam:3,bridge:3,rbridge:3,swimming:2,running:2};
+const dur=id=>DUR[id]||3;
+let cItems=[],cId=null,cCtx="",clCol=null,clases=[],cap="all",dragSrc=null;
+const exLabel=e=>(e[2]=="M"?"Mat":"Reformer")+" · "+e[3];
+const GRK={ok:"Para todos",co:"Complementario",no:"Evitar"};
+const shortN=p=>p.n.split(/[\/:]/)[0].trim();
+function gDec(v){const g={p:new Set(),a:new Set()};String(v||"").slice(2).split(",").filter(Boolean).forEach(t=>{const k=t[0],id=t.slice(2);if(k=="p"&&P.some(p=>p.id==id))g.p.add(id);if(k=="a")g.a.add(id)});return g}
+const gEnc=g=>"g:"+[...[...g.p].map(x=>"p."+x),...[...g.a].map(x=>"a."+x)].join(",");
+const INC=[
+ ["estenosis","osteoporosis","r","La estenosis suele empeorar en extensión y la osteoporosis obliga a evitar la flexión de columna: casi solo queda trabajo en neutro."],
+ ["estenosis","hipercifosis","r","La hipercifosis se trabaja sobre todo con extensión, justo lo que suele agravar la estenosis."],
+ ["estenosis","hernia","r","La hernia discal suele tolerar mejor la extensión y empeorar con la flexión cargada; la estenosis, al revés."],
+ ["hiperlordosis","hipercifosis","a","Una pide limitar la extensión lumbar y la otra trabajar extensión torácica: se puede, cuidando que la extensión no llegue a la zona lumbar."],
+ ["hiperlordosis","osteoporosis","a","La osteoporosis prioriza la extensión de columna y la hiperlordosis pide limitarla: dosificar y llevar la extensión a la zona dorsal."],
+ ["embarazo","osteoporosis","a","La extensión en prono, clave en osteoporosis, no es apta en el embarazo: buscar extensión en cuadrupedia o sentada."],
+ ["embarazo","hipercifosis","a","La extensión en prono, clave en hipercifosis, no es apta en el embarazo: buscar extensión en cuadrupedia o sentada."]];
+function compat(ps,okN){const ids=ps.map(p=>p.id),by=id=>shortN(P.find(p=>p.id==id));
+  const pairs=INC.filter(x=>ids.includes(x[0])&&ids.includes(x[1])).map(x=>({lv:x[2],t:by(x[0])+" + "+by(x[1]),why:x[3]}));
+  const cross=[];ps.forEach(A=>ps.forEach(B=>{if(A!=B)A.ok.forEach(x=>{if(B.no.includes(x)&&byId[x])cross.push(byId[x][1]+": principal en "+shortN(A)+", a evitar en "+shortN(B))})}));
+  const lvl=pairs.some(x=>x.lv=="r")||(ps.length>1&&!okN)?"r":(pairs.length||cross.length||(ps.length>1&&okN<3))?"a":"";
+  return {lvl,pairs,cross}}
+function gwarnHtml(pl){const c=pl.cmp;if(!c||!c.lvl)return"";const r=c.lvl=="r";
+  const items=[...c.pairs.map(x=>`<li><b>${esc(x.t)}</b>${x.lv=="r"?" (incompatibles)":""}: ${esc(x.why)}</li>`),
+    ...(pl.ps.length>1&&!pl.ok.length?[`<li>No hay ningún ejercicio indicado para todas las patologías del grupo.</li>`]:pl.ps.length>1&&pl.ok.length<3?[`<li>Hay muy pocos ejercicios indicados para todos (${pl.ok.length}).</li>`]:[]),
+    ...c.cross.map(x=>`<li>${esc(x)}</li>`)];
+  return `<div class="gwarn ${c.lvl}" role="${r?"alert":"status"}"><b>${r?"⚠ Patologías incompatibles para una clase conjunta":"Atención: combinación delicada"}</b><ul>${items.join("")}</ul><p>${r?"Recomendación: separarlas en clases distintas o dar ejercicios diferentes a cada alumno dentro de la clase, con valoración individual.":"Se puede armar la clase, pero revisá estos puntos y adaptá cada ejercicio."}</p><span class="count">Criterio clínico orientativo, no validado en estudios.</span></div>`}
+function groupPlan(v){const g=gDec(v),mem=[];
+  g.a.forEach(id=>{const a=alumnos.find(x=>x.id==id);if(a)mem.push({n:a.nombre+((a.pats||[]).length?" ("+(a.pats||[]).map(x=>{const q=P.find(y=>y.id==x);return q?shortN(q):x}).join(", ")+")":""),pats:a.pats||[]})});
+  g.p.forEach(id=>mem.push({n:shortN(P.find(p=>p.id==id)),pats:[id]}));
+  const ps=[...new Set(mem.flatMap(m=>m.pats))].map(id=>P.find(p=>p.id==id)).filter(Boolean);if(!ps.length)return null;
+  const why={},ben={},ok=[],co=[],no=[],nt=[];
+  EX.forEach(e=>{const id=e[0],av=ps.filter(p=>p.no.includes(id));
+    if(av.length){why[id]=av.map(shortN);no.push(id);return}
+    const st=ps.map(p=>p.ok.includes(id)?2:p.co.includes(id)?1:0),sum=st.reduce((a,c)=>a+c,0),b=ps.filter((p,i)=>st[i]);ben[id]=b.map(shortN);
+    if(st.every(x=>x))ok.push({id,s:sum});else if(b.length)co.push({id,s:b.length*10+sum});else nt.push(id)});
+  ok.sort((a,b)=>b.s-a.s);co.sort((a,b)=>b.s-a.s);no.sort((a,b)=>why[b].length-why[a].length);
+  return {g:true,cmp:compat(ps,ok.length),pats:ps.map(p=>p.id),ps,mem,n:"Grupo: "+mem.map(m=>m.n).join(", "),ok:ok.map(x=>x.id),co:co.map(x=>x.id),no,nt,why,ben}}
+function ctxPlan(v){if(!v)return null;if(v.startsWith("g:"))return groupPlan(v);const [k,id]=v.split(":");if(k=="p")return P.find(p=>p.id==id)||null;if(k=="a"){const a=alumnos.find(x=>x.id==id);return a?planFor(a):null}return null}
+function rankOf(plan,id){if(!plan)return"";if(plan.no.includes(id))return"no";if(plan.ok.includes(id))return"ok";if(plan.co.includes(id))return"co";return""}
+const RK={ok:"Principal",co:"Complementario",no:"Evitar"};
+const rkL=(plan,r)=>(plan&&plan.g?GRK:RK)[r];
+function itNote(plan,id,r,e){if(r=="no")return plan&&plan.g?"⚠ Evitar por: "+esc((plan.why[id]||[]).join(", ")):"⚠ Contraindicado para esta clase";return esc(exLabel(e))+(r?" · "+rkL(plan,r):"")}
+function renderG(){const on=cCtx.startsWith("g");$("gpanel").hidden=!on;if(!on)return;const g=gDec(cCtx);
+  $("gpats").innerHTML=P.map(p=>`<button type="button" data-gp="${p.id}" aria-pressed="${g.p.has(p.id)}">${esc(p.n)}</button>`).join("");
+  $("galum").innerHTML=alumnos.map(a=>`<button type="button" data-ga="${esc(a.id)}" aria-pressed="${g.a.has(a.id)}">${esc(a.nombre)}<small> · ${esc((a.pats||[]).map(x=>{const p=P.find(y=>y.id==x);return p?shortN(p):x}).join(", ")||"sin patología")}</small></button>`).join("")||'<span class="count">Todavía no cargaste alumnos (pestaña «Alumnos»).</span>';
+  const plan=groupPlan(cCtx);
+  if(!plan){$("gres").innerHTML='<p class="empty">Marcá al menos una patología o un alumno para ver los ejercicios del grupo.</p>';return}
+  const fil=ids=>ids.filter(id=>byId[id]&&(cap=="all"||byId[id][2]==cap));
+  const gi=(id,sub,add)=>{const e=byId[id];return `<div class="gi"><button class="ex" data-ex="${id}"><span class="th">${fig(id)}</span><span><b>${esc(e[1])}</b><span class="f"><span class="tag ${e[2]}">${e[2]=="M"?"Mat":"Reformer"}</span> ${esc(sub)}</span></span></button>${add?`<button class="ib" data-add="${id}" aria-label="Añadir ${esc(e[1])}">+</button>`:""}</div>`};
+  const ok=fil(plan.ok),co=fil(plan.co),no=fil(plan.no),nt=fil(plan.nt);
+  const col=(cls,t,sub,list,f,add)=>`<div class="col ${cls}"><h3><span class="dot"></span>${t} <span class="count">${list.length}</span></h3><p class="sub">${sub}</p>${list.map(id=>gi(id,f(id),add)).join("")||'<div class="empty">Ninguno con este filtro.</div>'}</div>`;
+  $("gres").innerHTML=`<div class="rhead" style="margin:8px 0 0"><div><div class="gsum">${esc(plan.n)}</div><span class="count">${plan.ps.length} patología${plan.ps.length==1?"":"s"}: ${esc(plan.ps.map(shortN).join(", "))}</span></div><button class="btn pri" type="button" data-gload="1"${ok.length?"":" disabled"}>Cargar «Para todos» en la clase</button></div>
+  ${gwarnHtml(plan)}<p class="note">Se excluye todo lo que esté contraindicado en <b>cualquiera</b> de las patologías. «Para todos» = indicado (principal o complementario) en todas; «Complementarios» = seguro para el grupo y suma a algunas. Adaptá posiciones e intensidad a quien tenga más limitaciones.</p>
+  <details class="evbox"><summary>Pautas de cada patología y evidencia</summary>${plan.ps.map(p=>`<div class="ev"><b>${esc(p.n)}</b><p>${esc(p.note)}</p></div>`).join("")}${evHtml(plan.pats)}</details>
+  <div class="cols gcols">${col("ok","Para todos","Sirven a todas las patologías del grupo",ok,id=>byId[id][4],1)}${col("co","Complementarios","Seguros para todos, suman a algunos",co,id=>"Suma a: "+plan.ben[id].join(", "),1)}${col("no","Evitar en el grupo","Contraindicados en al menos una patología",no,id=>"Por: "+plan.why[id].join(", "),0)}</div>
+  ${nt.length?`<details class="evbox"><summary>Sin indicación para este grupo (${nt.length})</summary><p class="hint">No están contraindicados, pero ninguna de estas patologías los pide. Usar con criterio.</p>${nt.map(id=>gi(id,byId[id][4],1)).join("")}</details>`:""}`}
+$("gpanel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.gp||b.dataset.ga){const g=gDec(cCtx),set=b.dataset.gp?g.p:g.a,id=b.dataset.gp||b.dataset.ga;set.has(id)?set.delete(id):set.add(id);cCtx=gEnc(g);renderG();renderPal();renderCls();return}
+  if(b.dataset.add){addEx(b.dataset.add);b.textContent="✓";setTimeout(()=>b.textContent="+",700);return}
+  if(b.dataset.gload){const plan=groupPlan(cCtx);if(!plan)return;const add=plan.ok.filter(id=>(cap=="all"||byId[id][2]==cap)&&!cItems.some(i=>i.ex==id));
+    add.forEach(id=>cItems.push({ex:id,min:dur(id)}));renderCls();$("cmsg").textContent=add.length?`Sumé ${add.length} ejercicio${add.length==1?"":"s"} aptos para todo el grupo. Ordená y ajustá tiempos a gusto.`:"Esos ejercicios ya están en la clase."}});
+function gTxt(v){const p=v&&v.startsWith("g:")?groupPlan(v):null;if(!p||!p.no.length)return"";return "\n\nPatologías del grupo: "+p.ps.map(shortN).join(", ")+(p.cmp.lvl=="r"?"\n⚠ Aviso: hay patologías incompatibles para una clase conjunta ("+p.cmp.pairs.filter(x=>x.lv=="r").map(x=>x.t).join("; ")+").":"")+"\nEvitar en este grupo: "+p.no.map(id=>byId[id][1]).join(", ")}
+function renderCtx(){const sel=$("cctx");const v=cCtx;
+  sel.innerHTML=`<option value="">Clase general (sin patología)</option><option value="g">Grupo multipatológico (varias patologías)</option>`+(alumnos.length?`<optgroup label="Alumnos">${alumnos.map(a=>`<option value="a:${esc(a.id)}">${esc(a.nombre)}</option>`).join("")}</optgroup>`:"")+
+  `<optgroup label="Patologías">${P.map(p=>`<option value="p:${p.id}">${esc(p.n)}</option>`).join("")}</optgroup>`;
+  if(v.startsWith("g")){sel.value="g";return}sel.value=[...sel.options].some(o=>o.value==v)?v:"";cCtx=sel.value}
+function renderPal(){const plan=ctxPlan(cCtx),q=norm($("cq").value.trim()),ord={ok:0,co:1,"":2,no:3};$("cclear").hidden=!q&&cap=="all";
+  const list=EX.filter(e=>(cap=="all"||e[2]==cap)&&(!q||norm(e[1]+" "+e[4]).includes(q))).map(e=>({e,r:rankOf(plan,e[0])})).sort((a,b)=>ord[a.r]-ord[b.r]);
+  $("plist").innerHTML=list.map(({e,r})=>`<div class="pi" draggable="true" data-x="${e[0]}"><span class="th">${fig(e[0])}</span><span class="nm"><b>${esc(e[1])}</b><span><span class="tag ${e[2]}">${e[2]=="M"?"Mat":"Ref."}</span> ${esc(e[4])} · ${dur(e[0])} min</span></span>${r?`<span class="rk ${r}">${rkL(plan,r)}</span>`:""}<button class="ib sm" data-ex="${e[0]}" aria-label="Ver detalle">i</button><button class="ib" data-add="${e[0]}" aria-label="Añadir ${esc(e[1])}">+</button></div>`).join("")||'<p class="empty">Ningún ejercicio coincide.</p>'}
+function renderCls(){const plan=ctxPlan(cCtx);const cl=plan&&plan.g&&plan.cmp.lvl;$("cwarn").innerHTML=cl?`<p class="gwarn ${cl} mini">${cl=="r"?"⚠ Grupo con patologías incompatibles: revisá el aviso de arriba.":"Atención: combinación delicada, revisá el aviso de arriba."}</p>`:"";const tot=cItems.reduce((s,i)=>s+(+i.min||0),0),goal=+$("cgoal").value||0;
+  $("ctotal").textContent=(Math.round(tot*10)/10)+" min";$("cgoalt").textContent=goal?`de ${goal} min objetivo · ${cItems.length} ejercicio${cItems.length==1?"":"s"}`:"";
+  const pct=goal?Math.min(100,tot/goal*100):0;$("cbar").style.width=pct+"%";$("cbar").classList.toggle("over",goal&&tot>goal);
+  $("clist").innerHTML=cItems.map((it,i)=>{const e=byId[it.ex];if(!e)return"";const r=rankOf(plan,it.ex);
+    return `<li class="ci" draggable="true" data-i="${i}"><span class="n">${i+1}</span><span class="cin"><span class="th sm">${fig(it.ex)}</span><span><b>${esc(e[1])}</b><small${r=="no"?' class="warn"':""}>${itNote(plan,it.ex,r,e)}</small></span></span>
+    <label class="tm"><input type="number" min="0.5" max="60" step="0.5" value="${+it.min||0}" data-min="${i}" aria-label="Minutos de ${esc(e[1])}">min</label>
+    <span class="acts"><button class="ib sm" data-up="${i}" aria-label="Subir">↑</button><button class="ib sm" data-dn="${i}" aria-label="Bajar">↓</button><button class="ib sm" data-rm="${i}" aria-label="Quitar">×</button></span></li>`}).join("")||'<li class="empty">Arrastrá ejercicios acá para armar la clase.</li>';
+  const m=$("mbar");m.hidden=!cItems.length;m.textContent=`Ver clase: ${cItems.length} ejercicio${cItems.length==1?"":"s"} · ${Math.round(tot*10)/10} min`}
+function renderC(){renderCtx();renderG();renderPal();renderCls();renderSaved()}
+function addEx(id,at){cItems.splice(at==null?cItems.length:at,0,{ex:id,min:dur(id)});renderCls();
+  const r=rankOf(ctxPlan(cCtx),id);$("cmsg").textContent=r=="no"?`Ojo: ${byId[id][1]} está contraindicado para esta clase${(p=>p&&p.g?" (por "+(p.why[id]||[]).join(", ")+")":"")(ctxPlan(cCtx))}.`:""}
+$("cctx").addEventListener("change",e=>{const v=e.target.value;cCtx=v=="g"?"g:":v;renderG();renderPal();renderCls()});
+$("cq").addEventListener("input",renderPal);$("cgoal").addEventListener("input",renderCls);
+seg("ap3","a",v=>{cap=v;renderPal();renderG()});
+$("cclear").onclick=()=>{$("cq").value="";cap="all";resetSeg("ap3");renderPal();renderG();$("cq").focus()};
+$("rclear").onclick=()=>{$("rq").value="";ap2="all";lv="all";resetSeg("ap2");resetSeg("lv");renderR();$("rq").focus()};
+$("aclear").onclick=()=>{$("aq").value="";renderA();$("aq").focus()};
+$("plist").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(b){addEx(b.dataset.add);b.textContent="✓";setTimeout(()=>b.textContent="+",700)}});
+$("clist").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.rm!=null)cItems.splice(+b.dataset.rm,1);
+  else if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0)[cItems[i-1],cItems[i]]=[cItems[i],cItems[i-1]]}
+  else if(b.dataset.dn!=null){const i=+b.dataset.dn;if(i<cItems.length-1)[cItems[i+1],cItems[i]]=[cItems[i],cItems[i+1]]}
+  renderCls()});
+$("clist").addEventListener("change",e=>{const i=e.target.dataset.min;if(i==null)return;const v=Math.max(0,Math.min(60,parseFloat(e.target.value)||0));cItems[+i].min=v;renderCls()});
+// arrastrar y soltar
+document.addEventListener("dragstart",e=>{const p=e.target.closest&&e.target.closest(".pi,.ci");if(!p)return;
+  dragSrc=p.classList.contains("pi")?{ex:p.dataset.x}:{i:+p.dataset.i};p.classList.add("dragging");try{e.dataTransfer.setData("text/plain","x");e.dataTransfer.effectAllowed="copyMove"}catch(_){}});
+document.addEventListener("dragend",()=>{dragSrc=null;document.querySelectorAll(".dragging,.drop").forEach(x=>x.classList.remove("dragging","drop"));$("clist").classList.remove("over")});
+$("clist").addEventListener("dragover",e=>{if(!dragSrc)return;e.preventDefault();$("clist").classList.add("over");
+  document.querySelectorAll(".ci.drop").forEach(x=>x.classList.remove("drop"));const t=e.target.closest(".ci");if(t)t.classList.add("drop")});
+$("clist").addEventListener("dragleave",e=>{if(!$("clist").contains(e.relatedTarget))$("clist").classList.remove("over")});
+$("clist").addEventListener("drop",e=>{e.preventDefault();if(!dragSrc)return;const t=e.target.closest(".ci");let at=t?+t.dataset.i:cItems.length;
+  if(dragSrc.ex)addEx(dragSrc.ex,at);else{const [it]=cItems.splice(dragSrc.i,1);if(dragSrc.i<at)at--;cItems.splice(at,0,it);renderCls()}
+  dragSrc=null;$("clist").classList.remove("over")});
+// guardar, copiar, nueva
+function ctxName(v){if(!v)return"";if(v.startsWith("g:")){const p=groupPlan(v);return p?p.n:"Grupo"}const[k,id]=v.split(":");return k=="a"?((alumnos.find(a=>a.id==id)||{}).nombre||""):pName(id)}
+$("csave").addEventListener("click",async()=>{if(!clCol){$("cmsg").textContent="Para guardar clases tenés que tener la sesión iniciada. Podés usar «Copiar clase».";return}
+  if(!cItems.length){$("cmsg").textContent="La clase está vacía.";return}
+  const nombre=$("cnom").value.trim()||"Clase "+fmt(Date.now());const prev=clases.find(c=>c.id==cId);const now=Date.now();
+  const ref=cId?clCol.doc(cId):clCol.doc();$("csave").disabled=true;
+  try{await ref.set({nombre,ctx:cCtx,goal:+$("cgoal").value||0,items:cItems.map(i=>({ex:i.ex,min:+i.min||0})),creado:prev?prev.creado:now,actualizado:now});cId=ref.id;$("cnom").value=nombre;$("cmsg").textContent="Clase guardada."}
+  catch(_){$("cmsg").textContent="No se pudo guardar la clase."}$("csave").disabled=false});
+$("ccopy").addEventListener("click",async()=>{if(!cItems.length){$("cmsg").textContent="La clase está vacía.";return}
+  const tot=cItems.reduce((s,i)=>s+(+i.min||0),0),who=ctxName(cCtx);
+  const txt=`${$("cnom").value.trim()||"Clase de Pilates"}${who?" — "+who:""}\nDuración estimada: ${Math.round(tot*10)/10} min\n\n`+cItems.map((it,i)=>{const e=byId[it.ex];return `${i+1}. ${e[1]} (${e[2]=="M"?"Mat":"Reformer"}) — ${it.min} min`}).join("\n");
+  try{await navigator.clipboard.writeText(txt+gTxt(cCtx));$("cmsg").textContent="Clase copiada. Podés pegarla en WhatsApp o en una nota."}catch(_){$("cmsg").textContent="No se pudo copiar en este dispositivo."}});
+$("cnew").addEventListener("click",()=>{cItems=[];cId=null;$("cnom").value="";$("cmsg").textContent="";renderCls();renderSaved()});
+let cSure=null;
+function renderSaved(){$("csaved").innerHTML=clases.map(c=>{const tot=(c.items||[]).reduce((s,i)=>s+(+i.min||0),0),who=ctxName(c.ctx);
+  return `<div class="cs" data-c="${esc(c.id)}"><span class="t"><b>${esc(c.nombre)}${c.id==cId?" (abierta)":""}</b><span>${who?esc(who)+" · ":""}${(c.items||[]).length} ejercicios · ${Math.round(tot*10)/10} min · ${fmt(c.actualizado)}</span></span>
+  <button class="btn" data-cact="open">Abrir</button><button class="btn" data-cact="dup">Duplicar</button><button class="btn del${cSure==c.id?" sure":""}" data-cact="del">${cSure==c.id?"¿Seguro?":"Borrar"}</button></div>`}).join("")||`<p class="empty">${clCol?"Todavía no guardaste clases.":"Iniciá sesión para guardar clases."}</p>`}
+$("csaved").addEventListener("click",async e=>{const b=e.target.closest("[data-cact]");if(!b)return;const c=clases.find(x=>x.id==b.closest("[data-c]").dataset.c);if(!c)return;const act=b.dataset.cact;
+  if(act=="open"||act=="dup"){cItems=(c.items||[]).filter(i=>byId[i.ex]).map(i=>({ex:i.ex,min:+i.min||0}));cId=act=="open"?c.id:null;cCtx=c.ctx||"";
+    $("cnom").value=act=="open"?c.nombre:c.nombre+" (copia)";$("cgoal").value=c.goal||50;renderC();$("cmsg").textContent=act=="open"?"Clase abierta.":"Copia lista: guardala para no perderla.";$("v-clase").scrollIntoView({block:"start"})}
+  else if(act=="del"){if(cSure!=c.id){cSure=c.id;renderSaved();return}cSure=null;try{await clCol.doc(c.id).delete();if(cId==c.id)cId=null}catch(_){$("cmsg").textContent="No se pudo borrar."}}});
+$("pmake").addEventListener("click",()=>{if(cur.alumno){cCtx="a:"+cur.aid}else cCtx="p:"+cur.id;
+  if(!cItems.length){cItems=cur.ok.filter(id=>byId[id]&&(ap=="all"||byId[id][2]==ap)).map(id=>({ex:id,min:dur(id)}))}
+  tab("clase");renderC();$("cmsg").textContent=cItems.length?"Te cargué los ejercicios principales como punto de partida. Sumá, quitá y ordená a gusto.":"";window.scrollTo({top:0})});
+
+/* ---------- Copia de seguridad ---------- */
+let dl=null,pendingImport=null;
+const bmsg=t=>$("bmsg").textContent=t;
+$("bexp").addEventListener("click",async()=>{
+  if(!alumnos.length&&!clases.length){bmsg("Todavía no hay alumnos ni clases para exportar.");return}
+  const data=JSON.stringify({app:"pilates-patologia",version:1,exportado:new Date().toISOString(),recientes,
+    alumnos:alumnos.map(a=>({id:a.id,nombre:a.nombre,pats:a.pats,notas:a.notas,creado:a.creado,actualizado:a.actualizado,sesiones:a.sesiones})),clases},null,2);
+  const fname="alumnos-pilates-"+new Date().toISOString().slice(0,10)+".json";
+  if(dl){try{await dl.save({filename:fname,data});bmsg(`Copia guardada: ${alumnos.length} alumno${alumnos.length==1?"":"s"} y ${clases.length} clase${clases.length==1?"":"s"}.`);return}
+    catch(err){if(err&&err.code=="declined"){bmsg("Descarga cancelada.");return}if(err&&err.code=="rate_limited"){bmsg("Esperá un momento y probá de nuevo.");return}}}
+  try{await navigator.clipboard.writeText(data);bmsg("No se pudo descargar aquí: copié la copia de seguridad al portapapeles. Pegala en una nota o un email para guardarla.")}
+  catch(_){bmsg("No se pudo descargar ni copiar en este dispositivo. Probá desde un navegador en el ordenador.")}});
+
+const okId=x=>typeof x=="string"&&/^[A-Za-z0-9_\-]{1,100}$/.test(x)?x:null;
+function cleanClases(o){return (Array.isArray(o&&o.clases)?o.clases:[]).slice(0,1000).filter(c=>c&&Array.isArray(c.items)).map(c=>({id:okId(c.id),body:{nombre:String(c.nombre||"Clase").slice(0,80),ctx:(/^(a|p):[A-Za-z0-9_\-]{1,100}$/.test(c.ctx||"")||/^g:[A-Za-z0-9_.,\-]{0,4000}$/.test(c.ctx||""))?c.ctx:"",goal:Number(c.goal)||0,
+  items:c.items.slice(0,100).filter(i=>i&&byId[i.ex]).map(i=>({ex:i.ex,min:Math.max(0,Math.min(60,Number(i.min)||0))})),creado:Number(c.creado)||Date.now(),actualizado:Number(c.actualizado)||Date.now()}}))}
+let pendingClases=[];
+function cleanImport(o){if(!o||!Array.isArray(o.alumnos))return null;const known=new Set(P.map(p=>p.id));
+  return o.alumnos.filter(a=>a&&typeof a.nombre=="string"&&a.nombre.trim()).slice(0,1000).map(a=>({
+    id:typeof a.id=="string"&&/^[A-Za-z0-9_\-]{1,100}$/.test(a.id)?a.id:null,
+    body:{nombre:a.nombre.trim().slice(0,80),pats:(Array.isArray(a.pats)?a.pats:[]).map(String).filter(x=>known.has(x)),notas:String(a.notas||"").slice(0,2000),
+      creado:Number(a.creado)||Date.now(),actualizado:Number(a.actualizado)||Date.now(),
+      sesiones:(Array.isArray(a.sesiones)?a.sesiones:[]).slice(-200).map(s=>({t:Number(s&&s.t)||Date.now(),txt:String(s&&s.txt||"").slice(0,500)})).filter(s=>s.txt)}}))}
+$("bfile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+  if(!alCol){bmsg("Para importar tenés que tener la sesión iniciada.");return}
+  try{const list=cleanImport(JSON.parse(await f.text()));
+    const o=null;
+    if(!list){bmsg("Ese archivo no es una copia de esta app.");return}
+    pendingClases=cleanClases(JSON.parse(await f.text()));
+    if(!list.length&&!pendingClases.length){bmsg("Ese archivo no tiene alumnos ni clases.");return}
+    pendingImport=list;const upd=list.filter(x=>x.id&&alumnos.some(a=>a.id==x.id)).length;
+    bmsg(`El archivo tiene ${list.length} alumno${list.length==1?"":"s"} y ${pendingClases.length} clase${pendingClases.length==1?"":"s"}${upd?` (${upd} ya existe${upd==1?"":"n"} y se actualizará${upd==1?"":"n"})`:""}. ¿Importar?`);$("bconfirm").hidden=false}
+  catch(_){bmsg("No pude leer el archivo. Tiene que ser una copia exportada desde esta app.")}});
+$("bno").onclick=()=>{pendingImport=null;pendingClases=[];$("bconfirm").hidden=true;bmsg("")};
+$("bdo").onclick=async()=>{if(!pendingImport||!alCol)return;const list=pendingImport;pendingImport=null;$("bconfirm").hidden=true;
+  let ok=0,fail=0;for(const x of list){bmsg(`Importando ${ok+fail+1} de ${list.length}…`);
+    try{await (x.id?alCol.doc(x.id):alCol.doc()).set(x.body);ok++}catch(err){fail++;if(err&&err.code=="quota_exceeded")break}}
+  let okc=0;const cl=pendingClases;pendingClases=[];
+  if(clCol)for(const x of cl){bmsg(`Importando clases ${okc+1} de ${cl.length}…`);try{await (x.id?clCol.doc(x.id):clCol.doc()).set(x.body);okc++}catch(_){fail++}}
+  bmsg(`Listo: ${ok} alumno${ok==1?"":"s"} y ${okc} clase${okc==1?"":"s"} importados${fail?`; ${fail} no se pudieron guardar`:""}.`)};
+
+function setStatus(t){$("astatus").textContent=t}
+function disableForm(){$("aform").querySelectorAll("input,textarea,button").forEach(x=>x.disabled=true);$("backup").hidden=true}
+renderP();renderR();renderA();
+if(location.hash=="#clase"){tab("clase");renderC()}
+/* ---------- Guardado local (versión instalable): los datos quedan en este dispositivo ---------- */
+function localDB(){const KEY="pilates-patologia-datos-v1";let S={perfil:{},alumnos:{},clases:{}};
+  try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S={perfil:o.perfil||{},alumnos:o.alumnos||{},clases:o.clases||{}}}}catch(_){}
+  const L={alumnos:[],clases:[]};
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){const er=new Error("quota");er.code="quota_exceeded";throw er}};
+  const gid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const snap=(n,f,dir)=>{const docs=Object.entries(S[n]).map(([id,x])=>({id,data:()=>x}));
+    docs.sort((a,b)=>{const x=a.data()[f],y=b.data()[f];const c=typeof x=="string"?x.localeCompare(String(y||""),"es"):(x||0)-(y||0);return dir=="desc"?-c:c});
+    return {docs,metadata:{fromCache:false}}};
+  const emit=n=>L[n].forEach(fn=>fn());
+  const col=n=>({doc(id){id=id||gid();return{id,
+      set:async b=>{S[n][id]=JSON.parse(JSON.stringify(b));save();emit(n)},
+      update:async b=>{S[n][id]={...(S[n][id]||{}),...JSON.parse(JSON.stringify(b))};save();emit(n)},
+      delete:async()=>{delete S[n][id];save();emit(n)}}},
+    orderBy(f,dir){return{onSnapshot(cb){const run=()=>cb(snap(n,f,dir));L[n].push(run);setTimeout(run,0)}}}});
+  return {perfil:{get:async()=>({exists:true,data:()=>S.perfil}),set:async o=>{S.perfil={...S.perfil,...o};save()},collection:col}}}
+const LOCAL=!window.claude;
+if(LOCAL)dl={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+(async()=>{let db=null,user=null;
+  if(LOCAL){const ldb=localDB();perfil=ldb.perfil;alCol=perfil.collection("alumnos");clCol=perfil.collection("clases")}
+  else{
+  window.claude?.use?.("downloads").then(d=>{dl=d}).catch(()=>{});
+  try{[db,user]=await Promise.all([window.claude?.use?.("db"),window.claude?.use?.("user")])}catch(_){}
+  }
+  const uid=LOCAL?"local":user?await user.id().catch(()=>null):null;
+  if(LOCAL)db=true;
+  if(!db||!uid){setStatus("Para guardar alumnos e historial, abrí la app con tu cuenta iniciada. El buscador y el repositorio funcionan igual.");disableForm();return}
+  if(!LOCAL){perfil=db.doc("data/users/"+uid+"/perfil");alCol=perfil.collection("alumnos");clCol=perfil.collection("clases")}
+  clCol.orderBy("actualizado","desc").onSnapshot(snap=>{clases=snap.docs.map(d=>{const x=d.data()||{};return{id:d.id,nombre:String(x.nombre||"Clase"),ctx:String(x.ctx||""),goal:Number(x.goal)||0,
+    items:Array.isArray(x.items)?x.items.map(i=>({ex:String(i&&i.ex||""),min:Number(i&&i.min)||0})):[],creado:x.creado,actualizado:x.actualizado}});renderSaved()},()=>{});
+  perfil.get().then(s=>{if(s.exists&&Array.isArray(s.data().recientes)){recientes=s.data().recientes.map(String);renderRecent()}}).catch(()=>{});
+  const timer=setTimeout(()=>setStatus("No puedo conectar con tus datos todavía. Revisá la conexión."),10000);
+  alCol.orderBy("nombre").onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(timer);ready=true;
+    alumnos=snap.docs.map(d=>{const x=d.data()||{};return{id:d.id,nombre:String(x.nombre||""),pats:Array.isArray(x.pats)?x.pats.map(String):[],notas:String(x.notas||""),creado:x.creado,actualizado:x.actualizado,sesiones:Array.isArray(x.sesiones)?x.sesiones.map(s=>({t:s.t,txt:String(s.txt||"")})):[]}});
+    setStatus(LOCAL?"Los alumnos y las clases se guardan solo en este dispositivo. Exportá una copia de seguridad de vez en cuando para no perderlos.":"Los alumnos se guardan en tu cuenta y son privados: solo los ve quien los cargó.");renderA();renderCtx();renderG();renderSaved()},
+    err=>{clearTimeout(timer);setStatus(err&&err.code=="revoked"?"El acceso a los datos ya no está disponible.":"No se pudieron cargar los alumnos.");disableForm()});
+})();
+}
+</script>
+</body>
+</html>
