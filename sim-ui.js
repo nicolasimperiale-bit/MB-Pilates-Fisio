@@ -62,13 +62,14 @@ function cfgUI(){const ex=exOf(),set=new Set(ex.set);if(!st.count||st._ex!=ex.id
     if(set.has("correas"))h+=`<label>Largo de correas${sel("s_corr",[["corta","Cortas"],["media","Medias"],["larga","Largas"]],st.correas)}</label>`;
     if(set.has("cajon"))h+=`<label>Altura del cajón${sel("s_caj",[["baja","Baja"],["alta","Alta"]],st.cajon)}</label>`;
     if(set.has("piernas"))h+=`<label>Piernas${sel("s_pier",[["mesa","En mesa"],["alta","Extendidas altas"],["baja","Extendidas bajas"]],st.piernas)}</label>`;
+    if(set.has("variante"))h+=`<label>Variante${sel("s_var",ex.var,st.variante||ex.var[0][0])}</label>`;
     if(set.has("pelota"))h+=`<label class="chk"><input type="checkbox" id="s_pel"${st.pelota?" checked":""}> Pelota entre rodillas</label>`}
   if(ex.m=="T")h+=`<label>Resorte de piernas${sel("s_tres",[["liviano","Liviano"],["pesado","Pesado"]],st.tres)}</label><label>Altura de enganche${sel("s_anc",[["alta","Alta"],["baja","Baja"]],st.anclaje)}</label>`;
   if(ex.m=="M")h+=`<p class="hint">Ejercicio de Mat: solo peso corporal.</p>`;
   h+=`<p class="hint">${esc(ex.fases.join(" → "))}</p>`;
   $("s_cfg").innerHTML=h;
   const on=(id,k,num)=>{const e=$(id);if(e)e.onchange=()=>{st[k]=num?+e.value:e.value;rebuild()}};
-  on("s_maq","maq");on("s_barra","barra");on("s_head","apoyacabezas");on("s_tope","tope",1);on("s_corr","correas");on("s_caj","cajon");on("s_pier","piernas");on("s_tres","tres");on("s_anc","anclaje");
+  on("s_maq","maq");on("s_var","variante");on("s_barra","barra");on("s_head","apoyacabezas");on("s_tope","tope",1);on("s_corr","correas");on("s_caj","cajon");on("s_pier","piernas");on("s_tres","tres");on("s_anc","anclaje");
   E.SPRING_COLORS.forEach(([c])=>{const e=$("s_c_"+c);if(e)e.onchange=()=>{st.count[c]=+e.value;rebuild()}});
   const pe=$("s_pel");if(pe)pe.onchange=()=>{st.pelota=pe.checked;rebuild()}}
 
@@ -86,7 +87,7 @@ function bind(){
   $("s_alt").oninput=e=>{const v=+e.target.value;if(v>=120&&v<=210){st.altura=v;rebuild()}};
   $("s_sexo").onchange=e=>{st.sexo=e.target.value;rebuild()};
   $("s_pats").onclick=e=>{const b=e.target.closest("[data-sp]");if(!b)return;const id=b.dataset.sp;st.pats=st.pats.includes(id)?st.pats.filter(x=>x!=id):[...st.pats,id];b.setAttribute("aria-pressed",st.pats.includes(id));showFrame()};
-  $("s_ex").onchange=e=>{st.ex=e.target.value;cfgUI();rebuild()};
+  $("s_ex").onchange=e=>{st.ex=e.target.value;st.variante="";cfgUI();rebuild()};
   $("s_play").onclick=()=>{playing=!playing;$("s_play").textContent=playing?"Pausa":"Reproducir"};
   $("s_t").oninput=e=>{u=+e.target.value/100;playing=false;$("s_play").textContent="Reproducir";showFrame()};
   $("s_vel").onchange=e=>{st.vel=+e.target.value};
@@ -94,7 +95,7 @@ function bind(){
   $("s_vw").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("s_vw").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));view(b.dataset.v)}}
 
 // ---------- cálculo ----------
-function cfgObj(){const ex=exOf();return {count:ex.m=="R"?st.count:{},kg:kg[st.maq],barra:st.barra,apoyacabezas:st.apoyacabezas,tope:st.tope,correas:st.correas,cajon:st.cajon,piernas:st.piernas,tres:st.tres,anclaje:st.anclaje,tkg:kg.torre}}
+function cfgObj(){const ex=exOf();return {variante:st.variante||(ex.var?ex.var[0][0]:""),count:ex.m=="R"?st.count:{},kg:kg[st.maq],barra:st.barra,apoyacabezas:st.apoyacabezas,tope:st.tope,correas:st.correas,cajon:st.cajon,piernas:st.piernas,tres:st.tres,anclaje:st.anclaje,tkg:kg.torre}}
 function compute(t,an,ex,c){const r=ex.pose(an,c,t);const by=Object.fromEntries(r.sk.seg.map(s=>[s.id,s]));
   const known=[...r.known];(r.rest||[]).forEach(id=>known.push({seg:id,pt:by[id].com,F:[0,0,by[id].m*G],rest:1}));
   const eq=M.minEffort(r.sk,known,r.unk,an);const a=M.analyze(r.sk,[...known,...eq.forces],an);
@@ -108,10 +109,10 @@ const sup=f=>{const sk=f.r.sk,pel=N(S(sk.p.OM,sk.p.HC)),lat=N(S(sk.p.hipL,sk.p.h
 const grpE=(f,keys)=>Math.max(0,...f.a.groups.filter(g=>keys.includes(g.g)).map(g=>Math.max(g.L,g.R,g.C)));
 const RULES={
  lumbalgia:f=>{const s=f.a.spine;return s.bw>1.5?`Compresión lumbar estimada alta (${s.bw.toFixed(1)}× peso corporal).`:grpE(f,["lext","abd"])>50?"Exigencia alta de la musculatura del tronco.":""},
- hernia:f=>{const s=f.a.spine;return s.lf>15?`Flexión lumbar de ${s.lf.toFixed(0)}° con compresión estimada de ${s.comp.toFixed(0)} N.`:s.bw>1.5?`Compresión lumbar alta (${s.bw.toFixed(1)}× peso).`:""},
+ hernia:f=>{const s=f.a.spine,fl=s.lf+s.tf;return (fl>15||s.lf>10)?`Flexión de columna de ${fl.toFixed(0)}° (lumbar ${s.lf.toFixed(0)}°, dorsal ${s.tf.toFixed(0)}°) con compresión lumbar estimada de ${s.comp.toFixed(0)} N.`:s.bw>1.5?`Compresión lumbar alta (${s.bw.toFixed(1)}× peso).`:""},
  estenosis:f=>f.a.spine.lf<-8?`Extensión lumbar de ${(-f.a.spine.lf).toFixed(0)}°: suele empeorar los síntomas.`:"",
  ciatica:f=>{const g=f.a.angles;const bad=["L","R"].find(s=>g["hip"+s]>70&&g["knee"+s]<20);return bad?`Cadera flexionada ${g["hip"+bad].toFixed(0)}° con rodilla extendida: tensión neural de la cadena posterior.`:""},
- osteoporosis:f=>{const s=f.a.spine,fl=s.lf+s.tf;return fl>20?`Flexión de columna de ${fl.toFixed(0)}° (lumbar + dorsal).`:s.bw>1.2?`Compresión lumbar estimada de ${s.bw.toFixed(1)}× el peso corporal.`:""},
+ osteoporosis:f=>{const s=f.a.spine,fl=s.lf+s.tf;return fl>15?`Flexión de columna de ${fl.toFixed(0)}° (lumbar ${s.lf.toFixed(0)}°, dorsal ${s.tf.toFixed(0)}°).`:s.bw>1.2?`Compresión lumbar estimada de ${s.bw.toFixed(1)}× el peso corporal.`:""},
  cervicalgia:f=>grpE(f,["nflex","next"])>15?`El cuello sostiene la cabeza (${grpE(f,["nflex","next"]).toFixed(0)}% de su fuerza estimada).`:"",
  hombro:f=>{const g=f.a.angles,e=grpE(f,["shflex","shext","shabd","shadd"]);return (Math.max(g.shL,g.shR)>90&&e>15)?`Brazo por encima de 90° con carga (${e.toFixed(0)}% del hombro).`:e>40?`Carga alta en el hombro (${e.toFixed(0)}%).`:""},
  rodilla:f=>{const g=f.a.angles,q=grpE(f,["quad"]);return (Math.max(g.kneeL,g.kneeR)>60&&q>15)?`Flexión de rodilla de ${Math.max(g.kneeL,g.kneeR).toFixed(0)}° con cuádriceps al ${q.toFixed(0)}%.`:""},
@@ -145,9 +146,25 @@ function showFrame(){if(!frames.length)return;const tt=u<1?u:2-u,i=Math.round(tt
   const ext=[...f.r.known.filter(k=>!k.rest&&k.name),...f.eq.forces.filter(x=>L(x.F)>2)].map(x=>{const n=L(x.F);return `<li>${esc(x.name||"Apoyo")}: <b>${n.toFixed(0)} N</b> <span class="count">(${(n/G).toFixed(1)} kg · ${(n/BW*100).toFixed(0)}% del peso)</span></li>`}).join("");
   // avisos
   const pats=st.pats.map(id=>APP.P.find(p=>p.id==id)).filter(Boolean);
-  const warn=pats.map(p=>{const fn=RULES[p.id];if(!fn)return"";const now=fn(f);let peak=null;frames.forEach(fr=>{const w=fn(fr);if(w&&!peak)peak=fr});
-    const cls=(()=>{const id=MAP_EX[ex.id];if(p.no.includes(id))return["no","Evitar en la guía"];if(p.ad.includes(id))return["ad","Adaptable",p.adt[id]];if(p.ok.includes(id))return["ok","Principal en la guía"];if(p.co.includes(id))return["co","Complementario en la guía"];return["","Sin clasificar en la guía"]})();
-    return `<li><b>${esc(p.n)}</b> <span class="rk ${cls[0]}">${esc(cls[1])}</span>${cls[2]?`<br><small style="color:var(--ad)">Adaptación: ${esc(cls[2])}</small>`:""}<br>${now?`<span class="wnow">⚠ Ahora: ${esc(now)}</span>`:peak?`<span class="count">En esta fase, sin alerta. Aparece cerca del ${Math.round(peak.t*100)}% del recorrido: ${esc(fn(peak))}</span>`:'<span class="count">Sin alertas en todo el recorrido con estos ajustes.</span>'}</li>`}).join("");
+  const c0=cfgObj(),gid=ex.gid?ex.gid(c0):MAP_EX[ex.id],adapted=c0.variante=="plana";let alertN=0;
+  const warn=pats.map(p=>{const fn=RULES[p.id]||(()=>"");const now=fn(f);let peak=null;frames.forEach(fr=>{if(!peak&&fn(fr))peak=fr});
+    const rk=p.no.includes(gid)?"no":p.ad.includes(gid)?"ad":p.ok.includes(gid)?"ok":p.co.includes(gid)?"co":"";
+    const pr=APP.basis?APP.basis(p.id,gid,"no"):null;           // principio con fuente que desaconseja este tipo de movimiento
+    const prH=pr?`<div class="wpr">Principio: ${esc(pr.t)} <span class="count">${APP.srcL(pr)}</span></div>`:"";
+    let head="",body="";
+    if(rk=="no"){head=`<div class="wbox no"><b>⚠ La guía indica EVITAR este ejercicio en ${esc(p.n)}.</b>${prH}</div>`;alertN++}
+    else if(rk=="ad"&&!adapted){const canAdapt=ex.var&&ex.var.some(v=>v[0]=="plana");
+      head=`<div class="wbox ad"><b>La guía indica ADAPTARLO en ${esc(p.n)}.</b><div>Adaptación: ${esc(p.adt[gid])}</div>${prH}${canAdapt?'<button class="btn" type="button" data-adapt="plana">Simular la versión adaptada (espalda plana)</button>':""}</div>`;alertN++}
+    else if(adapted&&ex.gid&&ex.gid({variante:"redonda"})!=gid&&p.ad.includes(ex.gid({variante:"redonda"})))head=`<div class="wbox okb"><b>Estás simulando la versión adaptada</b> que propone la guía para ${esc(p.n)}: ${esc(p.adt[ex.gid({variante:"redonda"})])}</div>`;
+    else if(rk=="ad"&&adapted)head=`<div class="wbox okb"><b>Estás simulando la versión adaptada</b> que propone la guía para ${esc(p.n)}: ${esc(p.adt[gid])}</div>`;
+    else if(pr&&!adapted){head=`<div class="wbox ad"><b>Este movimiento choca con un principio para ${esc(p.n)}.</b>${prH}</div>`;alertN++}
+    const lbl={ok:"Principal en la guía",co:"Complementario en la guía",ad:"Adaptable en la guía",no:"Evitar en la guía","":"Sin clasificar en la guía"}[rk];
+    if(now){body=`<span class="wnow">⚠ Cálculo en esta fase: ${esc(now)}</span>`;alertN++}
+    else if(peak)body=`<span class="count">Cálculo: en esta fase no supera los umbrales; cerca del ${Math.round(peak.t*100)}% del recorrido: ${esc(fn(peak))}</span>`;
+    else body=`<span class="count">Cálculo: no supera los umbrales de alerta en ningún momento con estos ajustes${rk=="no"||rk=="ad"?", pero la indicación de la guía se mantiene":""}.</span>`;
+    return `<li><b>${esc(p.n)}</b> <span class="rk ${rk}">${lbl}</span>${head}${body}</li>`}).join("");
+  if(alertN)$("s_phase").innerHTML+=` <span class="wflag">⚠ ${alertN} aviso${alertN>1?"s":""} por patología (ver abajo)</span>`;
+  $("s_res").onclick=e=>{const b=e.target.closest("[data-adapt]");if(!b)return;st.variante=b.dataset.adapt;cfgUI();rebuild()};
   $("s_res").innerHTML=`
    <div class="scard"><h3>Articulaciones</h3><p class="hint">Momento articular en Nm${jt.some(j=>j.two)?" (izq / der)":""} y % del total de carga articular en esta fase.</p>
     <table class="stab"><tr><th>Articulación</th><th>Nm</th><th>% carga</th><th>Plano</th></tr>${jt.map(j=>`<tr><td>${esc(j.n)}</td><td>${j.val}</td><td>${bar(j.pct)} ${j.pct.toFixed(0)}%</td><td class="count">${j.pl}</td></tr>`).join("")}</table></div>
