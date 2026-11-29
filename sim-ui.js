@@ -62,7 +62,7 @@ function cfgUI(){const ex=exOf(),set=new Set(ex.set);if(!st.count||st._ex!=ex.id
     if(set.has("correas"))h+=`<label>Largo de correas${sel("s_corr",[["corta","Cortas"],["media","Medias"],["larga","Largas"]],st.correas)}</label>`;
     if(set.has("cajon"))h+=`<label>Altura del cajón${sel("s_caj",[["baja","Baja"],["alta","Alta"]],st.cajon)}</label>`;
     if(set.has("piernas"))h+=`<label>Piernas${sel("s_pier",[["mesa","En mesa"],["alta","Extendidas altas"],["baja","Extendidas bajas"]],st.piernas)}</label>`;
-    if(set.has("variante"))h+=`<label>Variante${sel("s_var",ex.var,st.variante||ex.var[0][0])}</label>`;
+    if(set.has("variante")&&ex.var)h+=`<label>Variante${sel("s_var",ex.var.map(v=>[v[0],v[1]+((v[2]||[]).length?" — "+v[2].map(pid=>{const p=APP.P.find(q=>q.id==pid);return p?p.n.split(/[\/:]/)[0].trim():pid}).join(", "):"")]),st.variante||ex.var[0][0])}</label>`;
     if(set.has("pelota"))h+=`<label class="chk"><input type="checkbox" id="s_pel"${st.pelota?" checked":""}> Pelota entre rodillas</label>`}
   if(ex.m=="T")h+=`<label>Resorte de piernas${sel("s_tres",[["liviano","Liviano"],["pesado","Pesado"]],st.tres)}</label><label>Altura de enganche${sel("s_anc",[["alta","Alta"],["baja","Baja"]],st.anclaje)}</label>`;
   if(ex.m=="M")h+=`<p class="hint">Ejercicio de Mat: solo peso corporal.</p>`;
@@ -95,7 +95,7 @@ function bind(){
   $("s_vw").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("s_vw").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));view(b.dataset.v)}}
 
 // ---------- cálculo ----------
-function cfgObj(){const ex=exOf();return {variante:st.variante||(ex.var?ex.var[0][0]:""),count:ex.m=="R"?st.count:{},kg:kg[st.maq],barra:st.barra,apoyacabezas:st.apoyacabezas,tope:st.tope,correas:st.correas,cajon:st.cajon,piernas:st.piernas,tres:st.tres,anclaje:st.anclaje,tkg:kg.torre}}
+function cfgObj(){const ex=exOf(),variante=st.variante||(ex.var?ex.var[0][0]:""),vo=(ex.var||[]).find(v=>v[0]==variante);return {variante,count:ex.m=="R"?((vo&&vo[3]&&vo[3].count)||st.count):{},kg:kg[st.maq],barra:st.barra,apoyacabezas:st.apoyacabezas,tope:st.tope,correas:st.correas,cajon:st.cajon,piernas:st.piernas,tres:st.tres,anclaje:st.anclaje,tkg:kg.torre}}
 function compute(t,an,ex,c){const r=ex.pose(an,c,t);const by=Object.fromEntries(r.sk.seg.map(s=>[s.id,s]));
   const known=[...r.known];(r.rest||[]).forEach(id=>known.push({seg:id,pt:by[id].com,F:[0,0,by[id].m*G],rest:1}));
   const eq=M.minEffort(r.sk,known,r.unk,an);const a=M.analyze(r.sk,[...known,...eq.forces],an);
@@ -105,7 +105,7 @@ function rebuild(){const ex=exOf(),an=M.anthro(st.altura,st.peso,st.sexo),c=cfgO
   st.an=an;scene3d.machine(ex,c,frames[0]);showFrame()}
 
 // ---------- avisos por patología ----------
-const sup=f=>{const sk=f.r.sk,pel=N(S(sk.p.OM,sk.p.HC)),lat=N(S(sk.p.hipL,sk.p.hipR)),ant=M.X(lat,pel);return Math.abs(pel[2])<.5?(ant[2]>.7?"supino":ant[2]<-.7?"prono":""):""};
+const sup=f=>{const sk=f.r.sk,pel=N(S(sk.p.OM,sk.p.HC)),lat=N(S(sk.p.hipL,sk.p.hipR)),ant=M.X(lat,pel);return Math.abs(pel[2])<.3?(ant[2]>.7?"supino":ant[2]<-.7?"prono":""):""};
 const grpE=(f,keys)=>Math.max(0,...f.a.groups.filter(g=>keys.includes(g.g)).map(g=>Math.max(g.L,g.R,g.C)));
 const RULES={
  lumbalgia:f=>{const s=f.a.spine;return s.bw>1.5?`Compresión lumbar estimada alta (${s.bw.toFixed(1)}× peso corporal).`:grpE(f,["lext","abd"])>50?"Exigencia alta de la musculatura del tronco.":""},
@@ -146,35 +146,37 @@ function showFrame(){if(!frames.length)return;const tt=u<1?u:2-u,i=Math.round(tt
   const ext=[...f.r.known.filter(k=>!k.rest&&k.name),...f.eq.forces.filter(x=>L(x.F)>2)].map(x=>{const n=L(x.F);return `<li>${esc(x.name||"Apoyo")}: <b>${n.toFixed(0)} N</b> <span class="count">(${(n/G).toFixed(1)} kg · ${(n/BW*100).toFixed(0)}% del peso)</span></li>`}).join("");
   // avisos
   const pats=st.pats.map(id=>APP.P.find(p=>p.id==id)).filter(Boolean);
-  const c0=cfgObj(),gid=ex.gid?ex.gid(c0):MAP_EX[ex.id],adapted=c0.variante=="plana";let alertN=0;
+  const c0=cfgObj(),gid=ex.gid?ex.gid(c0):(MAP_EX[ex.id]||ex.id),vcur=(ex.var||[]).find(v=>v[0]==c0.variante),adFor=vcur?(vcur[2]||[]):[];let alertN=0;
+  const baseGid=ex.gid&&ex.var?ex.gid({variante:ex.var[0][0]}):gid;
+  const rkOf=(p,id)=>p.no.includes(id)?"no":p.ad.includes(id)?"ad":p.ok.includes(id)?"ok":p.co.includes(id)?"co":"";
   const warn=pats.map(p=>{const fn=RULES[p.id]||(()=>"");const now=fn(f);let peak=null;frames.forEach(fr=>{if(!peak&&fn(fr))peak=fr});
-    const rk=p.no.includes(gid)?"no":p.ad.includes(gid)?"ad":p.ok.includes(gid)?"ok":p.co.includes(gid)?"co":"";
-    const pr=APP.basis?APP.basis(p.id,gid,"no"):null;           // principio con fuente que desaconseja este tipo de movimiento
+    const rk=rkOf(p,gid),rkB=rkOf(p,baseGid),isAd=adFor.includes(p.id);
+    const pr=APP.basis?APP.basis(p.id,baseGid,"no"):null;           // principio con fuente que desaconseja este tipo de movimiento
     const prH=pr?`<div class="wpr">Principio: ${esc(pr.t)} <span class="count">${APP.srcL(pr)}</span></div>`:"";
     let head="",body="";
-    if(rk=="no"){head=`<div class="wbox no"><b>⚠ La guía indica EVITAR este ejercicio en ${esc(p.n)}.</b>${prH}</div>`;alertN++}
-    else if(rk=="ad"&&!adapted){const canAdapt=ex.var&&ex.var.some(v=>v[0]=="plana");
-      head=`<div class="wbox ad"><b>La guía indica ADAPTARLO en ${esc(p.n)}.</b><div>Adaptación: ${esc(p.adt[gid])}</div>${prH}${canAdapt?'<button class="btn" type="button" data-adapt="plana">Simular la versión adaptada (espalda plana)</button>':""}</div>`;alertN++}
-    else if(adapted&&ex.gid&&ex.gid({variante:"redonda"})!=gid&&p.ad.includes(ex.gid({variante:"redonda"})))head=`<div class="wbox okb"><b>Estás simulando la versión adaptada</b> que propone la guía para ${esc(p.n)}: ${esc(p.adt[ex.gid({variante:"redonda"})])}</div>`;
-    else if(rk=="ad"&&adapted)head=`<div class="wbox okb"><b>Estás simulando la versión adaptada</b> que propone la guía para ${esc(p.n)}: ${esc(p.adt[gid])}</div>`;
-    else if(pr&&!adapted){head=`<div class="wbox ad"><b>Este movimiento choca con un principio para ${esc(p.n)}.</b>${prH}</div>`;alertN++}
+    if(rkB=="ad"&&isAd)head=`<div class="wbox okb"><b>✓ Estás simulando la versión ADAPTADA para ${esc(p.n)}</b><div>${esc(p.adt[baseGid])}</div></div>`;
+    else if(rk=="no"){head=`<div class="wbox no"><b>⚠ La guía indica EVITAR este ejercicio en ${esc(p.n)}.</b>${prH}</div>`;alertN++}
+    else if(rkB=="ad"){const av=(ex.var||[]).find(v=>(v[2]||[]).includes(p.id));
+      head=`<div class="wbox ad"><b>La guía indica ADAPTARLO en ${esc(p.n)}. Ahora estás viendo la versión SIN adaptar.</b><div>Adaptación: ${esc(p.adt[baseGid])}</div>${prH}${av?`<button class="btn" type="button" data-adapt="${av[0]}">Simular la versión adaptada: ${esc(av[1].replace(/ \(adaptada\)/,""))}</button>`:'<div class="count">Esta adaptación no cambia la postura simulada (por ejemplo, una almohadilla o el tiempo de exposición): aplicala en la práctica.</div>'}</div>`;alertN++}
+    else if(pr&&!adFor.length){head=`<div class="wbox ad"><b>Este movimiento choca con un principio para ${esc(p.n)}.</b>${prH}</div>`;alertN++}
     const lbl={ok:"Principal en la guía",co:"Complementario en la guía",ad:"Adaptable en la guía",no:"Evitar en la guía","":"Sin clasificar en la guía"}[rk];
     if(now){body=`<span class="wnow">⚠ Cálculo en esta fase: ${esc(now)}</span>`;alertN++}
     else if(peak)body=`<span class="count">Cálculo: en esta fase no supera los umbrales; cerca del ${Math.round(peak.t*100)}% del recorrido: ${esc(fn(peak))}</span>`;
-    else body=`<span class="count">Cálculo: no supera los umbrales de alerta en ningún momento con estos ajustes${rk=="no"||rk=="ad"?", pero la indicación de la guía se mantiene":""}.</span>`;
+    else body=`<span class="count">Cálculo: ${isAd?"con la versión adaptada ":""}no supera los umbrales de alerta en ningún momento con estos ajustes${!isAd&&(rk=="no"||rk=="ad")?", pero la indicación de la guía se mantiene":""}.</span>`;
     return `<li><b>${esc(p.n)}</b> <span class="rk ${rk}">${lbl}</span>${head}${body}</li>`}).join("");
+  if(adFor.length)$("s_phase").innerHTML+=` <span class="wad">✓ Versión adaptada para: ${esc(adFor.map(pid=>{const p=APP.P.find(q=>q.id==pid);return p?p.n.split(/[\/:]/)[0].trim():pid}).join(", "))}</span>`;
   if(alertN)$("s_phase").innerHTML+=` <span class="wflag">⚠ ${alertN} aviso${alertN>1?"s":""} por patología (ver abajo)</span>`;
   $("s_res").onclick=e=>{const b=e.target.closest("[data-adapt]");if(!b)return;st.variante=b.dataset.adapt;cfgUI();rebuild()};
   $("s_res").innerHTML=`
    <div class="scard"><h3>Articulaciones</h3><p class="hint">Momento articular en Nm${jt.some(j=>j.two)?" (izq / der)":""} y % del total de carga articular en esta fase.</p>
     <table class="stab"><tr><th>Articulación</th><th>Nm</th><th>% carga</th><th>Plano</th></tr>${jt.map(j=>`<tr><td>${esc(j.n)}</td><td>${j.val}</td><td>${bar(j.pct)} ${j.pct.toFixed(0)}%</td><td class="count">${j.pl}</td></tr>`).join("")}</table></div>
    <div class="scard"><h3>Grupos musculares</h3><p class="hint">% de esfuerzo estimado respecto de su fuerza máxima de referencia.</p>
-    ${grp.map(g=>`<div class="sg"><span>${esc(g.n)}${g.side?` <small class="count">${g.side}</small>`:""}</span>${bar(g.v)}<b>${g.v.toFixed(0)}%</b></div>`).join("")||'<p class="count">Esfuerzo muscular mínimo.</p>'}</div>
+    ${grp.map(g=>`<div class="sg"><span>${esc(g.n)}${g.side?` <small class="count">${g.side}</small>`:""}</span>${bar(g.v)}<b title="${g.v>100?"Supera la fuerza máxima de referencia: con estos ajustes el ejercicio es muy exigente o el modelo sobreestima":""}">${g.v>100?"&gt;100":g.v.toFixed(0)}%</b></div>`).join("")||'<p class="count">Esfuerzo muscular mínimo.</p>'}</div>
    <div class="scard"><h3>Columna</h3><ul class="sl">
     <li>Lumbar: <b>${pos(sp.lf)}</b>${latS}</li><li>Dorsal: <b>${pos(sp.tf)}</b>${Math.abs(sp.tl)>4?` · inclinación ${Math.abs(sp.tl).toFixed(0)}°`:""}</li><li>Cervical: <b>${pos(sp.cf)}</b></li>
     <li>Compresión lumbar estimada: <b>${sp.comp.toFixed(0)} N</b> <span class="count">(${sp.bw.toFixed(2)}× peso corporal)</span> ${bar(sp.bw/2.5*100)}</li>
     <li>Corte lumbar estimado: <b>${sp.shear.toFixed(0)} N</b></li></ul></div>
-   <div class="scard"><h3>Fuerzas externas</h3><p class="hint">Flechas en el 3D: <b style="color:#d33">rojo</b> resortes, <b style="color:#2b6fd6">azul</b> apoyos.</p><ul class="sl">${st.pelota&&ex.id=="footwork"?'<li>Pelota entre rodillas: suma trabajo de aductores (no cuantificado en el modelo).</li>':""}${f.r.springF?`<li>Resortes: <b>${f.r.springF.toFixed(0)} N</b> <span class="count">(${(f.r.springF/G).toFixed(1)} kg)</span></li>`:""}${ext}</ul></div>
+   <div class="scard"><h3>Fuerzas externas</h3><p class="hint">Flechas en el 3D: <b style="color:#d33">rojo</b> resortes, <b style="color:#2b6fd6">azul</b> apoyos.</p><ul class="sl">${ex.nota?`<li>${esc(ex.nota)}</li>`:""}${st.pelota&&ex.id=="footwork"?'<li>Pelota entre rodillas: suma trabajo de aductores (no cuantificado en el modelo).</li>':""}${f.r.springF?`<li>Resortes: <b>${f.r.springF.toFixed(0)} N</b> <span class="count">(${(f.r.springF/G).toFixed(1)} kg)</span></li>`:""}${ext}</ul></div>
    <div class="scard wide"><h3>Avisos por patología</h3>${pats.length?`<ul class="sl">${warn}</ul>`:'<p class="count">Marcá patologías en el paso 1 para ver avisos y cómo figura el ejercicio en la guía.</p>'}</div>`}
 
 // ---------- 3D ----------
@@ -230,7 +232,8 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
       if(f0.r.box){const bx=f0.r.sk.p.HC[0];car.add(box(bx,0,RF.zc+RF.box[c.cajon||"baja"]/2,.42,.62,RF.box[c.cajon||"baja"],wood))}
       const cols=[];E.SPRING_COLORS.forEach(([k,n,col])=>{for(let i=0;i<(c.count[k]||0);i++)cols.push(col)});
       cols.forEach((col,i)=>{const s=cyl(new T3.MeshStandardMaterial({color:col}),.012);s.userData.y=-.2+i*.1;mach.add(s);springs.push(s)});
-      if(f0.r.ropes){[0,1].forEach(()=>{const r=line(0x444444);mach.add(r);ropes.push(r)})}}
+      if(f0.r.ropes||f0.r.ropeEnds){[0,1].forEach(()=>{const r=line(0x444444);mach.add(r);ropes.push(r)})}
+      if(f0.r.wedge){const w=f0.r.wedge,len=L(S(w.to,w.from))*.9,wm=box(0,0,0,len,.5,.06,wood);wm.rotation.y=w.inc*Math.PI/180;wm.position.set((w.from[0]+w.to[0])/2+f0.r.carriage,0,(w.from[2]+w.to[2])/2-st.an.back-.03);wm.userData.wedge=1;car.add(wm)}}
     else if(ex.m=="T"){const zt=E.TW.zt;mach.add(box(1.0,0,zt-.05,2.0,.7,.1,pad));
       [[0,.33],[0,-.33],[2,.33],[2,-.33]].forEach(([x,y])=>{mach.add(box(x,y,(zt-.1)/2,.06,.06,zt-.1,metal));const p=cyl(metal,.02);place(p,[x,y,zt],[x,y,zt+1.45]);mach.add(p)});
       [.33,-.33].forEach(y=>{const p=cyl(metal,.02);place(p,[0,y,zt+1.45],[2,y,zt+1.45]);mach.add(p)});[0,2].forEach(x=>{const p=cyl(metal,.02);place(p,[x,-.33,zt+1.45],[x,.33,zt+1.45]);mach.add(p)});
@@ -254,7 +257,7 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
     f.a.joints.forEach(j=>{const sp=us.j[j.k+j.side];if(!sp)return;sp.position.set(...j.J);sp.material.color=heat(j.eff||0);const sc=.8+Math.min(1,(j.eff||0)/60)*.8;sp.scale.set(sc,sc,sc)});
     if(car)car.position.x=-f.r.carriage;
     const RF=E.RF;springs.forEach(s=>{const y=s.userData.y,x0=RF.cr0+RF.Lc-f.r.carriage;place(s,[x0,y,RF.zc-.1],[RF.fbx+.15,y,RF.zc-.12])});
-    if(ropes.length){["L","R"].forEach((sd,i)=>{const h=sk.p["ha"+sd];setLine(ropes[i],[.05,Math.sign(h[1])*RF.pulley[1],RF.pulley[2]],h)})}
+    if(ropes.length){const ends=f.r.ropeEnds||["haL","haR"];ends.forEach((k,i)=>{const h=sk.p[k];setLine(ropes[i],[.05,Math.sign(h[1])*RF.pulley[1],RF.pulley[2]],h)})}
     if(tsprings.length){const ks=f.r.known.filter(k=>k.anchor);ks.forEach((k,i)=>{if(tsprings[i])place(tsprings[i],k.anchor,k.pt)})}
     while(arrows.children.length)arrows.remove(arrows.children[0]);
     f.eq.forces.forEach(x=>arrow(x.pt,x.F,0x2b6fd6));f.r.known.filter(k=>!k.rest&&!k.anchor).forEach(x=>arrow(x.pt,x.F,0xd33))}
