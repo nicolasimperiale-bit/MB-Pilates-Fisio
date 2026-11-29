@@ -80,6 +80,8 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
 .ex span.f{font-size:14px;color:var(--mute)}
 .tag{flex:none;font:600 12px Figtree,sans-serif;padding:3px 8px;border-radius:6px;margin-top:2px;white-space:nowrap}
 .tag.M{background:var(--okbg);color:var(--ok)}.tag.R{background:var(--cobg);color:var(--co)}.tag.T{background:var(--tbg);color:var(--t)}.tag.C{background:var(--cbg);color:var(--c)}
+.bs{display:inline-block;font:600 11px Figtree,sans-serif;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px;white-space:nowrap}.bs.f{background:var(--okbg);color:var(--ok)}.bs.c{background:var(--line);color:var(--mute)}
+.bsr{display:block;color:var(--mute);font-size:13px;margin:2px 0 6px}.legend .bs{margin-left:0}
 .tag.acc{background:var(--soft);color:var(--pri);margin-left:4px}.tag.ct{background:var(--line);color:var(--mute);margin-left:4px}
 .empty{color:var(--mute);font-size:14px;padding:8px 10px}
 .why{font-size:14px;margin:4px 0 0;color:var(--mute)}
@@ -235,6 +237,7 @@ footer{color:var(--mute);font-size:14px}
     </div></div>
   </div>
   <p class="note" id="pnote"></p>
+  <p class="hint legend"><span class="bs f">Con fuente</span> la ubicación sale de un principio respaldado por la fuente citada (abrí el ejercicio para verla). <span class="bs c">Criterio clínico</span> razonamiento profesional a partir de esos principios, sin un estudio que lo respalde directamente.</p>
   <details class="evbox" id="pevbox"><summary>Qué dice la evidencia y fuentes</summary><div id="pev"></div><p class="evfoot">Importante: las fuentes respaldan los principios (qué tipo de movimiento conviene o se evita). La elección de cada ejercicio concreto es razonamiento clínico a partir de esos principios, no algo estudiado ejercicio por ejercicio.</p></details>
   <div class="cols" id="cols"></div>
   <details class="evbox" id="pntbox"><summary id="pnts"></summary><p class="hint">No hay evidencia ni un principio claro que los indique o contraindique para esta dolencia. No están prohibidos: se pueden usar con valoración individual, empezando con poca carga y observando la respuesta.</p><div id="pnt"></div></details>
@@ -544,10 +547,10 @@ const P=[
  ok:["breath","birddog","catcow","clam","sidekick","mermaidm","mermaidr","rowing","pseated","thread","pwallsquat","standarms","chmermaid","mermaidt","boxarms","hiphinge","tsquat"],
  co:["footwork","frogs","kneelarms","chestexp","spinetwist","bridge","squat","shell","quadhover","arochest","heelraise","sidelegpress","chcalf","tsidelegs"],
  no:["hundred","rollup","rollover","teaser","dls","neckpull","swan","swimming","dlkick","shortspine","longspine","jumpboard","rolling","seal","dart","pextension","breaststroke","tpull","hamcurl","swant","chswan","rocking","jackknife","towerex","crisscross","lowerlift","obliquecurl","pplank","pdeadbug","arohundred","slteaser","tteaser","chteaser","tbreathing","chpike","prollout","snake","star"]},
-{id:"diastasis",n:"Diástasis abdominal / posparto",k:"diastasis rectos postparto puerperio",note:"Priorizar transverso y suelo pélvico. La lista de «evitar» es prudencia clínica: la evidencia no demuestra que la flexión abdominal sea dañina, así que se puede reintroducir de forma gradual según control de la línea alba.",
+{id:"diastasis",n:"Diástasis abdominal / posparto",k:"diastasis rectos postparto puerperio",note:"Priorizar transverso y suelo pélvico. La lista de «evitar» es prudencia clínica: la evidencia no demuestra que la flexión abdominal sea dañina, por eso el Chest Lift y el Dead Bug con fitball figuran como complementarios para reintroducir de forma gradual según control de la línea alba.",
  ok:["breath","heelslide","deadbug","bridge","clam","birddog","sidekick","kneefolds","aroaddbridge","armarcs","ptoetaps"],
- co:["footwork","armsupine","mermaidm","frogs","catcow","swanprep","pseated","pwallsquat","thread","standarms","sidelegpress","hiphinge","tsquat"],
- no:["hundred","chestlift","rollup","teaser","dls","sls","neckpull","rhundred","longstretch","legpullfront","jumpboard","crisscross","lowerlift","obliquecurl","coordination","jackknife","pplank","pushup","arohundred","slteaser","tteaser","chteaser","prollout","pdeadbug","hipcircles","chpike"]},
+ co:["footwork","armsupine","mermaidm","frogs","catcow","swanprep","pseated","pwallsquat","thread","standarms","sidelegpress","hiphinge","tsquat","chestlift","pdeadbug"],
+ no:["hundred","rollup","teaser","dls","sls","neckpull","rhundred","longstretch","legpullfront","jumpboard","crisscross","lowerlift","obliquecurl","coordination","jackknife","pplank","pushup","arohundred","slteaser","tteaser","chteaser","prollout","hipcircles","chpike"]},
 {id:"suelo",n:"Suelo pélvico débil / incontinencia",k:"incontinencia urinaria perdidas suelo pelvico",note:"Evitar picos de presión intraabdominal e impacto. Coordinar respiración con activación del suelo pélvico.",
  ok:["breath","bridge","clam","heelslide","deadbug","footwork","frogs","aroaddbridge","kneefolds","ptoetaps"],
  co:["sidekick","birddog","mermaidm","rbridge","armsupine","pwallsquat","squat","heelraise","pseated","footworkball","hiphinge","tsquat"],
@@ -572,24 +575,100 @@ const P=[
 const byId=Object.fromEntries(EX.map(e=>[e[0],e]));
 /* Evidencia por patología. lv: 1 = respaldo sólido (revisión Cochrane / guía), 2 = evidencia limitada o consenso de expertos, 3 = práctica clínica / biomecánica */
 const EVID={
-lumbalgia:{lv:2,t:"Revisión Cochrane: Pilates mejora dolor y discapacidad frente a no hacer casi nada (evidencia baja a moderada), pero no es mejor que otros ejercicios.",s:[["Yamato et al. 2015 · Cochrane — Pilates for low back pain","https://pubmed.ncbi.nlm.nih.gov/26133923/"]]},
-hernia:{lv:3,t:"No hay ensayos de Pilates específicos para hernia. Evitar la flexión repetida con carga se apoya en estudios biomecánicos (en columnas animales) que la asocian a la herniación.",s:[["Callaghan y McGill 2001 · flexión repetida y herniación","https://pubmed.ncbi.nlm.nih.gov/11114441/"],["Drake et al. 2010 · flexión más torsión","https://pubmed.ncbi.nlm.nih.gov/19815318/"],["Yamato et al. 2015 · Cochrane Pilates y lumbalgia","https://pubmed.ncbi.nlm.nih.gov/26133923/"]]},
-estenosis:{lv:2,t:"La evidencia sobre ejercicio en estenosis es limitada. Los programas que se estudian suelen usar flexión lumbar y la extensión suele empeorar los síntomas.",s:[["Comer et al. 2023 · revisión de ejercicio en estenosis","https://eprints.whiterose.ac.uk/208852/"],["Revisión 2015 · ejercicio en estenosis lumbar","https://pmc.ncbi.nlm.nih.gov/articles/PMC6125093/"]]},
-ciatica:{lv:3,t:"Práctica clínica: no encontré un estudio específico de Pilates para ciática. Las pautas siguen el criterio de no provocar síntomas en la pierna.",s:[]},
-osteoporosis:{lv:2,t:"Consenso internacional: fuerza, impacto adaptado, equilibrio y extensión de columna; evitar flexión marcada de columna. Con fractura vertebral previa, las pautas son más prudentes. Un estudio clásico asoció los ejercicios de flexión a más fracturas vertebrales.",s:[["Too Fit To Fracture 2014 · recomendaciones de ejercicio","https://pubmed.ncbi.nlm.nih.gov/24281053/"],["Consenso 2022 · ejercicio y osteoporosis","https://pmc.ncbi.nlm.nih.gov/articles/PMC9304091/"],["Sinaki y Mikkelsen 1984 · flexión vs extensión","https://pubmed.ncbi.nlm.nih.gov/6487063/"]]},
-cervicalgia:{lv:2,t:"Pocos estudios: hay evidencia moderada de que Pilates mejora dolor y función en dolor cervical. Hacer los supinos con la cabeza apoyada es práctica clínica.",s:[["Cemin et al. 2017 · revisión Pilates y dolor cervical","https://doi.org/10.1590/1980-5918.030.S01.AR05"],["Lazoura et al. 2025 · metaanálisis Pilates y cervicalgia crónica","https://doi.org/10.1186/s12891-025-08888-2"]]},
-hombro:{lv:1,t:"El ejercicio es el tratamiento de primera línea para el dolor subacromial. Evitar apoyo de peso en brazos en fase dolorosa es práctica clínica.",s:[["Haik et al. 2016 · BJSM revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/27288517/"],["Revisión de revisiones 2020","https://www.pubmed.gov/31726927/"],["Metaanálisis 2024 · estabilización escapular","https://pmc.ncbi.nlm.nih.gov/articles/PMC10940535/"]]},
+lumbalgia:{lv:2,t:"Cochrane: el ejercicio reduce el dolor frente a no tratar (Hayden 2021) y Pilates mejora dolor y discapacidad frente a intervención mínima (Yamato 2015). Un metaanálisis en red ubicó a Pilates entre los ejercicios más eficaces, con certeza baja. El control motor funciona, pero no es superior a otros ejercicios. NICE recomienda programas de ejercicio.",s:[["Hayden et al. 2021 · Cochrane — ejercicio en lumbalgia crónica","https://pubmed.ncbi.nlm.nih.gov/34580864/"],["Hayden et al. 2021 · metaanálisis en red por tipo de ejercicio","https://pubmed.ncbi.nlm.nih.gov/34538747/"],["Yamato et al. 2015 · Cochrane — Pilates for low back pain","https://pubmed.ncbi.nlm.nih.gov/26133923/"],["Saragiotto et al. 2016 · Cochrane — control motor","https://doi.org/10.1002/14651858.CD012004"],["NICE NG59 · lumbalgia y ciática","https://www.nice.org.uk/guidance/ng59"]]},
+hernia:{lv:3,t:"No hay ensayos de Pilates específicos para hernia. Evitar la flexión repetida con carga se apoya en estudios biomecánicos (en columnas animales). Muchos pacientes con dolor discal tienen preferencia direccional en extensión: los ejercicios acordes a esa preferencia dan mejores resultados.",s:[["Callaghan y McGill 2001 · flexión repetida y herniación","https://pubmed.ncbi.nlm.nih.gov/11114441/"],["Drake et al. 2010 · flexión más torsión","https://pubmed.ncbi.nlm.nih.gov/19815318/"],["Yamato et al. 2015 · Cochrane Pilates y lumbalgia","https://pubmed.ncbi.nlm.nih.gov/26133923/"],["May y Aina 2012 · centralización y preferencia direccional","https://pubmed.ncbi.nlm.nih.gov/22695365/"]]},
+estenosis:{lv:2,t:"La evidencia sobre ejercicio en estenosis es limitada y no define qué tipo de ejercicio es mejor. Los programas estudiados suelen usar flexión lumbar y la extensión suele empeorar los síntomas. Ejercicio combinado con terapia manual mostró mejoras a corto plazo.",s:[["Comer et al. 2023 · revisión de ejercicio en estenosis","https://eprints.whiterose.ac.uk/208852/"],["Revisión 2015 · ejercicio en estenosis lumbar","https://pmc.ncbi.nlm.nih.gov/articles/PMC6125093/"],["Ammendolia et al. 2022 · revisión actualizada de tratamiento no quirúrgico","https://bmjopen.bmj.com/content/12/1/e057724"]]},
+ciatica:{lv:3,t:"NICE recomienda programas de ejercicio en lumbalgia con o sin ciática. No encontré estudios específicos de Pilates para ciática: evitar la tensión neural sostenida es criterio clínico.",s:[["NICE NG59 · lumbalgia y ciática","https://www.nice.org.uk/guidance/ng59"]]},
+osteoporosis:{lv:2,t:"Consenso internacional: fuerza, impacto adaptado, equilibrio y extensión de columna; evitar flexión marcada de columna. Con fractura vertebral previa, las pautas son más prudentes. Un estudio clásico asoció los ejercicios de flexión a más fracturas vertebrales.",s:[["Too Fit To Fracture 2014 · recomendaciones de ejercicio","https://pubmed.ncbi.nlm.nih.gov/24281053/"],["Strong, Steady and Straight 2022 · consenso de ejercicio y osteoporosis","https://pmc.ncbi.nlm.nih.gov/articles/PMC9304091/"],["Sinaki y Mikkelsen 1984 · flexión vs extensión","https://pubmed.ncbi.nlm.nih.gov/6487063/"]]},
+cervicalgia:{lv:2,t:"Pocos estudios: hay evidencia moderada de que Pilates mejora dolor y función en dolor cervical. Hacer los supinos con la cabeza apoyada es práctica clínica.",s:[["Cemin et al. 2017 · revisión Pilates y dolor cervical","https://doi.org/10.1590/1980-5918.030.S01.AR05"],["Lazoura et al. 2025 · metaanálisis Pilates y cervicalgia crónica","https://doi.org/10.1186/s12891-025-08888-2"],["Blanpied et al. 2017 · guía JOSPT de dolor cervical","https://doi.org/10.2519/jospt.2017.0302"]]},
+hombro:{lv:1,t:"El ejercicio es el tratamiento de primera línea para el dolor subacromial. Evitar apoyo de peso en brazos en fase dolorosa es práctica clínica.",s:[["Haik et al. 2016 · BJSM revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/27288517/"],["Revisión de revisiones 2020","https://www.pubmed.gov/31726927/"],["Metaanálisis 2024 · estabilización escapular","https://pmc.ncbi.nlm.nih.gov/articles/PMC10940535/"],["Desmeules et al. 2025 · guía JOSPT de tendinopatía del manguito","https://doi.org/10.2519/jospt.2025.13182"]]},
 rodilla:{lv:2,t:"Consenso internacional: ejercicio combinando cadera y rodilla para el dolor patelofemoral. Limitar la flexión profunda con carga es práctica clínica.",s:[["Collins et al. 2018 · consenso de dolor patelofemoral","https://doi.org/10.1136/bjsports-2018-099397"]]},
-cadera:{lv:2,t:"Las precauciones tras prótesis por vía posterior son tradicionales, pero revisiones recientes no encuentran que reduzcan las luxaciones. Seguir siempre la pauta del cirujano.",s:[["Crompton et al. 2020 · precauciones tras vía posterior","https://doi.org/10.1080/17453674.2020.1795598"],["Metaanálisis 2024 · precauciones de cadera","https://pmc.ncbi.nlm.nih.gov/articles/PMC11651519/"]]},
-embarazo:{lv:1,t:"Guía del ACOG: el ejercicio es recomendable en la mayoría de embarazos. Desde el segundo trimestre, evitar estar mucho tiempo boca arriba. Evitar el prono es precaución práctica.",s:[["ACOG Committee Opinion 804 (2020)","https://doi.org/10.1097/AOG.0000000000003772"],["NIH/NCBI · guía para pacientes sobre ejercicio en el embarazo","https://www.ncbi.nlm.nih.gov/books/NBK582697/"]]},
+cadera:{lv:2,t:"Las precauciones tras prótesis por vía posterior son tradicionales, pero revisiones recientes no encuentran que reduzcan las luxaciones. Seguir siempre la pauta del cirujano.",s:[["Crompton et al. 2020 · precauciones tras vía posterior","https://doi.org/10.1080/17453674.2020.1795598"],["Metaanálisis 2024 · precauciones de cadera","https://pmc.ncbi.nlm.nih.gov/articles/PMC11651519/"],["OARSI 2019 · guía de artrosis de rodilla y cadera","https://pubmed.ncbi.nlm.nih.gov/31278997/"]]},
+embarazo:{lv:1,t:"Guía del ACOG: el ejercicio es recomendable en la mayoría de embarazos. Desde el segundo trimestre, evitar estar mucho tiempo boca arriba. Evitar el prono es precaución práctica.",s:[["ACOG Committee Opinion 804 (2020)","https://doi.org/10.1097/AOG.0000000000003772"],["NIH/NCBI · guía para pacientes sobre ejercicio en el embarazo","https://www.ncbi.nlm.nih.gov/books/NBK582697/"],["Mottola et al. 2019 · guía canadiense de actividad física en el embarazo","https://doi.org/10.1136/bjsports-2018-100056"]]},
 diastasis:{lv:2,t:"Evidencia de calidad baja a moderada: el ejercicio abdominal reduce un poco la separación. No hay un programa demostrado como mejor.",s:[["Gluppe et al. 2021 · revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/34391661/"],["Benjamin et al. 2023 · metaanálisis","https://pubmed.ncbi.nlm.nih.gov/36934466/"]]},
 suelo:{lv:1,t:"Revisión Cochrane: el entrenamiento del suelo pélvico cura o mejora la incontinencia de esfuerzo (evidencia alta a moderada). Evitar picos de presión es práctica clínica.",s:[["Dumoulin et al. 2018 · Cochrane","https://pubmed.ncbi.nlm.nih.gov/30288727/"]]},
-hiperlordosis:{lv:3,t:"Práctica clínica. Los estudios sobre Pilates y postura son pocos y de calidad variable.",s:[["Li et al. 2024 · Pilates, deformidades de columna y postura","https://doi.org/10.1186/s13102-024-00843-3"]]},
-hipercifosis:{lv:2,t:"Evidencia limitada: fortalecer extensores mejora la postura y, en osteoporosis, se asoció a menos fracturas vertebrales.",s:[["Li et al. 2024 · Pilates y postura","https://doi.org/10.1186/s13102-024-00843-3"],["Too Fit To Fracture 2014","https://pubmed.ncbi.nlm.nih.gov/24281053/"]]},
-escoliosis:{lv:2,t:"Metaanálisis con estudios de baja calidad: Pilates podría mejorar ángulo de Cobb, dolor y rotación, pero hay que interpretarlo con cautela.",s:[["Metaanálisis 2021 · Pilates y escoliosis","https://www.pubmed.gov/34596121/"],["Kuru Çolak et al. 2023 · revisión de alcance","https://doi.org/10.1007/s43390-023-00668-z"]]},
-tobillo:{lv:1,t:"El entrenamiento propioceptivo y de equilibrio reduce las recaídas de esguince.",s:[["McKeon y Hertel 2008 · revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/18523567/"],["Metaanálisis 2023 · prevención de esguince lateral","https://pubmed.ncbi.nlm.nih.gov/36630892/"]]}
+hiperlordosis:{lv:3,t:"Práctica clínica. Un metaanálisis no encontró un efecto claro del ejercicio sobre el ángulo de lordosis, y los estudios sobre Pilates y postura son pocos y de calidad variable.",s:[["Li et al. 2024 · Pilates, deformidades de columna y postura","https://doi.org/10.1186/s13102-024-00843-3"],["González-Gálvez et al. 2019 · metaanálisis de ejercicio en cifosis y lordosis","https://pmc.ncbi.nlm.nih.gov/articles/PMC6488071/"]]},
+hipercifosis:{lv:2,t:"Los programas de ejercicio reducen el ángulo de cifosis (efecto pequeño en mayores, certeza baja a moderada). Fortalecer extensores mejora la postura y, en osteoporosis, se asoció a menos fracturas vertebrales.",s:[["Li et al. 2024 · Pilates y postura","https://doi.org/10.1186/s13102-024-00843-3"],["Too Fit To Fracture 2014","https://pubmed.ncbi.nlm.nih.gov/24281053/"],["González-Gálvez et al. 2019 · metaanálisis de ejercicio en cifosis","https://pmc.ncbi.nlm.nih.gov/articles/PMC6488071/"],["Revisión 2021 · ejercicio e hipercifosis en mayores de 45","https://link.springer.com/article/10.1007/s11657-021-00998-3"]]},
+escoliosis:{lv:2,t:"Metaanálisis con estudios de baja calidad: Pilates podría mejorar ángulo de Cobb, dolor y rotación, pero hay que interpretarlo con cautela. La guía SOSORT recomienda ejercicios específicos para escoliosis (autocorrección 3D), que no equivalen a Pilates general.",s:[["Metaanálisis 2021 · Pilates y escoliosis","https://www.pubmed.gov/34596121/"],["Kuru Çolak et al. 2023 · revisión de alcance","https://doi.org/10.1007/s43390-023-00668-z"],["SOSORT 2016 · guía de tratamiento conservador","https://pmc.ncbi.nlm.nih.gov/articles/PMC5795289/"]]},
+tobillo:{lv:1,t:"El entrenamiento propioceptivo y de equilibrio reduce las recaídas de esguince.",s:[["McKeon y Hertel 2008 · revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/18523567/"],["Metaanálisis 2023 · prevención de esguince lateral","https://pubmed.ncbi.nlm.nih.gov/36630892/"],["Guía JOSPT 2021 · esguince lateral de tobillo","https://www.orthopt.org/uploads/content_files/files/jospt.2021.0302.pdf"]]}
 };
 const EVL={1:"Respaldo sólido",2:"Evidencia limitada / consenso",3:"Práctica clínica"};
+/* ---------- Base de cada ubicación: principio con fuente vs criterio clínico ---------- */
+// Rasgos de movimiento de cada ejercicio (descriptivos, sirven para enlazar con los principios de cada fuente)
+const FT={
+fc:"hundred rollup rollover rolling sls dls neckpull teaser seal openleg corkscrew saw spinestretch chestlift rhundred shortspine longspine stomachmassage shortboxround tendon upstretch obliquecurl rolldown standroll crisscross lowerlift jackknife arorollback climbtree horseback coordination rollbackbar pushthrough towerex slteaser arohundred chteaser chspinestretch tbreathing tteaser chpike scissors elephant",
+fr:"saw corkscrew crisscross obliquecurl shortboxtwist snake",
+inv:"rollover jackknife shortspine longspine towerex tbreathing corkscrew",
+ext:"swanprep swan swimming dlkick slkick dart rocking swanbox pullstraps breaststroke tpull pextension swant chswan semicircle downstretch",
+fl:"pelvictilt shell spinestretch stomachmassage rollbackbar chspinestretch catcow",
+mc:"breath pelvictilt deadbug heelslide birddog kneefolds kneestirs armarcs ptoetaps pdeadbug clam bridge rbridge aroaddbridge slbridge quadhover sideplankknee pseated",
+tr:"breath heelslide deadbug kneefolds ptoetaps pdeadbug pelvictilt aroaddbridge",
+pf:"breath aroaddbridge",
+str:"footwork slfootwork footworkball chfootwork chslfoot squat pwallsquat tsquat chstepup chlunge bridge rbridge slbridge pbridge bridget hamcurl sidelegpress clam sidekick arosideleg tsidelegs aroaddbridge feetstraps legsprings frogs arabesque hiphinge heelraise chcalf running standingfoot",
+hk:"clam sidekick arosideleg tsidelegs sidelegpress bridge rbridge slbridge aroaddbridge footwork slfootwork footworkball chfootwork chslfoot squat pwallsquat tsquat chstepup feetstraps arabesque frogs",
+bal:"standingfoot heelraise chstandpump pseated chstepup chlunge scooter sidesplits chcalf slfootwork chslfoot running",
+calf:"running heelraise chcalf footwork slfootwork chfootwork chslfoot standingfoot",
+sc:"armsupine rowing chestexp pullstraps armarcs standarms boxarms armsprings tpull kneelarms arochest",
+sup:"hundred legcircle sls dls scissors chestlift deadbug heelslide pelvictilt bridge corkscrew footwork slfootwork rhundred rbridge frogs running armsupine backstroke feetstraps semicircle jumpboard armarcs kneefolds kneestirs obliquecurl slbridge crisscross lowerlift aroaddbridge pbridge ptoetaps coordination footworkball legsprings armsprings bridget windshield arohundred pdeadbug",
+imp:"jumpboard"};
+const FEAT={};for(const k in FT)FT[k].split(" ").forEach(id=>(FEAT[id]=FEAT[id]||new Set()).add(k));
+const S_={
+yam:["Yamato et al. 2015 · Cochrane — Pilates y lumbalgia","https://pubmed.ncbi.nlm.nih.gov/26133923/"],
+sar:["Saragiotto et al. 2016 · Cochrane — ejercicio de control motor","https://doi.org/10.1002/14651858.CD012004"],
+nice:["NICE NG59 · lumbalgia y ciática (2016, act. 2020)","https://www.nice.org.uk/guidance/ng59"],
+cal:["Callaghan y McGill 2001 · flexión repetida y herniación","https://pubmed.ncbi.nlm.nih.gov/11114441/"],
+dra:["Drake et al. 2010 · flexión más torsión","https://pubmed.ncbi.nlm.nih.gov/19815318/"],
+may:["May y Aina 2012 · centralización y preferencia direccional","https://pubmed.ncbi.nlm.nih.gov/22695365/"],
+com:["Comer et al. 2023 · ejercicio en estenosis","https://eprints.whiterose.ac.uk/208852/"],
+ste:["Revisión 2015 · ejercicio en estenosis lumbar","https://pmc.ncbi.nlm.nih.gov/articles/PMC6125093/"],
+sss:["Strong, Steady and Straight 2022 · consenso de ejercicio y osteoporosis","https://pubmed.ncbi.nlm.nih.gov/35577538/"],
+sin:["Sinaki y Mikkelsen 1984 · flexión vs extensión","https://pubmed.ncbi.nlm.nih.gov/6487063/"],
+bla:["Blanpied et al. 2017 · guía JOSPT de dolor cervical","https://doi.org/10.2519/jospt.2017.0302"],
+des:["Desmeules et al. 2025 · guía JOSPT de tendinopatía del manguito","https://doi.org/10.2519/jospt.2025.13182"],
+hai:["Haik et al. 2016 · BJSM revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/27288517/"],
+col:["Collins et al. 2018 · consenso de dolor patelofemoral","https://doi.org/10.1136/bjsports-2018-099397"],
+oar:["OARSI 2019 · guía de artrosis de rodilla y cadera","https://pubmed.ncbi.nlm.nih.gov/31278997/"],
+aco:["ACOG Committee Opinion 804 (2020)","https://doi.org/10.1097/AOG.0000000000003772"],
+mot:["Mottola et al. 2019 · guía canadiense de actividad física en el embarazo","https://doi.org/10.1136/bjsports-2018-100056"],
+glu:["Gluppe et al. 2021 · revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/34391661/"],
+ben:["Benjamin et al. 2023 · metaanálisis","https://pubmed.ncbi.nlm.nih.gov/36934466/"],
+dum:["Dumoulin et al. 2018 · Cochrane","https://pubmed.ncbi.nlm.nih.gov/30288727/"],
+gon:["González-Gálvez et al. 2019 · metaanálisis de ejercicio en cifosis y lordosis","https://pmc.ncbi.nlm.nih.gov/articles/PMC6488071/"],
+pon:["Revisión 2021 · ejercicio e hipercifosis en mayores de 45","https://link.springer.com/article/10.1007/s11657-021-00998-3"],
+mck:["McKeon y Hertel 2008 · revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/18523567/"],
+jos:["Guía JOSPT 2021 · esguince lateral de tobillo","https://www.orthopt.org/uploads/content_files/files/jospt.2021.0302.pdf"]};
+// Principios con fuente: rasgos (f), ubicaciones que respalda (r), texto y fuentes
+const RULES={
+lumbalgia:[{f:"mc",r:"ok co",t:"El ejercicio de control motor reduce dolor y discapacidad frente a intervención mínima (no es superior a otros ejercicios).",s:"sar yam nice"}],
+hernia:[{f:"fc",r:"no",t:"La flexión repetida con carga se asocia a herniación discal (estudios biomecánicos en columnas animales).",s:"cal dra"},
+ {f:"fr",r:"no",t:"Flexión combinada con torsión: mayor daño discal en estudios biomecánicos.",s:"dra"},
+ {f:"ext",r:"ok co",t:"Muchos pacientes con dolor discal muestran preferencia direccional en extensión y responden mejor a ejercicios acordes (solo si centraliza los síntomas).",s:"may"}],
+estenosis:[{f:"ext",r:"no",t:"En la estenosis los síntomas suelen empeorar en extensión lumbar.",s:"com ste"},
+ {f:"fl",r:"ok co",t:"Los programas estudiados en estenosis suelen usar flexión lumbar suave.",s:"ste com"}],
+ciatica:[{f:"mc",r:"ok co",t:"NICE recomienda programas de ejercicio en lumbalgia con o sin ciática.",s:"nice"}],
+osteoporosis:[{f:"fc",r:"no",t:"Evitar flexión de columna marcada, cargada o repetida; los ejercicios en flexión se asociaron a más fracturas vertebrales.",s:"sss sin"},
+ {f:"fr",r:"no",t:"Evitar flexión con torsión de columna.",s:"sss"},
+ {f:"inv",r:"no",t:"Las inversiones implican flexión marcada con carga sobre la columna.",s:"sss"},
+ {f:"ext",r:"ok co",t:"«Straight»: ejercicio de extensores de columna para postura y posible reducción de fracturas vertebrales.",s:"sss sin"},
+ {f:"str",r:"ok co",t:"«Strong»: ejercicio de fuerza para el hueso.",s:"sss"},
+ {f:"bal",r:"ok co",t:"«Steady»: fuerza y equilibrio para reducir caídas.",s:"sss"},
+ {f:"imp",r:"co",t:"Impacto adaptado según riesgo (hasta el de una caminata rápida si hubo fractura vertebral).",s:"sss"}],
+cervicalgia:[{f:"sc",r:"ok co",t:"La guía JOSPT recomienda fortalecimiento escapulotorácico y del miembro superior en el dolor cervical.",s:"bla"}],
+hombro:[{f:"sc",r:"ok co",t:"El ejercicio progresivo de fuerza y control motor es el tratamiento central del dolor de manguito rotador.",s:"des hai"}],
+rodilla:[{f:"hk",r:"ok co",t:"El consenso recomienda ejercicio combinando cadera y rodilla en el dolor patelofemoral.",s:"col"}],
+cadera:[{f:"str hk",r:"ok co",t:"El ejercicio terrestre estructurado es tratamiento central en la artrosis de cadera.",s:"oar"}],
+embarazo:[{f:"sup",r:"co no",t:"Limitar el supino prolongado desde el segundo trimestre y cambiar de posición si da mareo o malestar.",s:"aco mot"},
+ {f:"str bal mc sc",r:"ok co",t:"El ejercicio moderado y de fuerza es recomendable en embarazos sin contraindicación.",s:"aco mot"}],
+diastasis:[{f:"tr",r:"ok co",t:"El ejercicio abdominal reduce un poco la separación de los rectos (evidencia baja a moderada).",s:"glu ben"}],
+suelo:[{f:"pf",r:"ok co",t:"El entrenamiento del suelo pélvico cura o mejora la incontinencia de esfuerzo.",s:"dum"}],
+hipercifosis:[{f:"ext",r:"ok co",t:"Los programas de ejercicio, con fortalecimiento de extensores, reducen el ángulo de cifosis (efecto pequeño en mayores).",s:"gon pon"}],
+tobillo:[{f:"bal",r:"ok co",t:"El entrenamiento de equilibrio y propiocepción reduce las recaídas de esguince.",s:"mck jos"},
+ {f:"calf",r:"ok co",t:"La guía recomienda ejercicio terapéutico progresivo tras el esguince.",s:"jos"}]};
+function basis(pid,id,rk){const fs=FEAT[id];if(!fs)return null;
+  return (RULES[pid]||[]).find(x=>x.r.split(" ").includes(rk)&&x.f.split(" ").some(f=>fs.has(f)))||null}
+const srcL=r=>r.s.split(" ").map(k=>`<a href="${esc(S_[k][1])}" target="_blank" rel="noopener">${esc(S_[k][0])}</a>`).join(" · ");
+const bTag=(pid,id,rk)=>basis(pid,id,rk)?'<span class="bs f">Con fuente</span>':'<span class="bs c">Criterio clínico</span>';
+
 function evHtml(ids){return ids.map(id=>{const e=EVID[id];if(!e)return"";const p=P.find(x=>x.id==id);
   return `<div class="ev"><div class="evh"><span class="lvl l${e.lv}">${EVL[e.lv]}</span>${ids.length>1?`<b>${esc(p.n)}</b>`:""}</div><p>${esc(e.t)}</p>${e.s.length?`<ul>${e.s.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>`:'<p class="count">Sin fuente específica.</p>'}</div>`}).join("")}
 /* dibujos: figura esquemática por ejercicio */
@@ -778,11 +857,11 @@ const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const $=id=>document.getElementById(id);
 let cur=P[1],ap="all",ap2="all",lv="all",acc="all",sty="all",sel=-1;
 
-const exBtn=e=>`<button class="ex" data-ex="${e[0]}"><span class="th">${fig(e[0])}</span><span><b>${esc(e[1])}</b><span class="f">${tagH(e,1)} ${esc(e[4])}</span></span></button>`;
+const exBtn=(e,b)=>`<button class="ex" data-ex="${e[0]}"><span class="th">${fig(e[0])}</span><span><b>${esc(e[1])}</b><span class="f">${tagH(e,1)}${b||""} ${esc(e[4])}</span></span></button>`;
 function renderP(){
   $("ptitle").textContent=cur.n;$("pnote").textContent=cur.note;$("pev").innerHTML=evHtml(cur.alumno?(cur.pats||[]):[cur.id]);
   const col=(cls,t,sub,ids)=>{const list=ids.map(i=>byId[i]).filter(e=>e&&(ap=="all"||e[2]==ap));
-    return `<div class="col ${cls}"><h3><span class="dot"></span>${t} <span class="count">${list.length}</span></h3><p class="sub">${sub}</p>${list.map(exBtn).join("")||'<div class="empty">Sin ejercicios en este aparato.</div>'}</div>`};
+    return `<div class="col ${cls}"><h3><span class="dot"></span>${t} <span class="count">${list.length}</span></h3><p class="sub">${sub}</p>${list.map(e=>exBtn(e,cur.alumno?"":bTag(cur.id,e[0],cls))).join("")||'<div class="empty">Sin ejercicios en este aparato.</div>'}</div>`};
   const known=new Set([...cur.ok,...cur.co,...cur.no]),nt=EX.filter(e=>!known.has(e[0])&&(ap=="all"||e[2]==ap));
   $("pnts").textContent=`Sin clasificar para esta dolencia (${nt.length}): usar con criterio`;$("pnt").innerHTML=nt.map(exBtn).join("");$("pntbox").hidden=!nt.length;
   $("cols").innerHTML=col("ok","Principales","Base del trabajo para esta dolencia",cur.ok)+col("co","Complementarios","Suman una vez tolerados los principales",cur.co)+col("no","Evitar","No usar con esta dolencia",cur.no);
@@ -824,13 +903,13 @@ $("rq").addEventListener("input",renderR);
 const YTA={M:"mat",R:"reformer",T:"cadillac tower",C:"wunda chair"},YTX={cajon:"box",aro:"magic circle",pelota:"ball"};
 const ytUrl=e=>"https://www.youtube.com/results?search_query="+encodeURIComponent(e[1].split("/")[0].replace(/\(.*?\)/g,"").replace(/^(Short Box|Box sentado|Box):\s*/,"").trim()+" pilates "+YTA[e[2]]+(e[6]?" "+YTX[e[6]]:"")+" tutorial");
 function evEx(e){const inAny=P.some(p=>p.ok.includes(e[0])||p.co.includes(e[0])||p.no.includes(e[0]));const t=[];
-  t.push("Los estudios de Pilates evalúan programas completos, no ejercicios sueltos: dónde se ubica este ejercicio en cada patología es razonamiento clínico a partir de los principios citados en «Qué dice la evidencia».");
+  t.push("Los estudios de Pilates evalúan programas completos, no ejercicios sueltos. Más abajo, en cada patología se indica si la ubicación sale de un principio con fuente (con la cita) o si es criterio clínico.");
   if(e[2]=="T"||e[2]=="C"||e[6])t.push("Casi todos los ensayos usan Mat y Reformer; con "+(e[2]=="T"?"Torre/Cadillac":e[2]=="C"?"Chair":ACC[e[6]].toLowerCase())+" hay muy pocos estudios específicos, así que su indicación se extrapola de los mismos principios de movimiento.");
   if(e[7])t.push("Enfoque contemporáneo (columna neutra, respiración, progresiones graduadas): muchos programas de rehabilitación estudiados usan versiones modificadas de este tipo.");
   if(!inAny)t.push("No está clasificado para ninguna patología de la guía: no está contraindicado, pero tampoco indicado específicamente. Usarlo con criterio y valoración individual.");
   return `<details class="evbox"><summary>Aclaraciones sobre la evidencia</summary>${t.map(x=>`<p>${esc(x)}</p>`).join("")}</details>`}
 function openEx(id){const e=byId[id];if(!e)return;
-  const rel=k=>P.filter(p=>p[k].includes(id)).map(p=>`<li>${esc(p.n)}</li>`).join("")||"<li>—</li>";
+  const rel=k=>P.filter(p=>p[k].includes(id)).map(p=>{const b=basis(p.id,id,k);return `<li>${esc(p.n)} ${b?`<span class="bs f">Con fuente</span><small class="bsr">${esc(b.t)} ${srcL(b)}</small>`:'<span class="bs c">Criterio clínico</span>'}</li>`}).join("")||"<li>—</li>";
   $("dbody").innerHTML=`<button class="close" id="cl">Cerrar</button>${tagH(e)}${e[7]?'<span class="tag ct">Contemporáneo</span>':""} <span class="meta">${e[3]} · ${esc(e[4])}</span><h2>${esc(e[1])}</h2><div class="dfig">${fig(id)}</div><p>${esc(e[5])}</p>${evEx(e)}
   <a class="yt" href="${ytUrl(e)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Ver cómo se hace en YouTube</a><p class="ythint">Abre una búsqueda de vídeos de este ejercicio.</p>
   <h4 style="color:var(--ok)">Principal en</h4><ul>${rel("ok")}</ul><h4 style="color:var(--co)">Complementario en</h4><ul>${rel("co")}</ul><h4 style="color:var(--no)">Evitar en</h4><ul>${rel("no")}</ul>`;
