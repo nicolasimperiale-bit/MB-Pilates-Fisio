@@ -111,26 +111,28 @@ reg({id:"rowing",n:"Rowing de frente a las poleas",m:"R",set:[...RSET.filter(x=>
   unk.push({seg:"pel",pt:A(HC,[0,0,-.07]),dirs:padF(),name:"Carro (asiento)"});
   return {sk,known,unk,carriage:dd,springF:F,ropes:true,rest:["thL","shkL","ftL","thR","shkR","ftR"]}}});
 
-reg({id:"elephant",n:"Elephant",m:"R",set:["resortes","barra","tope"],def:{rojo:1,azul:1},
+reg({id:"elephant",n:"Elephant",m:"R",set:["resortes","barra","tope","variante"],def:{rojo:1,azul:1},var:[["redonda","Espalda redonda (clásico)"],["plana","Espalda plana (adaptada)"]],gid:()=>"elephant",
  fases:["Pelvis arriba, carro en el tope","Las piernas empujan el carro hacia atrás","Rango final de extensión de cadera"],
  pose(an,c,t){const lat=[0,1,0],barZ=RF.zc+RF.fbH[c.barra],dd=.26*smooth(t);
   const cr=RF.cr0-dd,ft=[cr+.20,0,RF.zc+an.ankH],hand=[RF.fbx,0,barZ+.02];
-  const Ll=an.th+an.shk,La=an.pel+an.lum+an.thr-an.shDrop+an.ua+an.fa+an.hd*.4;
+  const round=c.variante!="plana",Ll=an.th+an.shk,La=(an.pel+an.lum+an.thr-an.shDrop)*(round?.93:1)+an.ua+an.fa+an.hd*.4;
   const apex=ik2(ft,hand,Ll,La,[0,0,1]).mid;
   const legd=N(S(ft,apex)),trd=N(S(hand,apex));
   const d=DIRS({pel:trd,lum:trd,thr:trd,head:trd});both(d,"th",legd);both(d,"shk",legd);both(d,"ft",[1,0,0]);both(d,"ua",trd);both(d,"fa",trd);both(d,"hd",trd);
+  if(round){d.pel=N(rot(trd,lat,-8));d.lum=N(rot(trd,lat,14));d.thr=N(rot(trd,lat,30));d.head=N(rot(trd,lat,45));
+    const sh=shOf(an,apex,lat,d);for(const s of["L","R"])armTo(an,sh[s],d,s,[hand[0],(s=="L"?1:-1)*an.wSh,hand[2]],[1,0,0])}
   const sk=build(an,apex,lat,d),F=springN(c,dd+preload(c.tope)),known=[],unk=[];
   for(const s of["L","R"]){known.push({seg:"ft"+s,pt:A(sk.p["an"+s],[0,0,-an.ankH]),F:[F/2,0,0],name:"Pie en el carro (resortes)"});
     unk.push({seg:"ft"+s,pt:A(sk.p["an"+s],[.05,0,-an.ankH]),dirs:pad(),name:"Pie en el carro "+s},{seg:"hd"+s,pt:sk.p["ha"+s],dirs:grip(),name:"Mano en la barra "+s})}
   return {sk,known,unk,carriage:dd,springF:F}}});
 
-reg({id:"kneestretch",n:"Knee Stretches (espalda redonda)",m:"R",set:["resortes","barra","tope"],def:{rojo:1,azul:1},
+reg({id:"kneestretch",n:"Knee Stretches",m:"R",set:["resortes","barra","tope","variante"],def:{rojo:1,azul:1},var:[["redonda","Espalda redonda (clásico)"],["plana","Espalda plana (adaptada)"]],gid:()=>"kneestretch",
  fases:["Rodillas bajo la cadera","Las caderas empujan el carro hacia atrás","Rango final"],
  pose(an,c,t){const lat=[0,1,0],barZ=RF.zc+RF.fbH[c.barra],dd=.22*smooth(t);
   const cr=RF.cr0-dd,knee=[cr+.16+an.shk,0,RF.zc+.05],hand=[RF.fbx,0,barZ+.02];
   const La=an.ua+an.fa+an.hd*.4;
   const mk=phi=>{const th=sag(phi);const d=DIRS({});both(d,"th",K(th,-1));both(d,"shk",[-1,0,0]);both(d,"ft",[0,0,-1]);
-    const HC=A(knee,K(th,an.th));const tilt=sag(lerp(15,20,t));d.pel=tilt;d.lum=N(rot(tilt,[0,1,0],12));d.thr=N(rot(d.lum,[0,1,0],18));d.head=N(rot(d.thr,[0,1,0],15));
+    const HC=A(knee,K(th,an.th));const tilt=sag(lerp(15,20,t));d.pel=tilt;if(c.variante=="plana"){const fl=sag(lerp(5,8,t));d.pel=fl;d.lum=fl;d.thr=fl;d.head=N(rot(fl,[0,1,0],8))}else{d.lum=N(rot(tilt,[0,1,0],12));d.thr=N(rot(d.lum,[0,1,0],18));d.head=N(rot(d.thr,[0,1,0],15))}
     return {d,HC}};
   const f=phi=>{const {d,HC}=mk(phi),sh=shOf(an,HC,lat,d);return L(S(hand,sh.L))-La};
   const phi=bisect(f,40,140);const {d,HC}=mk(phi),sh=shOf(an,HC,lat,d);
@@ -170,10 +172,10 @@ reg({id:"mermaidr",n:"Mermaid (Reformer)",m:"R",set:["resortes","barra","tope"],
   unk.push({seg:"hdR",pt:sk.p.haR,dirs:grip(),name:"Mano en la barra"},{seg:"pel",pt:A(HC,[0,0,-.09]),dirs:[push([0,0,1]),free([0,1,0],4)],name:"Asiento en el carro"});
   return {sk,known,unk,carriage:dd,springF:F,rest:["thL","shkL","ftL","thR","shkR","ftR"]}}});
 
-reg({id:"shortboxround",n:"Short Box: Round Back",m:"R",set:["barra","cajon"],def:{rojo:2},
- fases:["Sentado alto en el cajón","Rodar hacia atrás en C","Rango final en flexión"],
+reg({id:"shortboxround",n:"Short Box (Round / Flat Back)",m:"R",set:["barra","cajon","variante"],def:{rojo:2},var:[["redonda","Round Back: espalda redonda"],["plana","Flat Back: espalda plana (adaptada)"]],gid:c=>c.variante=="plana"?"shortboxflat":"shortboxround",
+ fases:["Sentado alto en el cajón","Rodar hacia atrás (en C o con espalda plana)","Rango final"],
  pose(an,c,t){const lat=[0,1,0],barZ=RF.zc+RF.fbH[c.barra],top=RF.zc+RF.box[c.cajon],s=smooth(t);
-  const ap=62*s,al=ap-16*s,at=al-14*s,ah=at-16*s;
+  let ap=62*s,al=ap-16*s,at=al-14*s,ah=at-16*s;if(c.variante=="plana"){ap=al=at=38*s;ah=at-5*s}
   const d=DIRS({pel:sag(90+ap),lum:sag(90+al),thr:sag(90+at),head:sag(90+ah)});
   const strap=[RF.fbx-.03,0,barZ+.05];const reach=.96*(an.th+an.shk);
   const HC=[strap[0]-Math.sqrt(Math.max(.01,reach*reach-(top+.08-strap[2])**2)),0,top+.08];
