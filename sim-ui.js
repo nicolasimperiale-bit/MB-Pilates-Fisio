@@ -62,9 +62,9 @@ function cfgUI(){const ex=exOf(),set=new Set(ex.set);if(!st.count||st._ex!=ex.id
     if(set.has("correas"))h+=`<label>Largo de correas${sel("s_corr",[["corta","Cortas"],["media","Medias"],["larga","Largas"]],st.correas)}</label>`;
     if(set.has("cajon"))h+=`<label>Altura del cajón${sel("s_caj",[["baja","Baja"],["alta","Alta"]],st.cajon)}</label>`;
     if(set.has("piernas"))h+=`<label>Piernas${sel("s_pier",[["mesa","En mesa"],["alta","Extendidas altas"],["baja","Extendidas bajas"]],st.piernas)}</label>`;
-    if(set.has("variante")&&ex.var)h+=`<label>Variante${sel("s_var",ex.var.map(v=>[v[0],v[1]+((v[2]||[]).length?" — "+v[2].map(pid=>{const p=APP.P.find(q=>q.id==pid);return p?p.n.split(/[\/:]/)[0].trim():pid}).join(", "):"")]),st.variante||ex.var[0][0])}</label>`;
     if(set.has("pelota"))h+=`<label class="chk"><input type="checkbox" id="s_pel"${st.pelota?" checked":""}> Pelota entre rodillas</label>`}
   if(ex.m=="T")h+=`<label>Resorte de piernas${sel("s_tres",[["liviano","Liviano"],["pesado","Pesado"]],st.tres)}</label><label>Altura de enganche${sel("s_anc",[["alta","Alta"],["baja","Baja"]],st.anclaje)}</label>`;
+  if(set.has("variante")&&ex.var)h+=`<label>Variante${sel("s_var",ex.var.map(v=>[v[0],v[1]+((v[2]||[]).length?" — "+v[2].map(pid=>{const p=APP.P.find(q=>q.id==pid);return p?p.n.split(/[\/:]/)[0].trim():pid}).join(", "):"")]),st.variante||ex.var[0][0])}</label>`;
   if(ex.m=="M")h+=`<p class="hint">Ejercicio de Mat: solo peso corporal.</p>`;
   h+=`<p class="hint">${esc(ex.fases.join(" → "))}</p>`;
   $("s_cfg").innerHTML=h;
@@ -181,7 +181,7 @@ function showFrame(){if(!frames.length)return;const tt=u<1?u:2-u,i=Math.round(tt
 
 // ---------- 3D ----------
 const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],tsprings=[],W=0,Hh=0;
-  let az=-90,el=12,dist=3.6,tgt=[1.25,0,.55],anat=null,cur=null,tipM=null;
+  let az=-90,el=12,dist=3.6,tgt=[1.25,0,.55],anat=null,cur=null,tipM=null,tbar=null;
   const ray=new T3.Raycaster(),mv=new T3.Vector2();
   function jointsVis(){const v=st.capa||"skin";Object.values(body.userData.j).forEach(sp=>sp.visible=v=="skin"||v=="bone")}
   function capa(v){st.capa=v;if(anat)anat.setView(v);if(body)jointsVis();tipM=null;$("s_tip").hidden=true}
@@ -216,7 +216,7 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
   function view(v){({lat:()=>{az=-90;el=10},tres:()=>{az=-55;el=28},front:()=>{az=0;el=12},top:()=>{az=-90;el=80}})[v]();camSet()}
   function loop(ts){requestAnimationFrame(loop);const vis=$("v-sim")&&!$("v-sim").hidden;if(!vis)return;
     if(playing&&frames.length){u=(u+(ts-last)/1000*.28*st.vel)%2;showFrame()}last=ts;R.render(sc,cam)}
-  function machine(ex,c,f0){if(!R)init();if(mach)root.remove(mach);mach=new T3.Group();root.add(mach);ropes=[];springs=[];tsprings=[];car=null;
+  function machine(ex,c,f0){if(!R)init();if(mach)root.remove(mach);mach=new T3.Group();root.add(mach);ropes=[];springs=[];tsprings=[];car=null;tbar=null;
     const wood=mat(0xd8c3a5),metal=mat(0x9aa0a6),pad=mat(0x3d3d45),RF=E.RF;
     if(ex.m=="R"){const z0=RF.zc-.08;
       mach.add(box(1.2,.33,z0-.06,2.45,.06,.08,wood),box(1.2,-.33,z0-.06,2.45,.06,.08,wood));
@@ -237,7 +237,8 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
     else if(ex.m=="T"){const zt=E.TW.zt;mach.add(box(1.0,0,zt-.05,2.0,.7,.1,pad));
       [[0,.33],[0,-.33],[2,.33],[2,-.33]].forEach(([x,y])=>{mach.add(box(x,y,(zt-.1)/2,.06,.06,zt-.1,metal));const p=cyl(metal,.02);place(p,[x,y,zt],[x,y,zt+1.45]);mach.add(p)});
       [.33,-.33].forEach(y=>{const p=cyl(metal,.02);place(p,[0,y,zt+1.45],[2,y,zt+1.45]);mach.add(p)});[0,2].forEach(x=>{const p=cyl(metal,.02);place(p,[x,-.33,zt+1.45],[x,.33,zt+1.45]);mach.add(p)});
-      [0,1].forEach(()=>{const s=cyl(mat(0x7a5ea8),.011);mach.add(s);tsprings.push(s)})}
+      [0,1].forEach(()=>{const s=cyl(mat(0x7a5ea8),.011);mach.add(s);tsprings.push(s)});
+      tbar=cyl(metal,.018);tbar.visible=false;mach.add(tbar)}
     else{mach.add(box(1.25,0,.01,2.0,.65,.02,mat(0xc96f93)));
       if(f0.r.wedge){const w=f0.r.wedge,len=L(S(w.to,w.from))*.9,wm=box((w.from[0]+w.to[0])/2,0,(w.from[2]+w.to[2])/2-st.an.back-.03,len,.5,.06,mat(0xd8c3a5));wm.rotation.y=w.inc*Math.PI/180;mach.add(wm)}}
     (f0.r.balls||[]).forEach(b=>{const bm=new T3.Mesh(new T3.SphereGeometry(b.r,24,16),new T3.MeshStandardMaterial({color:0x7fb3e0,roughness:.5,transparent:true,opacity:.85}));bm.position.set(...b.c);mach.add(bm)});
@@ -260,6 +261,7 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
     if(car)car.position.x=-f.r.carriage;
     const RF=E.RF;springs.forEach(s=>{const y=s.userData.y,x0=RF.cr0+RF.Lc-f.r.carriage;place(s,[x0,y,RF.zc-.1],[RF.fbx+.15,y,RF.zc-.12])});
     if(ropes.length){const ends=f.r.ropeEnds||["haL","haR"];ends.forEach((k,i)=>{const h=sk.p[k];setLine(ropes[i],[.05,Math.sign(h[1])*RF.pulley[1],RF.pulley[2]],h)})}
+    if(tbar){tbar.visible=!!f.r.bar;if(f.r.bar){const b=f.r.bar;place(tbar,[b[0],-.33,b[2]],[b[0],.33,b[2]])}}
     if(tsprings.length){const ks=f.r.known.filter(k=>k.anchor);ks.forEach((k,i)=>{if(tsprings[i])place(tsprings[i],k.anchor,k.pt)})}
     while(arrows.children.length)arrows.remove(arrows.children[0]);
     f.eq.forces.forEach(x=>arrow(x.pt,x.F,0x2b6fd6));f.r.known.filter(k=>!k.rest&&!k.anchor).forEach(x=>arrow(x.pt,x.F,0xd33))}

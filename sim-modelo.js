@@ -105,11 +105,14 @@ function minEffort(sk,known,unk,an){
   // rozamiento: un apoyo que solo empuja no puede dar más fuerza tangencial que 0,8 × la normal.
   // Se quita de a un apoyo (el peor) y solo si el cuerpo sigue en equilibrio.
   const resid=()=>{let rF=F0;cols.forEach(k=>{if(k.on&&k.val)rF=A(rF,K(k.u,k.val))});return L(rF)};
-  for(let rep=0;rep<unk.length;rep++){let worst=-1,wr=0;
-    unk.forEach((u,ci)=>{const cc=cols.filter(c=>c.ci==ci),nrm=cc.find(c=>c.push);if(!nrm||nrm.u[2]<0.9)return;
+  const keep=new Set();
+  for(let rep=0;rep<2*unk.length;rep++){let worst=-1,wr=0;
+    unk.forEach((u,ci)=>{if(keep.has(ci))return;const cc=cols.filter(c=>c.ci==ci),nrm=cc.find(c=>c.push);if(!nrm||nrm.u[2]<0.9)return;
       const tg=cc.filter(c=>!c.push&&c.on&&!c.fx);if(!tg.length)return;const ft=Math.hypot(...tg.map(c=>c.val||0)),ex=ft-(0.8*Math.max(0,nrm.val||0)+1);if(ex>wr){wr=ex;worst=ci}});
     if(worst<0)break;const tg=cols.filter(c=>c.ci==worst&&!c.push);tg.forEach(c=>{c.fx=true;c.on=false;c.val=0});run();
-    if(resid()>.02*an.M*G){tg.forEach(c=>{c.fx=false});run();break}}
+    if(resid()>.02*an.M*G){tg.forEach(c=>{c.fx=false;c.on=true});keep.add(worst);run()}}
+  // control numérico: si aparecen pares de fuerzas internas enormes (sin efecto en las articulaciones), se encarece el rozamiento y se vuelve a resolver
+  if(!minEffort._retry&&cols.some(k=>k.on&&Math.abs(k.val||0)>6*an.M*G)){minEffort._retry=true;try{return minEffort(sk,known,unk.map(u=>Object.assign({},u,{dirs:u.dirs.map(d=>d.push?d:Object.assign({},d,{w:(d.w||1)*200}))})),an)}finally{minEffort._retry=false}}
   const forces=unk.map((c,ci)=>{let f=[0,0,0];cols.forEach(k=>{if(k.ci==ci&&k.on&&k.val)f=A(f,K(k.u,k.val))});return {seg:c.seg,pt:c.pt,F:f,name:c.name}});
   let rF=F0;forces.forEach(f=>rF=A(rF,f.F));
   return {forces,residual:L(rF)}}
