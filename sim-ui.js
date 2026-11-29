@@ -8,8 +8,8 @@ const MACH={elina:"Elina Pilates",bon:"Bon Pilates"};
 const MAP_EX={footwork:"footwork",rbridge:"rbridge",rhundred:"rhundred",rowing:"rowing",elephant:"elephant",kneestretch:"kneestretch",longstretch:"longstretch",mermaidr:"mermaidr",shortboxround:"shortboxround",sidesplits:"sidesplits",sls:"sls",swanprep:"swanprep",legsprings:"legsprings"};
 const MAXC={rojo:2,azul:1,verde:1,amarillo:1};
 // ---------- estado ----------
-let st={peso:62,altura:165,sexo:"F",pats:[],ex:"footwork",maq:"elina",barra:"media",apoyacabezas:"medio",tope:2,correas:"media",cajon:"baja",piernas:"alta",tres:"liviano",anclaje:"alta",count:null,vel:1};
-let kg={elina:{...E.DEF_SPRINGS},bon:{...E.DEF_SPRINGS},torre:{...E.DEF_TOWER},editado:false};
+let st={peso:62,altura:165,sexo:"F",pats:[],ex:"footwork",maq:"elina",barra:"media",apoyacabezas:"medio",tope:2,correas:"media",cajon:"baja",piernas:"alta",tres:"liviano",anclaje:"alta",chres:"2l",count:null,vel:1};
+let kg={elina:{...E.DEF_SPRINGS},bon:{...E.DEF_SPRINGS},torre:{...E.DEF_TOWER},chair:{...window.SIMC.DEF_CHAIR},editado:false};
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.kg)kg={...kg,...o.kg}}catch(_){}
 const saveKg=()=>{try{localStorage.setItem(KEY,JSON.stringify({kg}))}catch(_){}};
 const exOf=()=>E.EXS.find(e=>e.id==st.ex);
@@ -31,7 +31,7 @@ function shell(){
      <div class="pick" id="s_pats">${P.map(p=>`<button type="button" data-sp="${p.id}" aria-pressed="${st.pats.includes(p.id)}">${esc(p.n.split(/[\/:]/)[0].trim())}</button>`).join("")}</div>
     </div>
     <div class="form"><h3>2. Ejercicio</h3>
-     <label>Ejercicio<select id="s_ex">${[["R","Reformer"],["T","Torre"],["M","Mat"]].map(([m,t])=>`<optgroup label="${t}">${E.EXS.filter(e=>e.m==m).map(e=>`<option value="${e.id}"${e.id==st.ex?" selected":""}>${esc(e.n)}</option>`).join("")}</optgroup>`).join("")}</select></label>
+     <label>Ejercicio<select id="s_ex">${[["R","Reformer"],["T","Torre"],["C","Chair"],["M","Mat"]].map(([m,t])=>`<optgroup label="${t}">${E.EXS.filter(e=>e.m==m).map(e=>`<option value="${e.id}"${e.id==st.ex?" selected":""}>${esc(e.n)}</option>`).join("")}</optgroup>`).join("")}</select></label>
      <div id="s_cfg"></div>
     </div>
     <details class="form evbox" id="s_kgbox"><summary>Tensiones de los resortes (kg)</summary><div id="s_kg"></div></details>
@@ -64,12 +64,13 @@ function cfgUI(){const ex=exOf(),set=new Set(ex.set);if(!st.count||st._ex!=ex.id
     if(set.has("piernas"))h+=`<label>Piernas${sel("s_pier",[["mesa","En mesa"],["alta","Extendidas altas"],["baja","Extendidas bajas"]],st.piernas)}</label>`;
     if(set.has("pelota"))h+=`<label class="chk"><input type="checkbox" id="s_pel"${st.pelota?" checked":""}> Pelota entre rodillas</label>`}
   if(ex.m=="T")h+=`<label>Resorte de piernas${sel("s_tres",[["liviano","Liviano"],["pesado","Pesado"]],st.tres)}</label><label>Altura de enganche${sel("s_anc",[["alta","Alta"],["baja","Baja"]],st.anclaje)}</label>`;
+  if(ex.m=="C")h+=`<label>Resortes del pedal${sel("s_chres",[["1l","1 liviano"],["2l","2 livianos"],["lp","1 liviano + 1 pesado"],["2p","2 pesados"]],st.chres)}</label>`;
   if(set.has("variante")&&ex.var)h+=`<label>Variante${sel("s_var",ex.var.map(v=>[v[0],v[1]+((v[2]||[]).length?" — "+v[2].map(pid=>{const p=APP.P.find(q=>q.id==pid);return p?p.n.split(/[\/:]/)[0].trim():pid}).join(", "):"")]),st.variante||ex.var[0][0])}</label>`;
   if(ex.m=="M")h+=`<p class="hint">Ejercicio de Mat: solo peso corporal.</p>`;
   h+=`<p class="hint">${esc(ex.fases.join(" → "))}</p>`;
   $("s_cfg").innerHTML=h;
   const on=(id,k,num)=>{const e=$(id);if(e)e.onchange=()=>{st[k]=num?+e.value:e.value;rebuild()}};
-  on("s_maq","maq");on("s_var","variante");on("s_barra","barra");on("s_head","apoyacabezas");on("s_tope","tope",1);on("s_corr","correas");on("s_caj","cajon");on("s_pier","piernas");on("s_tres","tres");on("s_anc","anclaje");
+  on("s_maq","maq");on("s_var","variante");on("s_barra","barra");on("s_head","apoyacabezas");on("s_tope","tope",1);on("s_corr","correas");on("s_caj","cajon");on("s_pier","piernas");on("s_tres","tres");on("s_anc","anclaje");on("s_chres","chres");
   E.SPRING_COLORS.forEach(([c])=>{const e=$("s_c_"+c);if(e)e.onchange=()=>{st.count[c]=+e.value;rebuild()}});
   const pe=$("s_pel");if(pe)pe.onchange=()=>{st.pelota=pe.checked;rebuild()}}
 
@@ -77,9 +78,10 @@ function kgUI(){const row=(m,c,n,col,v)=>`<tr><td><span class="sw" style="backgr
   $("s_kg").innerHTML=`<p class="hint">${kg.editado?"Valores editados por vos.":"<b>Valores genéricos</b>: reemplazalos por los del manual de tu máquina."} «En reposo» = carro en el tope; «Estirado» = recorrido completo del carro (${E.RF.travel*100} cm).</p>
   ${Object.entries(MACH).map(([m,n])=>`<h4>${n}</h4><table class="kgt"><tr><th>Resorte</th><th>En reposo</th><th>Estirado</th></tr>${E.SPRING_COLORS.map(([c,nn,col])=>row(m,c,nn,col,kg[m][c])).join("")}</table>`).join("")}
   <h4>Torre (resortes de piernas)</h4><table class="kgt"><tr><th>Resorte</th><th>En reposo</th><th>Estirado</th></tr>${row("torre","liviano","Liviano","#999",kg.torre.liviano)}${row("torre","pesado","Pesado","#555",kg.torre.pesado)}</table>
+  <h4>Chair (resortes del pedal, cada uno)</h4><p class="hint">«En reposo» = pedal arriba; «Estirado» = pedal abajo.</p><table class="kgt"><tr><th>Resorte</th><th>En reposo</th><th>Estirado</th></tr>${row("chair","liviano","Liviano","#999",kg.chair.liviano)}${row("chair","pesado","Pesado","#555",kg.chair.pesado)}</table>
   <button class="btn" type="button" id="s_kgreset">Volver a los genéricos</button>`;
   $("s_kg").oninput=e=>{const k=e.target.dataset.kg;if(!k)return;const [m,c,i]=k.split(".");const v=parseFloat(e.target.value);if(isNaN(v))return;kg[m][c]=[...kg[m][c]];kg[m][c][+i]=v;kg.editado=true;saveKg();rebuild()};
-  $("s_kgreset").onclick=()=>{kg={elina:{...E.DEF_SPRINGS},bon:{...E.DEF_SPRINGS},torre:{...E.DEF_TOWER},editado:false};saveKg();kgUI();rebuild()}}
+  $("s_kgreset").onclick=()=>{kg={elina:{...E.DEF_SPRINGS},bon:{...E.DEF_SPRINGS},torre:{...E.DEF_TOWER},chair:{...window.SIMC.DEF_CHAIR},editado:false};saveKg();kgUI();rebuild()}}
 
 function bind(){
   const al=$("s_al");if(al)al.onchange=()=>{const a=APP.alumnos().find(x=>x.id==al.value);if(a){st.pats=[...(a.pats||[])];$("s_pats").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",st.pats.includes(b.dataset.sp)));rebuild()}};
@@ -95,7 +97,7 @@ function bind(){
   $("s_vw").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("s_vw").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));view(b.dataset.v)}}
 
 // ---------- cálculo ----------
-function cfgObj(){const ex=exOf(),variante=st.variante||(ex.var?ex.var[0][0]:""),vo=(ex.var||[]).find(v=>v[0]==variante);return {variante,count:ex.m=="R"?((vo&&vo[3]&&vo[3].count)||st.count):{},kg:kg[st.maq],barra:st.barra,apoyacabezas:st.apoyacabezas,tope:st.tope,correas:st.correas,cajon:st.cajon,piernas:st.piernas,tres:st.tres,anclaje:st.anclaje,tkg:kg.torre}}
+function cfgObj(){const ex=exOf(),variante=st.variante||(ex.var?ex.var[0][0]:""),vo=(ex.var||[]).find(v=>v[0]==variante);return {variante,count:ex.m=="R"?((vo&&vo[3]&&vo[3].count)||st.count):{},kg:kg[st.maq],barra:st.barra,apoyacabezas:st.apoyacabezas,tope:st.tope,correas:st.correas,cajon:st.cajon,piernas:st.piernas,tres:st.tres,anclaje:st.anclaje,tkg:kg.torre,chres:st.chres,ckg:kg.chair}}
 function compute(t,an,ex,c){const r=ex.pose(an,c,t);const by=Object.fromEntries(r.sk.seg.map(s=>[s.id,s]));
   const known=[...r.known];(r.rest||[]).forEach(id=>known.push({seg:id,pt:by[id].com,F:[0,0,by[id].m*G],rest:1}));
   const eq=M.minEffort(r.sk,known,r.unk,an);const a=M.analyze(r.sk,[...known,...eq.forces],an);
@@ -181,7 +183,7 @@ function showFrame(){if(!frames.length)return;const tt=u<1?u:2-u,i=Math.round(tt
 
 // ---------- 3D ----------
 const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],tsprings=[],W=0,Hh=0;
-  let az=-90,el=12,dist=3.6,tgt=[1.25,0,.55],anat=null,cur=null,tipM=null,tbar=null;
+  let az=-90,el=12,dist=3.6,tgt=[1.25,0,.55],anat=null,cur=null,tipM=null,tbar=null,ped=null,cspr=[];
   const ray=new T3.Raycaster(),mv=new T3.Vector2();
   function jointsVis(){const v=st.capa||"skin";Object.values(body.userData.j).forEach(sp=>sp.visible=v=="skin"||v=="bone")}
   function capa(v){st.capa=v;if(anat)anat.setView(v);if(body)jointsVis();tipM=null;$("s_tip").hidden=true}
@@ -216,7 +218,7 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
   function view(v){({lat:()=>{az=-90;el=10},tres:()=>{az=-55;el=28},front:()=>{az=0;el=12},top:()=>{az=-90;el=80}})[v]();camSet()}
   function loop(ts){requestAnimationFrame(loop);const vis=$("v-sim")&&!$("v-sim").hidden;if(!vis)return;
     if(playing&&frames.length){u=(u+(ts-last)/1000*.28*st.vel)%2;showFrame()}last=ts;R.render(sc,cam)}
-  function machine(ex,c,f0){if(!R)init();if(mach)root.remove(mach);mach=new T3.Group();root.add(mach);ropes=[];springs=[];tsprings=[];car=null;tbar=null;
+  function machine(ex,c,f0){if(!R)init();if(mach)root.remove(mach);mach=new T3.Group();root.add(mach);ropes=[];springs=[];tsprings=[];car=null;tbar=null;ped=null;cspr=[];
     const wood=mat(0xd8c3a5),metal=mat(0x9aa0a6),pad=mat(0x3d3d45),RF=E.RF;
     if(ex.m=="R"){const z0=RF.zc-.08;
       mach.add(box(1.2,.33,z0-.06,2.45,.06,.08,wood),box(1.2,-.33,z0-.06,2.45,.06,.08,wood));
@@ -239,6 +241,10 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
       [.33,-.33].forEach(y=>{const p=cyl(metal,.02);place(p,[0,y,zt+1.45],[2,y,zt+1.45]);mach.add(p)});[0,2].forEach(x=>{const p=cyl(metal,.02);place(p,[x,-.33,zt+1.45],[x,.33,zt+1.45]);mach.add(p)});
       [0,1].forEach(()=>{const s=cyl(mat(0x7a5ea8),.011);mach.add(s);tsprings.push(s)});
       tbar=cyl(metal,.018);tbar.visible=false;mach.add(tbar)}
+    else if(ex.m=="C"){const CH=window.SIMC.CH;mach.add(box((CH.x0+CH.x1)/2,0,CH.zs-.04,CH.x1-CH.x0,CH.w,.08,pad));mach.add(box((CH.x0+CH.x1)/2,0,(CH.zs-.08)/2,CH.x1-CH.x0-.02,CH.w-.04,CH.zs-.08,wood));
+      if(ex.id=="chstandpump"&&c.variante=="manos"||["chcalf","chlunge"].includes(ex.id)||(ex.id=="chstepup"&&c.variante=="manos"))[-.33,.33].forEach(y=>{const p=cyl(metal,.018);place(p,[CH.hx,y*1.05,CH.zs-.05],[CH.hx,y*1.05,CH.hz]);mach.add(p)});
+      ped=cyl(metal,.02);mach.add(ped);[-.2,.2].forEach(y=>{const p=cyl(metal,.015);p.userData.y=y;mach.add(p);cspr.push(p)});
+      const nS=(window.SIMC.CHRES[c.chres||"2l"]||[]).length;cspr.forEach((p,i)=>p.visible=i<nS)}
     else{mach.add(box(1.25,0,.01,2.0,.65,.02,mat(0xc96f93)));
       if(f0.r.wedge){const w=f0.r.wedge,len=L(S(w.to,w.from))*.9,wm=box((w.from[0]+w.to[0])/2,0,(w.from[2]+w.to[2])/2-st.an.back-.03,len,.5,.06,mat(0xd8c3a5));wm.rotation.y=w.inc*Math.PI/180;mach.add(wm)}}
     (f0.r.balls||[]).forEach(b=>{const bm=new T3.Mesh(new T3.SphereGeometry(b.r,24,16),new T3.MeshStandardMaterial({color:0x7fb3e0,roughness:.5,transparent:true,opacity:.85}));bm.position.set(...b.c);mach.add(bm)});
@@ -249,7 +255,7 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
     if(arrows)root.remove(arrows);arrows=new T3.Group();root.add(arrows);
     const pts=[];frames.forEach((f,i)=>{if(i%5==0)Object.values(f.r.sk.p).forEach(p=>pts.push(p))});
     const mn=[0,1,2].map(k=>Math.min(...pts.map(p=>p[k]))),mx=[0,1,2].map(k=>Math.max(...pts.map(p=>p[k])));
-    const base=ex.m=="M"?[1.2,0,.25]:ex.m=="T"?[1.0,0,.85]:[1.25,0,.55];
+    const base=ex.m=="M"?[1.2,0,.25]:ex.m=="T"?[1.0,0,.85]:ex.m=="C"?[.1,0,.7]:[1.25,0,.55];
     tgt=[(base[0]+(mn[0]+mx[0])/2)/2,0,Math.max(base[2],(mn[2]+mx[2])/2)];dist=Math.max(3.2,Math.max(mx[0]-mn[0]+.8,mx[2]-mn[2]+.4,2.4)*1.45);camSet()}
   const heat=p=>{const t=Math.max(0,Math.min(1,p/70));const c=t<.5?[.16+t*1.6,.62+t*.2,.33-t*.4]:[.95,.72-(t-.5)*1.2,.13];return new T3.Color(c[0],Math.max(.15,c[1]),Math.max(.1,c[2]))};
   function arrow(p,F,col){const n=L(F);if(n<5)return;const len=Math.min(.55,n/700),d=N(F),q=S(p,K(d,len));
@@ -261,6 +267,7 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
     if(car)car.position.x=-f.r.carriage;
     const RF=E.RF;springs.forEach(s=>{const y=s.userData.y,x0=RF.cr0+RF.Lc-f.r.carriage;place(s,[x0,y,RF.zc-.1],[RF.fbx+.15,y,RF.zc-.12])});
     if(ropes.length){const ends=f.r.ropeEnds||["haL","haR"];ends.forEach((k,i)=>{const h=sk.p[k];setLine(ropes[i],[.05,Math.sign(h[1])*RF.pulley[1],RF.pulley[2]],h)})}
+    if(ped){const CH=window.SIMC.CH,z=f.r.pedal||CH.up;place(ped,[CH.px,-.3,z],[CH.px,.3,z]);cspr.forEach(p=>{const y=p.userData.y;place(p,[CH.x0+.02,y,.12],[CH.px+.04,y,z-.01])})}
     if(tbar){tbar.visible=!!f.r.bar;if(f.r.bar){const b=f.r.bar;place(tbar,[b[0],-.33,b[2]],[b[0],.33,b[2]])}}
     if(tsprings.length){const ks=f.r.known.filter(k=>k.anchor);ks.forEach((k,i)=>{if(tsprings[i])place(tsprings[i],k.anchor,k.pt)})}
     while(arrows.children.length)arrows.remove(arrows.children[0]);
