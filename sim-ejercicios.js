@@ -45,12 +45,12 @@ const EXS=[];
 const reg=(o)=>EXS.push(o);
 const RSET=["resortes","barra","apoyacabezas","tope"];
 
-reg({id:"footwork",n:"Footwork (dedos/arcos)",m:"R",set:[...RSET,"pelota"],def:{rojo:2,azul:1},
+reg({id:"footwork",n:"Footwork (dedos/arcos)",m:"R",set:[...RSET,"pelota","variante"],def:{rojo:2,azul:1},var:[["base","Boca arriba (clásico)",[]],["cuna","Tronco inclinado con cuña (adaptada)",["embarazo"]]],
  fases:["Rodillas flexionadas, carro en el tope","Empuje: extensión de rodillas y caderas","Piernas casi extendidas"],
  pose(an,c,t){const h=RF.head[c.apoyacabezas],barZ=RF.zc+RF.fbH[c.barra],lat=[0,1,0];
-  const d=DIRS({head:sag(180-h)});
-  const sc=an.H/1.7,ankOff=[-.05*sc,0,-.075*sc];
-  const place=dd=>{const cr=RF.cr0-dd,C7=[cr+.18,0,RF.zc+an.back],HC=hcFromC7(an,C7,d);return HC};
+  const inc=c.variante=="cuna"?22:0,tr=sag(180-inc);const d=DIRS({pel:tr,lum:tr,thr:tr,head:sag(180-Math.max(h,inc+5))});
+  const sc=an.H/1.7,ankOff=[-.05*sc,0,-.075*sc],Ltr=an.pel+an.lum+an.thr;
+  const place=dd=>{const cr=RF.cr0-dd,C7=[cr+.18,0,RF.zc+an.back+Ltr*Math.sin(inc*Math.PI/180)],HC=hcFromC7(an,C7,d);return HC};
   const reach=.985*(an.th+an.shk);
   const dist=dd=>{const HC=place(dd),hip=hipsOf(an,HC,lat).L,ank=A([RF.fbx,an.wHip,barZ],ankOff);return L(S(ank,hip))};
   const dEnd=dist(0)>=reach?0:bisect(x=>dist(x)-reach,0,RF.travel);
@@ -63,13 +63,13 @@ reg({id:"footwork",n:"Footwork (dedos/arcos)",m:"R",set:[...RSET,"pelota"],def:{
   const sk=build(an,HC,lat,d),F=springN(c,dd+preload(c.tope));
   known.push({seg:"thr",pt:sk.p.C7,F:[F,0,0],name:"Hombreras (resortes)"});
   unk.push({seg:"pel",pt:A(sk.seg[0].com,[0,0,-an.back]),dirs:pad(),name:"Apoyo pelvis"},{seg:"lum",pt:A(sk.seg[1].com,[0,0,-an.back]),dirs:pad(),name:"Apoyo zona lumbar"},{seg:"thr",pt:A(sk.seg[2].com,[0,0,-an.back]),dirs:pad(),name:"Apoyo espalda alta"});
-  return {sk,known,unk,carriage:dd,springF:F,rest:["head","uaL","faL","hdL","uaR","faR","hdR"]}}});
+  return {sk,known,unk,carriage:dd,springF:F,rest:["head","uaL","faL","hdL","uaR","faR","hdR"],wedge:inc?{inc,from:sk.p.HC,to:sk.p.C7}:null}}});
 
-reg({id:"rbridge",n:"Bridging (Reformer)",m:"R",set:RSET,def:{rojo:2},
+reg({id:"rbridge",n:"Bridging (Reformer)",m:"R",set:[...RSET,"variante"],def:{rojo:2},var:[["base","Boca arriba (clásico)",[]],["cuna","Tronco inclinado con cuña (adaptada)",["embarazo"]]],
  fases:["Pelvis apoyada","Elevación de la pelvis en bloque","Puente arriba + empuje del carro"],
  pose(an,c,t){const h=RF.head[c.apoyacabezas],barZ=RF.zc+RF.fbH[c.barra],lat=[0,1,0];
   const lift=smooth(Math.min(1,t/.6))*28,dd=t>.6?.14*smooth((t-.6)/.4):0;
-  const cr=RF.cr0-dd,C7=[cr+.18,0,RF.zc+an.back];const td=sag(180+lift);const d=DIRS({pel:td,lum:td,thr:td,head:sag(180-h)});
+  const inc=c.variante=="cuna"?18:0,cr=RF.cr0-dd,C7=[cr+.18,0,RF.zc+an.back+(inc?.12:0)];const td=sag(180+lift-inc);const d=DIRS({pel:td,lum:td,thr:td,head:sag(180-h)});
   const HC=hcFromC7(an,C7,d),hp=hipsOf(an,HC,lat),known=[],unk=[];
   for(const s of["L","R"]){const y=(s=="L"?1:-1)*an.wHip,bar=[RF.fbx,y,barZ],ank=A(bar,[-.01,0,.03]);
     legTo(an,hp,d,s,ank,[0,0,1],N([.25,0,1]));unk.push({seg:"ft"+s,pt:bar,dirs:[push([-1,0,0]),free([0,0,1],2)],name:"Talón en la barra "+s})}
@@ -79,10 +79,10 @@ reg({id:"rbridge",n:"Bridging (Reformer)",m:"R",set:RSET,def:{rojo:2},
   if(lift<3)unk.push({seg:"pel",pt:A(HC,[0,0,-an.back]),dirs:pad(),name:"Carro (pelvis)"},{seg:"lum",pt:A(sk.seg[1].com,[0,0,-an.back]),dirs:pad(),name:"Carro (zona lumbar)"});
   return {sk,known,unk,carriage:dd,springF:F,rest:["head","uaL","faL","hdL","uaR","faR","hdR"]}}});
 
-reg({id:"rhundred",n:"Hundred (Reformer)",m:"R",set:[...RSET,"correas","piernas"],def:{azul:1,verde:1},
+reg({id:"rhundred",n:"Hundred (Reformer)",m:"R",set:[...RSET,"correas","piernas","variante"],def:{azul:1,verde:1},var:[["base","Cabeza y hombros elevados (clásico)",[]],["cabeza","Cabeza apoyada, sin flexión de tronco (adaptada)",["hernia","osteoporosis","diastasis","suelo"]]],
  fases:["Brazos arriba con las correas","Bombeo de brazos hacia abajo","Brazos junto a la cadera"],
- pose(an,c,t){const lat=[0,1,0],flexT=32;
-  const d=DIRS({thr:sag(180-flexT),head:sag(180-flexT-18)});
+ pose(an,c,t){const lat=[0,1,0],flexT=c.variante=="cabeza"?0:32;
+  const d=DIRS({thr:sag(180-flexT),head:sag(180-flexT-(flexT?18:RF.head[c.apoyacabezas||"medio"]))});
   const legA=c.piernas=="mesa"?null:(c.piernas=="baja"?25:50);
   const P=RF.pulley,Ls=RF.strap[c.correas];
   const armA=lerp(28,6,smooth(t));          // ángulo del brazo respecto de la horizontal (hacia los pies)
@@ -95,7 +95,8 @@ reg({id:"rhundred",n:"Hundred (Reformer)",m:"R",set:[...RSET,"correas","piernas"
   const sk=build(an,HC,lat,d),F=springN(c,dd+preload(c.tope));
   for(const s of["L","R"]){const pl=[P[0],(s=="L"?1:-1)*P[1],P[2]],hd=sk.p["ha"+s];if(dd>0)known.push({seg:"hd"+s,pt:hd,F:K(N(S(pl,hd)),F/2),name:"Correa "+s})}
   unk.push({seg:"pel",pt:A(HC,[0,0,-an.back]),dirs:padF(),name:"Carro (pelvis)"},{seg:"thr",pt:A(sk.p.XI,[0,0,-an.back]),dirs:padF(),name:"Carro (espalda baja)"});
-  return {sk,known,unk,carriage:dd,springF:F,ropes:true}}});
+  if(!flexT){const sg=sk.seg.find(x=>x.id=="thr");unk.push({seg:"thr",pt:A(sg.com,[0,0,-an.back]),dirs:pad(),name:"Carro (espalda alta)"},{seg:"thr",pt:A(sk.p.C7,[-.02,0,0]),dirs:[push([1,0,0])],name:"Hombreras"})}
+  return {sk,known,unk,carriage:dd,springF:F,ropes:true,rest:flexT?[]:["head"]}}});
 
 reg({id:"rowing",n:"Rowing de frente a las poleas",m:"R",set:[...RSET.filter(x=>x!="apoyacabezas"),"correas"],def:{azul:1},
  fases:["Brazos adelante","Remo: codos hacia atrás","Codos flexionados junto al tronco"],
@@ -111,7 +112,7 @@ reg({id:"rowing",n:"Rowing de frente a las poleas",m:"R",set:[...RSET.filter(x=>
   unk.push({seg:"pel",pt:A(HC,[0,0,-.07]),dirs:padF(),name:"Carro (asiento)"});
   return {sk,known,unk,carriage:dd,springF:F,ropes:true,rest:["thL","shkL","ftL","thR","shkR","ftR"]}}});
 
-reg({id:"elephant",n:"Elephant",m:"R",set:["resortes","barra","tope","variante"],def:{rojo:1,azul:1},var:[["redonda","Espalda redonda (clásico)"],["plana","Espalda plana (adaptada)"]],gid:()=>"elephant",
+reg({id:"elephant",n:"Elephant",m:"R",set:["resortes","barra","tope","variante"],def:{rojo:1,azul:1},var:[["redonda","Espalda redonda (clásico)",[]],["plana","Espalda plana (adaptada)",["hernia","osteoporosis"]]],gid:()=>"elephant",
  fases:["Pelvis arriba, carro en el tope","Las piernas empujan el carro hacia atrás","Rango final de extensión de cadera"],
  pose(an,c,t){const lat=[0,1,0],barZ=RF.zc+RF.fbH[c.barra],dd=.26*smooth(t);
   const cr=RF.cr0-dd,ft=[cr+.20,0,RF.zc+an.ankH],hand=[RF.fbx,0,barZ+.02];
@@ -126,7 +127,7 @@ reg({id:"elephant",n:"Elephant",m:"R",set:["resortes","barra","tope","variante"]
     unk.push({seg:"ft"+s,pt:A(sk.p["an"+s],[.05,0,-an.ankH]),dirs:pad(),name:"Pie en el carro "+s},{seg:"hd"+s,pt:sk.p["ha"+s],dirs:grip(),name:"Mano en la barra "+s})}
   return {sk,known,unk,carriage:dd,springF:F}}});
 
-reg({id:"kneestretch",n:"Knee Stretches",m:"R",set:["resortes","barra","tope","variante"],def:{rojo:1,azul:1},var:[["redonda","Espalda redonda (clásico)"],["plana","Espalda plana (adaptada)"]],gid:()=>"kneestretch",
+reg({id:"kneestretch",n:"Knee Stretches",m:"R",set:["resortes","barra","tope","variante"],def:{rojo:1,azul:1},var:[["redonda","Espalda redonda (clásico)",[]],["plana","Espalda plana (adaptada)",["hernia","osteoporosis"]]],gid:()=>"kneestretch",
  fases:["Rodillas bajo la cadera","Las caderas empujan el carro hacia atrás","Rango final"],
  pose(an,c,t){const lat=[0,1,0],barZ=RF.zc+RF.fbH[c.barra],dd=.22*smooth(t);
   const cr=RF.cr0-dd,knee=[cr+.16+an.shk,0,RF.zc+.05],hand=[RF.fbx,0,barZ+.02];
@@ -172,7 +173,7 @@ reg({id:"mermaidr",n:"Mermaid (Reformer)",m:"R",set:["resortes","barra","tope"],
   unk.push({seg:"hdR",pt:sk.p.haR,dirs:grip(),name:"Mano en la barra"},{seg:"pel",pt:A(HC,[0,0,-.09]),dirs:[push([0,0,1]),free([0,1,0],4)],name:"Asiento en el carro"});
   return {sk,known,unk,carriage:dd,springF:F,rest:["thL","shkL","ftL","thR","shkR","ftR"]}}});
 
-reg({id:"shortboxround",n:"Short Box (Round / Flat Back)",m:"R",set:["barra","cajon","variante"],def:{rojo:2},var:[["redonda","Round Back: espalda redonda"],["plana","Flat Back: espalda plana (adaptada)"]],gid:c=>c.variante=="plana"?"shortboxflat":"shortboxround",
+reg({id:"shortboxround",n:"Short Box (Round / Flat Back)",m:"R",set:["barra","cajon","variante"],def:{rojo:2},var:[["redonda","Round Back: espalda redonda",[]],["plana","Flat Back: espalda plana (adaptada)",["hernia"]]],gid:c=>c.variante=="plana"?"shortboxflat":"shortboxround",
  fases:["Sentado alto en el cajón","Rodar hacia atrás (en C o con espalda plana)","Rango final"],
  pose(an,c,t){const lat=[0,1,0],barZ=RF.zc+RF.fbH[c.barra],top=RF.zc+RF.box[c.cajon],s=smooth(t);
   let ap=62*s,al=ap-16*s,at=al-14*s,ah=at-16*s;if(c.variante=="plana"){ap=al=at=38*s;ah=at-5*s}
@@ -243,4 +244,5 @@ reg({id:"legsprings",n:"Leg Springs (Torre)",m:"T",set:["torre"],def:{},
   return {sk,known,unk,carriage:0,springF:Fs,tower:true,rest:["head"]}}});
 
 window.SIME={EXS,RF,TW,SPRING_COLORS,DEF_SPRINGS,DEF_TOWER,springN,preload};
+window.SIMH={DIRS,both,push,free,grip,pad,padF,hcFromC7,hipsOf,shOf,legTo,armTo,bisect,strapD,smooth,reg};
 })();
