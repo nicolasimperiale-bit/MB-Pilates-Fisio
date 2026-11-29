@@ -127,9 +127,9 @@ reg({id:"elephant",n:"Elephant",m:"R",set:["resortes","barra","tope","variante"]
     unk.push({seg:"ft"+s,pt:A(sk.p["an"+s],[.05,0,-an.ankH]),dirs:pad(),name:"Pie en el carro "+s},{seg:"hd"+s,pt:sk.p["ha"+s],dirs:grip(),name:"Mano en la barra "+s})}
   return {sk,known,unk,carriage:dd,springF:F}}});
 
-reg({id:"kneestretch",n:"Knee Stretches",m:"R",set:["resortes","barra","tope","variante"],def:{rojo:1,azul:1},var:[["redonda","Espalda redonda (clásico)",[]],["plana","Espalda plana (adaptada)",["hernia","osteoporosis"]]],gid:()=>"kneestretch",
+reg({id:"kneestretch",n:"Knee Stretches",m:"R",set:["resortes","barra","tope","variante"],def:{rojo:1,azul:1},var:[["redonda","Espalda redonda (clásico)",[]],["plana","Espalda plana (adaptada)",["hernia","osteoporosis"]],["corto","Rango corto (adaptada; la almohadilla no se simula)",["rodilla"]],["liviano","Resorte liviano, codos sin bloquear (adaptada)",["hombro"],{count:{azul:1}}]],gid:()=>"kneestretch",
  fases:["Rodillas bajo la cadera","Las caderas empujan el carro hacia atrás","Rango final"],
- pose(an,c,t){const lat=[0,1,0],barZ=RF.zc+RF.fbH[c.barra],dd=.22*smooth(t);
+ pose(an,c,t){const lat=[0,1,0],barZ=RF.zc+RF.fbH[c.barra],dd=(c.variante=="corto"?.10:.22)*smooth(t);
   const cr=RF.cr0-dd,knee=[cr+.16+an.shk,0,RF.zc+.05],hand=[RF.fbx,0,barZ+.02];
   const La=an.ua+an.fa+an.hd*.4;
   const mk=phi=>{const th=sag(phi);const d=DIRS({});both(d,"th",K(th,-1));both(d,"shk",[-1,0,0]);both(d,"ft",[0,0,-1]);
@@ -188,9 +188,9 @@ reg({id:"shortboxround",n:"Short Box (Round / Flat Back)",m:"R",set:["barra","ca
   for(const s2 of["L","R"])unk.push({seg:"ft"+s2,pt:sk.p["an"+s2],dirs:grip(),name:"Pies bajo la correa "+s2});
   return {sk,known,unk,carriage:0,springF:0,box:"short"}}});
 
-reg({id:"sidesplits",n:"Side Splits",m:"R",set:["resortes","tope"],def:{rojo:1},
+reg({id:"sidesplits",n:"Side Splits",m:"R",set:["resortes","tope","variante"],def:{rojo:1},var:[["base","Rango completo",[]],["corto","Poco rango, resorte firme (adaptada)",["tobillo"]]],
  fases:["De pie, un pie en la plataforma y otro en el carro","Abducción: el carro se aleja","Rango final de apertura"],
- pose(an,c,t){const lat=[-1,0,0],dd=.30*smooth(t);
+ pose(an,c,t){const lat=[-1,0,0],dd=(c.variante=="corto"?.10:.30)*smooth(t);
   const pf=[RF.plat[0]+.10,0,RF.platZ],cf=[RF.cr0+RF.Lc-.18-dd,0,RF.zc];
   const Ll=an.th+an.shk+an.ankH;const mid=A(K(A(pf,cf),.5),[0,0,0]);const half=L(S(pf,cf))/2-an.wHip;
   const h=Math.sqrt(Math.max(.05,Ll*Ll-half*half));const HC=[mid[0],0,Math.max(pf[2],cf[2])+h-.01];
