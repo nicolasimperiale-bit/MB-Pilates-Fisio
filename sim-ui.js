@@ -37,12 +37,14 @@ function shell(){
     <details class="form evbox" id="s_kgbox"><summary>Tensiones de los resortes (kg)</summary><div id="s_kg"></div></details>
    </div>
    <div class="simmain">
-    <div class="simview"><div id="s_canvas" class="s3d"></div>
+    <div class="simview"><div class="s3dw"><div id="s_canvas" class="s3d"></div><div class="stip" id="s_tip" hidden></div>
+     <div class="seg slay" id="s_capa"><button data-c="skin" aria-pressed="true">Piel</button><button data-c="musc" aria-pressed="false">Músculos</button><button data-c="bone" aria-pressed="false">Esqueleto</button><button data-c="both" aria-pressed="false">Músculos + esqueleto</button></div></div>
      <div class="simctl"><button class="btn" id="s_play">Pausa</button>
       <input id="s_t" type="range" min="0" max="200" value="0" aria-label="Fase del ejercicio">
       ${sel("s_vel",[["0.5","Lenta"],["1","Normal"],["1.6","Rápida"]],st.vel)}
       <span class="seg" id="s_vw"><button data-v="lat" aria-pressed="true">Lateral</button><button data-v="tres" aria-pressed="false">3/4</button><button data-v="front" aria-pressed="false">Frente</button><button data-v="top" aria-pressed="false">Arriba</button></span></div>
      <p class="simphase" id="s_phase"></p>
+     <p class="hint" style="margin:0;padding:0 12px 10px">En «Músculos» los colores muestran el esfuerzo estimado (gris rosado = casi sin trabajo, verde → amarillo → rojo = más esfuerzo). Tocá un músculo para ver su nombre y su %.</p>
     </div>
     <div class="simres" id="s_res"></div>
     <p class="hint simdisc"><b>Estimación orientativa.</b> Modelo cuasi-estático 3D con segmentos corporales de de Leva (1996), resortes con tensión lineal y reparto de apoyos por mínimo esfuerzo muscular. No está validado con mediciones y no reemplaza la valoración clínica. El esfuerzo muscular se calcula contra valores de referencia aproximados de fuerza máxima en adultos sanos.</p>
@@ -88,6 +90,7 @@ function bind(){
   $("s_play").onclick=()=>{playing=!playing;$("s_play").textContent=playing?"Pausa":"Reproducir"};
   $("s_t").oninput=e=>{u=+e.target.value/100;playing=false;$("s_play").textContent="Reproducir";showFrame()};
   $("s_vel").onchange=e=>{st.vel=+e.target.value};
+  $("s_capa").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("s_capa").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));scene3d.capa(b.dataset.c)};
   $("s_vw").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("s_vw").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));view(b.dataset.v)}}
 
 // ---------- cálculo ----------
@@ -159,7 +162,15 @@ function showFrame(){if(!frames.length)return;const tt=u<1?u:2-u,i=Math.round(tt
 
 // ---------- 3D ----------
 const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],tsprings=[],W=0,Hh=0;
-  let az=-90,el=12,dist=3.6,tgt=[1.25,0,.55];
+  let az=-90,el=12,dist=3.6,tgt=[1.25,0,.55],anat=null,cur=null,tipM=null;
+  const ray=new T3.Raycaster(),mv=new T3.Vector2();
+  function jointsVis(){const v=st.capa||"skin";Object.values(body.userData.j).forEach(sp=>sp.visible=v=="skin"||v=="bone")}
+  function capa(v){st.capa=v;if(anat)anat.setView(v);if(body)jointsVis();tipM=null;$("s_tip").hidden=true}
+  function tipShow(m){const t=$("s_tip");t.hidden=false;const v=m.userData.eff||0,sd=m.userData.side;
+    t.innerHTML=`<b>${esc(m.userData.name)}</b>${sd=="L"?" izq.":sd=="R"?" der.":""}<br>Esfuerzo estimado: <b>${v.toFixed(0)}%</b>`}
+  function pick(e){if(!anat||!(st.capa=="musc"||st.capa=="both"))return;const r=R.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
+    ray.setFromCamera(mv,cam);const hit=ray.intersectObjects(anat.muscles.filter(m=>m.visible),false)[0];
+    if(hit){tipM=hit.object;tipShow(tipM)}else{tipM=null;$("s_tip").hidden=true}}
   const mat=c=>new T3.MeshStandardMaterial({color:c,roughness:.7,metalness:.05});
   const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||"#b4476e";
   const box=(x,y,z,sx,sy,sz,m)=>{const b=new T3.Mesh(new T3.BoxGeometry(sx,sy,sz),m);b.position.set(x,y,z);return b};
@@ -175,7 +186,8 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
     root=new T3.Group();sc.add(root);
     // control de cámara
     let drag=null;const c=R.domElement;
-    c.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});
+    let down=null;c.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];down=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});
+    c.addEventListener("pointerup",e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6)pick(e);down=null});
     c.addEventListener("pointermove",e=>{if(!drag)return;az-=(e.clientX-drag[0])*.4;el=Math.max(-5,Math.min(85,el+(e.clientY-drag[1])*.3));drag=[e.clientX,e.clientY];camSet()});
     c.addEventListener("pointerup",()=>drag=null);c.addEventListener("pointercancel",()=>drag=null);
     c.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(1.5,Math.min(8,dist*(e.deltaY>0?1.1:.9)));camSet()},{passive:false});
@@ -207,12 +219,10 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
       [.33,-.33].forEach(y=>{const p=cyl(metal,.02);place(p,[0,y,zt+1.45],[2,y,zt+1.45]);mach.add(p)});[0,2].forEach(x=>{const p=cyl(metal,.02);place(p,[x,-.33,zt+1.45],[x,.33,zt+1.45]);mach.add(p)});
       [0,1].forEach(()=>{const s=cyl(mat(0x7a5ea8),.011);mach.add(s);tsprings.push(s)})}
     else{mach.add(box(1.25,0,.01,2.0,.65,.02,mat(0xc96f93)))}
-    if(body)root.remove(body);body=new T3.Group();root.add(body);
-    const skin=mat(0xc8668a);body.userData.seg={};body.userData.j={};
-    f0.r.sk.seg.forEach(s=>{const r=s.id=="pel"?.07:s.id=="lum"?.065:s.id=="thr"?.08:/^th/.test(s.id)?.055:/^shk/.test(s.id)?.042:/^ua/.test(s.id)?.035:/^fa/.test(s.id)?.028:.022;
-      if(s.id=="head"){const h=new T3.Mesh(new T3.SphereGeometry(.1,20,14),skin);body.add(h);body.userData.seg[s.id]=h;return}
-      const m=cyl(skin,r*(st.an.H/1.7));body.add(m);body.userData.seg[s.id]=m});
-    M.analyze&&f0.a.joints.forEach(j=>{const sp=new T3.Mesh(new T3.SphereGeometry(.045,16,12),new T3.MeshStandardMaterial({color:0x2a9d55}));body.add(sp);body.userData.j[j.k+j.side]=sp});
+    if(body)root.remove(body);body=new T3.Group();root.add(body);body.userData.j={};
+    anat=window.SIMANAT.build(f0.r.sk,st.an);body.add(anat.group);anat.setView(st.capa||"skin");
+    f0.a.joints.forEach(j=>{const sp=new T3.Mesh(new T3.SphereGeometry(.032,16,12),new T3.MeshStandardMaterial({color:0x2a9d55,transparent:true,opacity:.9}));body.add(sp);body.userData.j[j.k+j.side]=sp});
+    jointsVis();
     if(arrows)root.remove(arrows);arrows=new T3.Group();root.add(arrows);
     const pts=[];frames.forEach((f,i)=>{if(i%5==0)Object.values(f.r.sk.p).forEach(p=>pts.push(p))});
     const mn=[0,1,2].map(k=>Math.min(...pts.map(p=>p[k]))),mx=[0,1,2].map(k=>Math.max(...pts.map(p=>p[k])));
@@ -222,8 +232,8 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
   function arrow(p,F,col){const n=L(F);if(n<5)return;const len=Math.min(.55,n/700),d=N(F),q=S(p,K(d,len));
     const m=new T3.MeshBasicMaterial({color:col});const sh=cyl(m,.008);place(sh,q,S(p,K(d,.04)));arrows.add(sh);
     const cn=new T3.Mesh(new T3.ConeGeometry(.022,.05,10),m);place(cn,S(p,K(d,.05)),p);cn.scale.set(1,1,1);cn.position.set(...S(p,K(d,.025)));arrows.add(cn)}
-  function frame(f){if(!body)return;const sk=f.r.sk,us=body.userData;
-    sk.seg.forEach(s=>{const m=us.seg[s.id];if(!m)return;if(s.id=="head"){const c=A(s.p,K(N(S(s.q,s.p)),L(S(s.q,s.p))*.6));m.position.set(...c);return}place(m,s.p,s.q)});
+  function frame(f){if(!body)return;const sk=f.r.sk,us=body.userData;cur=f;
+    anat.update(sk,f.a.groups);if(tipM)tipShow(tipM);
     f.a.joints.forEach(j=>{const sp=us.j[j.k+j.side];if(!sp)return;sp.position.set(...j.J);sp.material.color=heat(j.eff||0);const sc=.8+Math.min(1,(j.eff||0)/60)*.8;sp.scale.set(sc,sc,sc)});
     if(car)car.position.x=-f.r.carriage;
     const RF=E.RF;springs.forEach(s=>{const y=s.userData.y,x0=RF.cr0+RF.Lc-f.r.carriage;place(s,[x0,y,RF.zc-.1],[RF.fbx+.15,y,RF.zc-.12])});
@@ -231,7 +241,7 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
     if(tsprings.length){const ks=f.r.known.filter(k=>k.anchor);ks.forEach((k,i)=>{if(tsprings[i])place(tsprings[i],k.anchor,k.pt)})}
     while(arrows.children.length)arrows.remove(arrows.children[0]);
     f.eq.forces.forEach(x=>arrow(x.pt,x.F,0x2b6fd6));f.r.known.filter(k=>!k.rest&&!k.anchor).forEach(x=>arrow(x.pt,x.F,0xd33))}
-  return {machine,frame,view}})();
+  return {machine,frame,view,capa}})();
 const view=v=>scene3d.view(v);
 window.SIMUI={open(){if(!$("simroot").dataset.ok){$("simroot").dataset.ok=1;shell()}else{/* refresca alumnos */}}};
 })();
