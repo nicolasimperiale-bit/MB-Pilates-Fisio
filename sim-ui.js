@@ -112,7 +112,7 @@ const RULES={
  hernia:f=>{const s=f.a.spine,fl=s.lf+s.tf;return (fl>15||s.lf>10)?`Flexión de columna de ${fl.toFixed(0)}° (lumbar ${s.lf.toFixed(0)}°, dorsal ${s.tf.toFixed(0)}°) con compresión lumbar estimada de ${s.comp.toFixed(0)} N.`:s.bw>1.5?`Compresión lumbar alta (${s.bw.toFixed(1)}× peso).`:""},
  estenosis:f=>f.a.spine.lf<-8?`Extensión lumbar de ${(-f.a.spine.lf).toFixed(0)}°: suele empeorar los síntomas.`:"",
  ciatica:f=>{const g=f.a.angles;const bad=["L","R"].find(s=>g["hip"+s]>70&&g["knee"+s]<20);return bad?`Cadera flexionada ${g["hip"+bad].toFixed(0)}° con rodilla extendida: tensión neural de la cadena posterior.`:""},
- osteoporosis:f=>{const s=f.a.spine,fl=s.lf+s.tf;return fl>15?`Flexión de columna de ${fl.toFixed(0)}° (lumbar ${s.lf.toFixed(0)}°, dorsal ${s.tf.toFixed(0)}°).`:s.bw>1.2?`Compresión lumbar estimada de ${s.bw.toFixed(1)}× el peso corporal.`:""},
+ osteoporosis:f=>{const s=f.a.spine,fl=s.lf+s.tf;return (Math.abs(s.rot||0)>15&&fl>8)?`Rotación de ${Math.abs(s.rot).toFixed(0)}° combinada con flexión de ${fl.toFixed(0)}°.`:fl>15?`Flexión de columna de ${fl.toFixed(0)}° (lumbar ${s.lf.toFixed(0)}°, dorsal ${s.tf.toFixed(0)}°).`:s.bw>1.2?`Compresión lumbar estimada de ${s.bw.toFixed(1)}× el peso corporal.`:""},
  cervicalgia:f=>grpE(f,["nflex","next"])>15?`El cuello sostiene la cabeza (${grpE(f,["nflex","next"]).toFixed(0)}% de su fuerza estimada).`:"",
  hombro:f=>{const g=f.a.angles,e=grpE(f,["shflex","shext","shabd","shadd"]);return (Math.max(g.shL,g.shR)>90&&e>15)?`Brazo por encima de 90° con carga (${e.toFixed(0)}% del hombro).`:e>40?`Carga alta en el hombro (${e.toFixed(0)}%).`:""},
  rodilla:f=>{const g=f.a.angles,q=grpE(f,["quad"]);return (Math.max(g.kneeL,g.kneeR)>60&&q>15)?`Flexión de rodilla de ${Math.max(g.kneeL,g.kneeR).toFixed(0)}° con cuádriceps al ${q.toFixed(0)}%.`:""},
@@ -122,7 +122,7 @@ const RULES={
  suelo:f=>{const e=grpE(f,["abd","abds"]);return e>40?`Exigencia abdominal del ${e.toFixed(0)}%: posible pico de presión intraabdominal.`:""},
  hiperlordosis:f=>f.a.spine.lf<-10?`Extensión lumbar de ${(-f.a.spine.lf).toFixed(0)}°.`:"",
  hipercifosis:f=>f.a.spine.tf>15?`Flexión dorsal de ${f.a.spine.tf.toFixed(0)}°.`:"",
- escoliosis:f=>Math.abs(f.a.spine.ll)>10?`Inclinación lateral lumbar de ${Math.abs(f.a.spine.ll).toFixed(0)}°: revisar hacia qué lado según la curva.`:grpE(f,["latf"])>20?"Trabajo asimétrico del tronco.":"",
+ escoliosis:f=>Math.abs(f.a.spine.rot||0)>15?`Rotación del tronco de ${Math.abs(f.a.spine.rot).toFixed(0)}°: revisar hacia qué lado según la curva.`:Math.abs(f.a.spine.ll)>10?`Inclinación lateral lumbar de ${Math.abs(f.a.spine.ll).toFixed(0)}°: revisar hacia qué lado según la curva.`:grpE(f,["latf"])>20?"Trabajo asimétrico del tronco.":"",
  tobillo:f=>grpE(f,["pf","df"])>40?`Carga alta en el tobillo (${grpE(f,["pf","df"]).toFixed(0)}%).`:""};
 
 // ---------- mostrar resultados ----------
@@ -173,7 +173,7 @@ function showFrame(){if(!frames.length)return;const tt=u<1?u:2-u,i=Math.round(tt
    <div class="scard"><h3>Grupos musculares</h3><p class="hint">% de esfuerzo estimado respecto de su fuerza máxima de referencia.</p>
     ${grp.map(g=>`<div class="sg"><span>${esc(g.n)}${g.side?` <small class="count">${g.side}</small>`:""}</span>${bar(g.v)}<b title="${g.v>100?"Supera la fuerza máxima de referencia: con estos ajustes el ejercicio es muy exigente o el modelo sobreestima":""}">${g.v>100?"&gt;100":g.v.toFixed(0)}%</b></div>`).join("")||'<p class="count">Esfuerzo muscular mínimo.</p>'}</div>
    <div class="scard"><h3>Columna</h3><ul class="sl">
-    <li>Lumbar: <b>${pos(sp.lf)}</b>${latS}</li><li>Dorsal: <b>${pos(sp.tf)}</b>${Math.abs(sp.tl)>4?` · inclinación ${Math.abs(sp.tl).toFixed(0)}°`:""}</li><li>Cervical: <b>${pos(sp.cf)}</b></li>
+    <li>Lumbar: <b>${pos(sp.lf)}</b>${latS}</li>${Math.abs(sp.rot||0)>5?`<li>Rotación del tronco: <b>${Math.abs(sp.rot).toFixed(0)}°</b></li>`:""}<li>Dorsal: <b>${pos(sp.tf)}</b>${Math.abs(sp.tl)>4?` · inclinación ${Math.abs(sp.tl).toFixed(0)}°`:""}</li><li>Cervical: <b>${pos(sp.cf)}</b></li>
     <li>Compresión lumbar estimada: <b>${sp.comp.toFixed(0)} N</b> <span class="count">(${sp.bw.toFixed(2)}× peso corporal)</span> ${bar(sp.bw/2.5*100)}</li>
     <li>Corte lumbar estimado: <b>${sp.shear.toFixed(0)} N</b></li></ul></div>
    <div class="scard"><h3>Fuerzas externas</h3><p class="hint">Flechas en el 3D: <b style="color:#d33">rojo</b> resortes, <b style="color:#2b6fd6">azul</b> apoyos.</p><ul class="sl">${ex.nota?`<li>${esc(ex.nota)}</li>`:""}${st.pelota&&ex.id=="footwork"?'<li>Pelota entre rodillas: suma trabajo de aductores (no cuantificado en el modelo).</li>':""}${f.r.springF?`<li>Resortes: <b>${f.r.springF.toFixed(0)} N</b> <span class="count">(${(f.r.springF/G).toFixed(1)} kg)</span></li>`:""}${ext}</ul></div>
@@ -229,7 +229,7 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
       car.add(box(RF.cr0+RF.Lc/2,0,RF.zc-.04,RF.Lc,.6,.08,pad));
       [-.12,.12].forEach(y=>car.add(box(RF.cr0+.13,y,RF.zc+.07,.06,.09,.14,pad)));
       const hang=(E.RF.head[c.apoyacabezas||"plano"]||0)*Math.PI/180;const hr=box(RF.cr0-.05,0,RF.zc+.02,.17,.26,.04,pad);hr.rotation.y=hang;car.add(hr);
-      if(f0.r.box){const bx=f0.r.sk.p.HC[0];car.add(box(bx,0,RF.zc+RF.box[c.cajon||"baja"]/2,.42,.62,RF.box[c.cajon||"baja"],wood))}
+      if(f0.r.box){const bh=RF.box[c.cajon||"baja"],bo=typeof f0.r.box=="object"?f0.r.box:{x:f0.r.sk.p.HC[0],len:.42};car.add(box(bo.x+(f0.r.carriage||0),0,RF.zc+bh/2,bo.len,.55,bh,wood))}
       const cols=[];E.SPRING_COLORS.forEach(([k,n,col])=>{for(let i=0;i<(c.count[k]||0);i++)cols.push(col)});
       cols.forEach((col,i)=>{const s=cyl(new T3.MeshStandardMaterial({color:col}),.012);s.userData.y=-.2+i*.1;mach.add(s);springs.push(s)});
       if(f0.r.ropes||f0.r.ropeEnds){[0,1].forEach(()=>{const r=line(0x444444);mach.add(r);ropes.push(r)})}

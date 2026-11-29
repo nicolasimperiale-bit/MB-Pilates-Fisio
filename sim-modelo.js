@@ -24,10 +24,10 @@ function anthro(Hcm,M,sex){const H=Hcm/100,sx=sex=="M"?"M":"F";
 // dirs: pel (cadera→ombligo), lum, thr, head, y por lado L/R: th, shk, ft, ua, fa, hd. lat = eje izquierdo del cuerpo.
 function build(an,HC,lat,dirs){const p={HC};lat=N(lat);
   p.OM=A(HC,K(dirs.pel,an.pel));p.XI=A(p.OM,K(dirs.lum,an.lum));p.C7=A(p.XI,K(dirs.thr,an.thr));p.HT=A(p.C7,K(dirs.head,an.head));
-  const shC=S(p.C7,K(dirs.thr,an.shDrop));
+  const shC=S(p.C7,K(dirs.thr,an.shDrop)),latS=dirs.latSh?N(dirs.latSh):lat;   // latSh: rotación del tronco (hombros)
   for(const s of["L","R"]){const sg=s=="L"?1:-1;
     p["hip"+s]=A(HC,K(lat,sg*an.wHip));p["kn"+s]=A(p["hip"+s],K(dirs["th"+s],an.th));p["an"+s]=A(p["kn"+s],K(dirs["shk"+s],an.shk));p["to"+s]=A(p["an"+s],K(dirs["ft"+s],an.ft));
-    p["sh"+s]=A(shC,K(lat,sg*an.wSh));p["el"+s]=A(p["sh"+s],K(dirs["ua"+s],an.ua));p["wr"+s]=A(p["el"+s],K(dirs["fa"+s],an.fa));p["ha"+s]=A(p["wr"+s],K(dirs["hd"+s],an.hd))}
+    p["sh"+s]=A(shC,K(latS,sg*an.wSh));p["el"+s]=A(p["sh"+s],K(dirs["ua"+s],an.ua));p["wr"+s]=A(p["el"+s],K(dirs["fa"+s],an.fa));p["ha"+s]=A(p["wr"+s],K(dirs["hd"+s],an.hd))}
   const M=an.M,mf=an.mf,cf=an.cf,seg=[];
   const add=(id,par,j,a,b,mk,ck)=>seg.push({id,par,j,p:p[a],q:p[b],m:M*mf[mk]/100,com:A(p[a],K(S(p[b],p[a]),cf[ck]))});
   // pelvis: el centro de masa queda entre caderas y ombligo
@@ -83,7 +83,7 @@ function minEffort(sk,known,unk,an){
   const all=[...known,...segs.map(s=>({seg:s.id,pt:s.com,F:[0,0,-s.m*G]}))];
   const J=[];for(const j of JT)for(const side of j.side?["L","R"]:[""]){const s=by[j.seg+side];if(!s)continue;
     const set=new Set(sub(j.seg+side)),cap=(CAP[j.g[0]][sx]+CAP[j.g[1]][sx])/2*an.M;
-    let M0=[0,0,0];all.forEach(f=>{if(set.has(f.seg))M0=A(M0,X(S(f.pt,s.p),f.F))});J.push({set,P:s.p,M0,w:1/(cap*cap)})}
+    let M0=[0,0,0];all.forEach(f=>{if(set.has(f.seg))M0=A(M0,X(S(f.pt,s.p),f.F))});J.push({set,P:s.p,M0,w:1e4/(cap*cap)})}
   let F0=[0,0,0],Mo=[0,0,0];all.forEach(f=>{F0=A(F0,f.F);Mo=A(Mo,X(S(f.pt,O),f.F))});
   const b=[-F0[0],-F0[1],-F0[2],-Mo[0],-Mo[1],-Mo[2]];
   let r=[];
@@ -91,7 +91,7 @@ function minEffort(sk,known,unk,an){
   for(let it=0;it<=cols.length;it++){const act=cols.filter(c=>c.on),m=act.length;
     const Ar=[...Array(6)].map(()=>Array(m).fill(0));act.forEach((c,k)=>{const mm=X(S(c.pt,O),c.u);[c.u[0],c.u[1],c.u[2],mm[0],mm[1],mm[2]].forEach((v,i)=>Ar[i][k]=v)});
     const rows=[...Array(6).keys()].filter(i=>Ar[i].some(v=>Math.abs(v)>1e-9)||Math.abs(b[i])>1e-9);
-    const H=[...Array(m)].map((_,i)=>[...Array(m)].map((_,k)=>i==k?2e-7*act[i].w:0)),g=Array(m).fill(0);
+    const H=[...Array(m)].map((_,i)=>[...Array(m)].map((_,k)=>i==k?2e-3*act[i].w:0)),g=Array(m).fill(0);
     J.forEach(j=>{const B=act.map(c=>j.set.has(c.seg)?X(S(c.pt,j.P),c.u):[0,0,0]);
       for(let i=0;i<m;i++){g[i]+=2*j.w*D(B[i],j.M0);for(let k=0;k<m;k++)H[i][k]+=2*j.w*D(B[i],B[k])}});
     const n=m+rows.length,KM=[...Array(n)].map(()=>Array(n).fill(0)),rhs=Array(n).fill(0);
@@ -102,12 +102,14 @@ function minEffort(sk,known,unk,an){
     if(worst<0){act.forEach((c,k)=>c.val=r[k]);break}act[worst].on=false;act[worst].val=0}
   cols.forEach(c=>{if(!c.on)c.val=0})};
   run();
-  // rozamiento: un apoyo que solo empuja no puede dar más fuerza tangencial que 0,8 × la normal
-  for(let rep=0;rep<4;rep++){let bad=false;
+  // rozamiento: un apoyo que solo empuja no puede dar más fuerza tangencial que 0,8 × la normal.
+  // Se quita de a un apoyo (el peor) y solo si el cuerpo sigue en equilibrio.
+  const resid=()=>{let rF=F0;cols.forEach(k=>{if(k.on&&k.val)rF=A(rF,K(k.u,k.val))});return L(rF)};
+  for(let rep=0;rep<unk.length;rep++){let worst=-1,wr=0;
     unk.forEach((u,ci)=>{const cc=cols.filter(c=>c.ci==ci),nrm=cc.find(c=>c.push);if(!nrm||nrm.u[2]<0.9)return;
-      const tg=cc.filter(c=>!c.push&&c.on&&!c.fx);const ft=Math.hypot(...tg.map(c=>c.val||0));
-      if(ft>0.8*Math.max(0,nrm.val||0)+1){tg.forEach(c=>{c.fx=true;c.on=false;c.val=0});bad=true}});
-    if(!bad)break;run()}
+      const tg=cc.filter(c=>!c.push&&c.on&&!c.fx);if(!tg.length)return;const ft=Math.hypot(...tg.map(c=>c.val||0)),ex=ft-(0.8*Math.max(0,nrm.val||0)+1);if(ex>wr){wr=ex;worst=ci}});
+    if(worst<0)break;const tg=cols.filter(c=>c.ci==worst&&!c.push);tg.forEach(c=>{c.fx=true;c.on=false;c.val=0});run();
+    if(resid()>.02*an.M*G){tg.forEach(c=>{c.fx=false});run();break}}
   const forces=unk.map((c,ci)=>{let f=[0,0,0];cols.forEach(k=>{if(k.ci==ci&&k.on&&k.val)f=A(f,K(k.u,k.val))});return {seg:c.seg,pt:c.pt,F:f,name:c.name}});
   let rF=F0;forces.forEach(f=>rF=A(rF,f.F));
   return {forces,residual:L(rF)}}
@@ -115,12 +117,12 @@ function minEffort(sk,known,unk,an){
 /* ---------- Grupos musculares: capacidad de referencia aproximada (Nm por kg de peso; adultos sanos, isométrico) ---------- */
 const CAP={pf:[1.9,1.6],df:[.5,.4],quad:[2.9,2.3],ham:[1.5,1.2],hext:[2.8,2.2],hflex:[1.7,1.4],habd:[1.7,1.4],hadd:[1.7,1.4],
   lext:[3.2,2.5],abd:[2.2,1.6],text:[2.6,2.0],abds:[2.0,1.5],latf:[2.2,1.7],next:[.40,.28],nflex:[.25,.17],
-  shext:[1.1,.75],shflex:[.95,.6],shadd:[1.1,.75],shabd:[.9,.6],eext:[.75,.5],eflex:[.85,.55]};
+  shext:[1.1,.75],shflex:[.95,.6],shadd:[1.1,.75],shabd:[.9,.6],eext:[.75,.5],eflex:[.85,.55],rot:[1.0,.75]};
 const GN={pf:"Gemelos y sóleo",df:"Tibial anterior",quad:"Cuádriceps",ham:"Isquiotibiales (flexión de rodilla)",hext:"Glúteo mayor e isquios (extensión de cadera)",
   hflex:"Psoas e ilíaco (flexión de cadera)",habd:"Glúteo medio y menor (abductores)",hadd:"Aductores",lext:"Extensores lumbares (erectores, multífidos)",
   abd:"Abdominales (recto y oblicuos)",text:"Extensores dorsales",abds:"Abdominales superiores",latf:"Oblicuos y cuadrado lumbar",next:"Extensores de cuello",
   nflex:"Flexores de cuello",shext:"Dorsal ancho y deltoides posterior",shflex:"Deltoides anterior y pectoral",shadd:"Dorsal ancho y pectoral (aducción)",
-  shabd:"Deltoides medio y supraespinoso",eext:"Tríceps",eflex:"Bíceps y braquial"};
+  shabd:"Deltoides medio y supraespinoso",eext:"Tríceps",eflex:"Bíceps y braquial",rot:"Oblicuos (rotación del tronco)"};
 // articulaciones informadas: tipo, segmento hijo, segmento proximal, signo de flexión respecto del eje izquierdo
 const JT=[
  {k:"C",n:"Cuello (cervical)",seg:"head",prox:"thr",fs:1,lat:"sh",g:["nflex","next"]},
@@ -158,6 +160,7 @@ function analyze(sk,known,an){
     if(j.fr==3){const a=(side=="L"?1:-1)*mf;if(Math.abs(mf)>0.5){const g=a>0?"hadd":"habd";addG(g,mf,side);r.eff=Math.max(r.eff,fe(g))}}
     if(j.fr==2){const a=(side=="L"?1:-1)*mf;if(Math.abs(mf)>0.5){const g=a>0?"shadd":"shabd";addG(g,mf,side);r.eff=Math.max(r.eff,fe(g))}}
     if(j.fr==1&&Math.abs(mf)>1){addG("latf",mf,mf>0?"L":"R");r.eff=Math.max(r.eff,fe("latf"))}
+    if(j.fr==1&&Math.abs(mt)>1){addG("rot",mt,mt>0?"L":"R");r.eff=Math.max(r.eff,fe("rot"))}
     out.push(r)}}
   // columna: postura y compresión estimada (modelo de un músculo equivalente)
   const P=sk.p,dir=id=>N(S(by[id].q,by[id].p));
@@ -168,7 +171,8 @@ function analyze(sk,known,an){
   const thigh=id=>Math.acos(Math.max(-1,Math.min(1,D(N(S(by["th"+id].q,by["th"+id].p)),K(N(S(by.pel.q,by.pel.p)),-1)))))/deg;
   const knee=id=>180-Math.acos(Math.max(-1,Math.min(1,D(N(S(by["th"+id].p,by["th"+id].q)),N(S(by["shk"+id].q,by["shk"+id].p))))))/deg;
   const shoulderEl=id=>Math.acos(Math.max(-1,Math.min(1,D(N(S(by["ua"+id].q,by["ua"+id].p)),K(dir("thr"),-1)))))/deg;
-  return {joints:out,groups:Object.values(grp),spine:{lf,ll,tf,tl,cf,comp,shear,bw:comp/(an.M*G)},
+  const ax2=N(S(P.C7,P.HC)),pj=v=>N(S(v,K(ax2,D(v,ax2)))),rt=Math.atan2(D(X(pj(latHip),pj(latSh)),ax2),D(pj(latHip),pj(latSh)))/deg;
+  return {joints:out,groups:Object.values(grp),spine:{lf,ll,tf,tl,cf,rot:rt,comp,shear,bw:comp/(an.M*G)},
     angles:{hipL:thigh("L"),hipR:thigh("R"),kneeL:knee("L"),kneeR:knee("R"),shL:shoulderEl("L"),shR:shoulderEl("R")}}}
 
 window.SIMM={deg,G,A,S,K,D,X,L,N,sag,rot,lerp,anthro,build,ik2,limbDirs,equilibrium,minEffort,analyze,GN,CAP};
