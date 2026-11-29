@@ -978,7 +978,7 @@ function tab(v){const m={buscar:"",repo:"#repositorio",alum:"#alumnos",clase:"#c
 $("t-buscar").onclick=()=>tab("buscar");$("t-repo").onclick=()=>tab("repo");$("t-alum").onclick=()=>tab("alum");$("t-clase").onclick=()=>{tab("clase");renderC()};$("t-sim").onclick=()=>{tab("sim");loadSim()};
 let simP=null;
 function loadSim(){if(!simP){const src=["vendor/three-sim.min.js","sim-modelo.js","sim-ejercicios.js","sim-reformer.js","sim-anatomia.js","sim-ui.js"];
-    simP=src.reduce((p,u)=>p.then(()=>new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src=u+"?v=5";sc.onload=ok;sc.onerror=()=>ko(u);document.head.appendChild(sc)})),Promise.resolve())
+    simP=src.reduce((p,u)=>p.then(()=>new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src=u+"?v=6";sc.onload=ok;sc.onerror=()=>ko(u);document.head.appendChild(sc)})),Promise.resolve())
       .catch(u=>{simP=null;$("simroot").innerHTML='<p class="empty">No se pudo cargar el simulador. Revisá la conexión y volvé a abrir la pestaña.</p>';throw u})}
   simP.then(()=>window.SIMUI&&window.SIMUI.open()).catch(()=>{})}
 if(location.hash=="#repositorio")tab("repo");if(location.hash=="#simulador")setTimeout(()=>{tab("sim");loadSim()},0);if(location.hash=="#alumnos")tab("alum");

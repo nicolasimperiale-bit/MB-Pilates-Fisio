@@ -298,3 +298,213 @@ reg({id:"horseback",n:"Horseback (Box)",m:"R",set:["resortes","tope","correas","
   ["L","R"].forEach(s=>{const sg=s=="L"?1:-1;unk.push({seg:"th"+s,pt:A(sk.p["hip"+s],K(N(S(sk.p["kn"+s],sk.p["hip"+s])),an.th*.45)),dirs:[push([0,sg,.35]),free([1,0,0],8),free([0,0,1],8)],name:"Muslo contra el cajón "+s})});
   return {sk,known,unk,carriage:dd,springF:F,ropes:true,box:{x:HC[0]+dd,len:.42}}}});
 })();
+
+/* =====================  TANDA 3: DE RODILLAS, DE PIE Y PLANCHAS  ===================== */
+(function(){
+const {A,S,K,D,N,L,X,sag,rot,lerp,build,ik2,limbDirs}=window.SIMM;
+const {EXS,RF,springN,preload}=window.SIME;
+const {DIRS,both,push,free,grip,pad,padF,shOf,hipsOf,legTo,armTo,bisect,strapD,smooth,reg}=window.SIMH;
+const deg=Math.PI/180,pl=s=>[RF.pulley[0],(s=="L"?1:-1)*RF.pulley[1],RF.pulley[2]];
+const corr=c=>({corta:-.08,media:0,larga:.08})[c.correas||"media"];
+const barZ=c=>RF.zc+RF.fbH[c.barra||"media"],FR={x:.34,z:RF.zc-.08};    // borde del marco cerca de las poleas
+const Fspr=(c,dd)=>springN(c,dd+preload(c.tope||2));
+const segBy=sk=>Object.fromEntries(sk.seg.map(x=>[x.id,x]));
+
+/* Stomach Massage: sentado en el carro, pies en la barra */
+reg({id:"stomachmassage",n:"Stomach Massage",m:"R",set:["resortes","barra","tope","variante"],def:{rojo:1,azul:1},
+ var:[["redonda","Espalda redonda (clásico)",[]],["plana","Espalda plana, columna neutra (adaptada)",["hernia"]]],
+ fases:["Sentado, rodillas flexionadas, pies en la barra","Empujar el carro extendiendo las rodillas","Piernas casi extendidas"],
+ pose(an,c,t){const lat=[0,1,0],plana=c.variante=="plana",sc=an.H/1.7;
+  const d=plana?DIRS({pel:sag(95),lum:sag(95),thr:sag(95),head:sag(92)}):DIRS({pel:sag(112),lum:N(rot(sag(112),lat,18)),thr:N(rot(sag(112),lat,38)),head:N(rot(sag(112),lat,50))});
+  const seatZ=RF.zc+.07,place=dd=>[RF.cr0+RF.Lc-.30-dd,0,seatZ];
+  const tgt=s=>A([RF.fbx,(s=="L"?1:-1)*an.wHip,barZ(c)],K([-.05,0,-.075],sc)),reach=.97*(an.th+an.shk);
+  const dist=dd=>L(S(tgt("L"),hipsOf(an,place(dd),lat).L));
+  const d0=dist(0)<reach?Math.max(0,bisect(x=>dist(x)-(an.th+an.shk)*.62,0,.5)):0;     // arranque con rodillas bien flexionadas
+  const dE=dist(0)>=reach?d0:bisect(x=>dist(x)-reach,0,RF.travel),dd=lerp(d0,dE,smooth(t)),HC=place(dd),hp=hipsOf(an,HC,lat);
+  const known=[],unk=[];
+  for(const s of["L","R"]){const T=tgt(s);legTo(an,hp,d,s,T,[0,0,1],N(S(A(T,[.06*sc,0,.075*sc]),T)));unk.push({seg:"ft"+s,pt:A(T,K([.05,0,.075],sc)),dirs:[push([-1,0,0]),free([0,0,1],3)],name:"Pie en la barra "+s})}
+  const sh=shOf(an,HC,lat,d);
+  for(const s of["L","R"]){const y=(s=="L"?1:-1)*(an.wHip+.06);const T=plana?[RF.cr0-dd+.13,y,RF.zc+.12]:[HC[0]+.12,y,RF.zc+.01];armTo(an,sh[s],d,s,T,plana?[1,0,0]:[-1,0,0])}
+  const sk=build(an,HC,lat,d),F=Fspr(c,dd);known.push({seg:"pel",pt:A(HC,[0,0,-.07]),F:[F,0,0],name:"Asiento en el carro (resortes)"});
+  unk.push({seg:"pel",pt:A(HC,[0,0,-.07]),dirs:padF(),name:"Carro (asiento)"});
+  ["L","R"].forEach(s=>unk.push({seg:"hd"+s,pt:sk.p["ha"+s],dirs:plana?grip():[push([0,0,1]),free([1,0,0],8)],name:(plana?"Manos en las hombreras ":"Manos en el carro ")+s}));
+  return {sk,known,unk,carriage:dd,springF:F}}});
+
+/* De rodillas en el carro con las manos en la barra (Down Stretch, Arabesque) */
+function kneelBar(an,c,t,o){const lat=[0,1,0],dd=o.d(t),cr=RF.cr0-dd,knee=[cr+.16+an.shk,0,RF.zc+.05],hand=[RF.fbx,0,barZ(c)+.02],La=an.ua+an.fa+an.hd*.4;
+  const mk=phi=>{const th=sag(phi),d=DIRS({});both(d,"th",K(th,-1));both(d,"shk",[-1,0,0]);both(d,"ft",[0,0,-1]);const HC=A(A(knee,K(th,an.th)),o.kneel&&o.kneel.length==1?K(lat,(o.kneel[0]=="L"?-1:1)*an.wHip):[0,0,0]);
+    if(o.auto){const tr=N(rot(N(S(hand,HC)),lat,-o.auto));d.pel=tr;d.lum=N(rot(tr,lat,-(o.ext?o.ext(t):0)*.5));d.thr=N(rot(tr,lat,-(o.ext?o.ext(t):0)));d.head=N(rot(d.thr,lat,-10))}else o.trunk(d,t,lat);
+    if(o.leg)o.leg(d,t,lat);return {d,HC}};
+  const f=phi=>{const {d,HC}=mk(phi),sh=shOf(an,HC,lat,d);return L(S(hand,sh.L))-La};
+  const phi=bisect(f,20,160),{d,HC}=mk(phi),sh=shOf(an,HC,lat,d);
+  for(const s of["L","R"])armTo(an,sh[s],d,s,[hand[0],(s=="L"?1:-1)*an.wSh,hand[2]],[1,0,0]);
+  const sk=build(an,HC,lat,d),F=Fspr(c,dd),known=[],unk=[],kneel=o.kneel||["L","R"];
+  kneel.forEach(s=>{known.push({seg:"shk"+s,pt:sk.p["kn"+s],F:[F/kneel.length,0,0],name:"Rodilla contra las hombreras (resortes)"});unk.push({seg:"shk"+s,pt:sk.p["kn"+s],dirs:pad(),name:"Rodilla en el carro "+s},{seg:"ft"+s,pt:sk.p["an"+s],dirs:pad(),name:"Pie en el carro "+s})});
+  ["L","R"].forEach(s=>unk.push({seg:"hd"+s,pt:sk.p["ha"+s],dirs:grip(),name:"Mano en la barra "+s}));
+  return {sk,known,unk,carriage:dd,springF:F}}
+reg({id:"downstretch",n:"Down Stretch",m:"R",set:["resortes","barra","tope"],def:{rojo:1},
+ fases:["De rodillas, manos en la barra, pecho abierto","Empujar el carro extendiendo caderas y columna","Extensión final"],
+ pose(an,c,t){return kneelBar(an,c,t,{d:t=>.24*smooth(t),trunk:(d,t,lat)=>{const e=lerp(8,28,smooth(t));d.pel=sag(70);d.lum=N(rot(sag(70),lat,-e*.4));d.thr=N(rot(sag(70),lat,-e));d.head=N(rot(d.thr,lat,-10))}})}});
+reg({id:"arabesque",n:"Kneeling Arabesque",m:"R",set:["resortes","barra","tope","variante"],def:{azul:1},
+ var:[["base","Pierna atrás con extensión (clásico)",[]],["corto","Rango corto, pelvis neutra sin arquear (adaptada)",["estenosis"]]],
+ fases:["Una rodilla en el carro, manos en la barra, pierna atrás apoyada","Extender la cadera elevando la pierna","Arabesque"],
+ pose(an,c,t){const lat=[0,1,0],corto=c.variante=="corto",u=smooth(t),La=an.ua+an.fa+an.hd*.4,Lt=an.pel+an.lum+an.thr-an.shDrop;
+  const hand=[RF.fbx,0,barZ(c)+.02],S0=A(hand,[-.04,0,La*.97]);
+  const dd=.05*u,HC=A([RF.cr0+RF.Lc-.08-dd,0,RF.zc+.05+an.th],K(lat,-an.wHip));
+  const tr=N(S(A(S0,K(lat,-an.wHip)),HC)),e=corto?0:lerp(0,14,u);
+  const d=DIRS({pel:tr,lum:N(rot(tr,lat,-e*.5)),thr:N(rot(tr,lat,-e)),head:N(rot(tr,lat,-e-12))});
+  d.thL=[0,0,-1];d.shkL=[-1,0,0];d.ftL=[0,0,-1];const a=lerp(-25,corto?-12:18,u);d.thR=sag(180+a);d.shkR=d.thR;d.ftR=N(rot(d.thR,lat,-80));
+  const sh=shOf(an,HC,lat,d);for(const s2 of["L","R"])armTo(an,sh[s2],d,s2,[hand[0],(s2=="L"?1:-1)*an.wSh,hand[2]],[1,0,0]);
+  const sk=build(an,HC,lat,d),F=Fspr(c,dd),known=[],unk=[];
+  known.push({seg:"shkL",pt:sk.p.knL,F:[F,0,0],name:"Rodilla en el carro (resortes)"});
+  unk.push({seg:"shkL",pt:sk.p.knL,dirs:pad(),name:"Rodilla en el carro"},{seg:"ftL",pt:sk.p.anL,dirs:pad(),name:"Pie en el carro"});
+  ["L","R"].forEach(s2=>unk.push({seg:"hd"+s2,pt:sk.p["ha"+s2],dirs:grip(),name:"Mano en la barra "+s2}));
+  return {sk,known,unk,carriage:dd,springF:F}}});
+
+/* Up Stretch: pica con los pies contra las hombreras y manos en la barra */
+reg({id:"upstretch",n:"Up Stretch",m:"R",set:["resortes","barra","tope"],def:{rojo:1},
+ fases:["Pica: pelvis alta, pies contra las hombreras","El carro sale: el cuerpo pasa a plancha","Plancha con hombros sobre las manos"],
+ pose(an,c,t){const lat=[0,1,0],dd=.30*smooth(t),cr=RF.cr0-dd,toe=[cr+.12,0,RF.zc+.04],hand=[RF.fbx,0,barZ(c)+.02];
+  const Ll=an.th+an.shk+an.ft*.7,La=(an.pel+an.lum+an.thr-an.shDrop)+an.ua+an.fa+an.hd*.4;
+  const apex=ik2(toe,hand,Ll,La,[0,0,1]).mid,legd=N(S(toe,apex)),trd=N(S(hand,apex)),fl=lerp(15,0,smooth(t));
+  const d=DIRS({pel:trd,lum:N(rot(trd,lat,fl*.5)),thr:N(rot(trd,lat,fl)),head:N(rot(trd,lat,fl+10))});both(d,"th",legd);both(d,"shk",legd);both(d,"ft",N(A(legd,[0,0,-1.2])));
+  const sh=shOf(an,apex,lat,d);for(const s of["L","R"])armTo(an,sh[s],d,s,[hand[0],(s=="L"?1:-1)*an.wSh,hand[2]],[1,0,0]);
+  const sk=build(an,apex,lat,d),F=Fspr(c,dd),known=[],unk=[];
+  ["L","R"].forEach(s=>{known.push({seg:"ft"+s,pt:sk.p["to"+s],F:[F/2,0,0],name:"Pies contra las hombreras (resortes)"});unk.push({seg:"ft"+s,pt:sk.p["to"+s],dirs:pad(),name:"Pies en el carro "+s},{seg:"hd"+s,pt:sk.p["ha"+s],dirs:grip(),name:"Mano en la barra "+s})});
+  return {sk,known,unk,carriage:dd,springF:F}}});
+
+/* De rodillas con correas mirando a las poleas (Kneeling Arms, Thigh Stretch) */
+function kneelStraps(an,c,t,o,ref){const lat=[0,-1,0];
+  const d=DIRS({});o.body(d,t,lat);
+  const place=dd=>[RF.cr0-dd+.30,0,RF.zc+.05+an.th*Math.cos((o.lean?o.lean(t):0)*deg)];
+  const knee=dd=>[RF.cr0-dd+.30,0,RF.zc+.05];
+  const mk=dd=>{const K0=knee(dd),lean=o.lean?o.lean(t):0,th=sag(90-lean);const HC=A(K0,K(th,an.th));both(d,"th",K(th,-1));both(d,"shk",[1,0,0]);both(d,"ft",[0,0,-1]);return HC};
+  const key=[an.H,an.M,c.correas,c.variante,o.id].join("|");
+  if(!ref.r||ref.r.key!=key){const d0=DIRS({});o.body(d0,0,lat);const K0=knee(0),th=sag(90-(o.lean?o.lean(0):0));both(d0,"th",K(th,-1));both(d0,"shk",[1,0,0]);both(d0,"ft",[0,0,-1]);
+    ref.r={key,D:L(S(pl("L"),build(an,A(K0,K(th,an.th)),lat,d0).p.haL))}}
+  let sk=build(an,mk(0),lat,d);const Ls=ref.r.D-.03+corr(c),dd=strapD(pl("L"),sk.p.haL,Ls);sk=build(an,mk(dd),lat,d);
+  const F=Fspr(c,dd),known=[],unk=[];
+  if(dd>0)["L","R"].forEach(s=>{const p=sk.p["ha"+s];known.push({seg:"hd"+s,pt:p,F:K(N(S(pl(s),p)),F/2),name:"Correa "+s})});
+  ["L","R"].forEach(s=>unk.push({seg:"shk"+s,pt:sk.p["kn"+s],dirs:padF(),name:"Rodilla en el carro "+s},{seg:"ft"+s,pt:sk.p["an"+s],dirs:padF(),name:"Pie en el carro "+s}));
+  return {sk,known,unk,carriage:dd,springF:F,ropes:true}}
+const RK={},RT={};
+reg({id:"kneelarms",n:"Kneeling Arms: Chest Expansion",m:"R",set:["resortes","tope","correas"],def:{amarillo:1},
+ nota:"Rodilla: la adaptación de la guía (almohadilla o hacerlo sentado en el cajón) no cambia la postura simulada.",
+ fases:["De rodillas mirando las poleas, brazos adelante","Llevar los brazos hacia atrás de la cadera","Brazos atrás, pecho abierto"],
+ pose(an,c,t){return kneelStraps(an,c,t,{id:"ka",body:(d,t,lat)=>{const up=[0,0,1];d.pel=up;d.lum=up;d.thr=up;d.head=up;const f=lerp(35,-30,smooth(t)),ua=N(rot([0,0,-1],[0,1,0],f));both(d,"ua",ua);both(d,"fa",ua);both(d,"hd",ua)}},RK)}});
+reg({id:"thighstretch",n:"Thigh Stretch",m:"R",set:["resortes","tope","correas","variante"],def:{amarillo:1},
+ var:[["base","Inclinación completa (clásico)",[]],["corto","Rango corto con la pelvis en retroversión (adaptada)",["estenosis","hiperlordosis","rodilla"]]],
+ fases:["De rodillas, cuerpo en bloque, brazos adelante","Inclinar el bloque hacia atrás desde las rodillas","Inclinación final"],
+ pose(an,c,t){const corto=c.variante=="corto";return kneelStraps(an,c,t,{id:"ts",lean:t=>lerp(0,corto?18:38,smooth(t)),body:(d,t,lat)=>{const lean=lerp(0,corto?18:38,smooth(t)),up=sag(90-lean),pf=corto?8:0;
+   d.pel=up;d.lum=N(rot(up,lat,pf));d.thr=d.lum;d.head=d.lum;const ua=N([-1,0,-.05]);both(d,"ua",ua);both(d,"fa",ua);both(d,"hd",ua)}},RT)}});
+
+/* Reverse Knee Stretch: de rodillas mirando a las poleas, manos en el marco */
+reg({id:"revknee",n:"Reverse Knee Stretch",m:"R",set:["resortes","tope"],def:{rojo:1},
+ fases:["De rodillas mirando a las poleas, manos en el marco","Traer las rodillas hacia las manos (el carro se mueve)","Rango final con columna neutra"],
+ pose(an,c,t){const lat=[0,-1,0],dd=.20*smooth(t),knee=[RF.cr0-dd+.62,0,RF.zc+.05],hand=[FR.x,0,FR.z],La=an.ua+an.fa+an.hd*.4;
+  const mk=phi=>{const th=sag(phi),d=DIRS({});both(d,"th",K(th,-1));both(d,"shk",[1,0,0]);both(d,"ft",[0,0,-1]);const tr=sag(lerp(185,195,smooth(t)));d.pel=tr;d.lum=tr;d.thr=tr;d.head=N(rot(tr,lat,10));return {d,HC:A(knee,K(th,an.th))}};
+  const phi=bisect(p=>{const {d,HC}=mk(p);return L(S(hand,shOf(an,HC,lat,d).L))-La},60,160),{d,HC}=mk(phi),sh=shOf(an,HC,lat,d);
+  for(const s of["L","R"])armTo(an,sh[s],d,s,[hand[0],(s=="L"?-1:1)*.3,hand[2]],[-1,0,0]);
+  const sk=build(an,HC,lat,d),F=Fspr(c,dd),known=[],unk=[];
+  ["L","R"].forEach(s=>{known.push({seg:"shk"+s,pt:sk.p["kn"+s],F:[F/2,0,0],name:"Rodillas en el carro (resortes)"});unk.push({seg:"shk"+s,pt:sk.p["kn"+s],dirs:padF(),name:"Rodilla en el carro "+s},{seg:"ft"+s,pt:sk.p["an"+s],dirs:pad(),name:"Pie en el carro "+s},{seg:"hd"+s,pt:sk.p["ha"+s],dirs:grip(),name:"Mano en el marco "+s})});
+  return {sk,known,unk,carriage:dd,springF:F}}});
+
+/* Eve's Lunge: pie adelante en la plataforma, rodilla de atrás en el carro, manos en la barra */
+reg({id:"lunge",n:"Eve's Lunge",m:"R",set:["resortes","barra","tope","variante"],def:{rojo:1},
+ var:[["base","Estocada completa",[]],["corto","Rango corto, rodilla alineada y apoyo de manos (adaptada)",["rodilla"]]],
+ fases:["Pie adelante en la plataforma, rodilla de atrás en el carro","El carro sale: estiramiento del flexor de cadera","Rango final"],
+ pose(an,c,t){const lat=[0,1,0],corto=c.variante=="corto",dd=(corto?.10:.26)*smooth(t);
+  const kb=[RF.cr0+RF.Lc-.12-dd,-an.wHip,RF.zc+.05],ff=[RF.plat[0]+.13,an.wHip,RF.platZ+an.ankH];
+  const fr=corto?.88:.80;
+  const mk=phi=>{const th=sag(phi),HC=A(A(kb,[0,an.wHip,0]),K(th,an.th));const d=DIRS({pel:sag(85),lum:sag(85),thr:sag(82),head:sag(85)});d.thR=K(th,-1);d.shkR=[-1,0,0];d.ftR=[0,0,-1];return {d,HC}};
+  const phi=bisect(p=>{const {HC}=mk(p);return L(S(ff,hipsOf(an,HC,lat).L))-(an.th+an.shk)*(fr+.1*smooth(t))},35,120);
+  const {d,HC}=mk(phi),hp=hipsOf(an,HC,lat);legTo(an,hp,d,"L",ff,[1,0,0],[1,0,0]);
+  {const Sx=[RF.fbx-.04,0,barZ(c)+.02+(an.ua+an.fa)*.9],tr=N(S(Sx,HC));d.pel=tr;d.lum=tr;d.thr=tr;d.head=N(rot(tr,lat,-15))}
+  const sh=shOf(an,HC,lat,d);for(const s of["L","R"])armTo(an,sh[s],d,s,[RF.fbx,(s=="L"?1:-1)*an.wSh,barZ(c)+.02],[-1,0,0]);
+  const sk=build(an,HC,lat,d),F=Fspr(c,dd),known=[],unk=[];
+  known.push({seg:"shkR",pt:sk.p.knR,F:[F,0,0],name:"Rodilla de atrás en el carro (resortes)"});
+  unk.push({seg:"ftL",pt:A(sk.p.anL,[0,0,-an.ankH]),dirs:padF(),name:"Pie en la plataforma"},{seg:"shkR",pt:sk.p.knR,dirs:pad(),name:"Rodilla en el carro"},{seg:"ftR",pt:sk.p.anR,dirs:pad(),name:"Pie de atrás en el carro"});
+  ["L","R"].forEach(s=>unk.push({seg:"hd"+s,pt:sk.p["ha"+s],dirs:grip(),name:"Mano en la barra "+s}));
+  return {sk,known,unk,carriage:dd,springF:F}}});
+
+/* Tendon Stretch: sentado sobre la barra, pies en el carro, elevar la pelvis */
+reg({id:"tendon",n:"Tendon Stretch",m:"R",set:["resortes","barra","tope"],def:{rojo:1},
+ fases:["Sentado sobre la barra, manos al lado, pies en el carro","Elevar la pelvis redondeando la espalda","Pelvis arriba, piernas largas: el carro sale"],
+ pose(an,c,t){const lat=[0,-1,0],u=smooth(t),bz=barZ(c);
+  const HC=[RF.fbx-.04*u,0,bz+.07+.16*u],fl=lerp(5,35,u);const d=DIRS({pel:sag(90-10*u),lum:N(rot(sag(90-10*u),lat,fl*.5)),thr:N(rot(sag(90-10*u),lat,fl)),head:N(rot(sag(90),lat,fl+15))});
+  const hp=hipsOf(an,HC,lat),Lg=an.th+an.shk;
+  const ft=s=>{const h=hp[s],dz=h[2]-(RF.zc+an.ankH);return [h[0]-Math.sqrt(Math.max(.01,(Lg*.985)**2-dz*dz)),h[1],RF.zc+an.ankH]};
+  for(const s of["L","R"]){const T=ft(s);legTo(an,hp,d,s,T,[1,0,0],[-1,0,0])}
+  const dd=Math.max(0,RF.cr0+RF.Lc-.12-ft("L")[0]);
+  const sh=shOf(an,HC,lat,d);for(const s of["L","R"])armTo(an,sh[s],d,s,[RF.fbx,(s=="L"?-1:1)*(an.wHip+.08),bz+.02],[-1,0,0]);
+  const sk=build(an,HC,lat,d),F=Fspr(c,dd),known=[],unk=[];
+  ["L","R"].forEach(s=>{known.push({seg:"ft"+s,pt:A(sk.p["an"+s],[0,0,-an.ankH]),F:[F/2,0,0],name:"Pies en el carro (resortes)"});unk.push({seg:"ft"+s,pt:A(sk.p["an"+s],[0,0,-an.ankH]),dirs:pad(),name:"Pie en el carro "+s},{seg:"hd"+s,pt:sk.p["ha"+s],dirs:grip(),name:"Mano en la barra "+s})});
+  if(u<.1)unk.push({seg:"pel",pt:A(HC,[0,0,-.07]),dirs:pad(),name:"Sentado en la barra"});
+  return {sk,known,unk,carriage:dd,springF:F}}});
+
+/* De pie: Standing Footwork, Scooter y Front Splits */
+reg({id:"standingfoot",n:"Standing Footwork / Balance",m:"R",set:["resortes","tope"],def:{rojo:1},
+ fases:["De pie: un pie en la plataforma y otro en el carro, rodillas flexionadas","Empujar el carro extendiendo la pierna","Piernas casi extendidas"],
+ pose(an,c,t){const lat=[-1,0,0],u=smooth(t),dd=.12*u,pf=[RF.plat[0]+.10,0,RF.platZ],cf=[RF.cr0+RF.Lc-.18-dd,0,RF.zc];
+  const kf=lerp(.88,.985,u),Ll=(an.th+an.shk)*kf+an.ankH,half=L(S(pf,cf))/2-an.wHip,h=Math.sqrt(Math.max(.05,Ll*Ll-half*half));
+  const HC=[(pf[0]+cf[0])/2,0,Math.max(pf[2],cf[2])+h-.01],d=DIRS({pel:[0,0,1],lum:[0,0,1],thr:[0,0,1],head:[0,0,1]}),hp=hipsOf(an,HC,lat);
+  legTo(an,hp,d,"R",A(pf,[0,0,an.ankH]),[0,1,0],[0,1,0]);legTo(an,hp,d,"L",A(cf,[0,0,an.ankH]),[0,1,0],[0,1,0]);
+  d.uaL=N([-1,0,-.2]);d.faL=d.uaL;d.hdL=d.uaL;d.uaR=N([1,0,-.2]);d.faR=d.uaR;d.hdR=d.uaR;
+  const sk=build(an,HC,lat,d),F=Fspr(c,dd),known=[],unk=[];
+  known.push({seg:"ftL",pt:A(sk.p.anL,[0,0,-an.ankH]),F:[F,0,0],name:"Pie en el carro (resortes)"});
+  unk.push({seg:"ftR",pt:A(sk.p.anR,[0,0,-an.ankH]),dirs:[push([0,0,1]),free([1,0,0],3),free([0,1,0],3)],name:"Pie en la plataforma"},{seg:"ftL",pt:A(sk.p.anL,[0,0,-an.ankH]),dirs:[push([0,0,1]),free([0,1,0],3)],name:"Pie en el carro"});
+  return {sk,known,unk,carriage:dd,springF:F,unilateral:true}}});
+reg({id:"scooter",n:"Scooter",m:"R",set:["resortes","barra","tope"],def:{rojo:1},
+ fases:["De pie en la plataforma, un pie en el carro, manos en la barra","Empujar el carro hacia atrás con la pierna libre","Cadera extendida"],
+ pose(an,c,t){const lat=[0,-1,0],u=smooth(t),dd=.28*u,bz=barZ(c);
+  const sf=[RF.plat[0]+.16,-an.wHip,RF.platZ+an.ankH],HC=[sf[0]-.04,0,sf[2]+(an.th+an.shk)*.94];
+  const lean=sag(140),d=DIRS({pel:sag(115),lum:N(rot(sag(115),lat,5)),thr:lean,head:N(rot(lean,lat,-10))});
+  const hp=hipsOf(an,HC,lat);legTo(an,hp,d,"R",sf,[-1,0,0],[-1,0,0]);
+  const wf=[RF.cr0+RF.Lc-.10-dd,an.wHip,RF.zc+an.ankH];legTo(an,hp,d,"L",wf,[-1,0,0],[-1,0,0]);
+  const sh=shOf(an,HC,lat,d);for(const s of["L","R"])armTo(an,sh[s],d,s,[RF.fbx,(s=="L"?-1:1)*an.wSh,bz+.02],[1,0,0]);
+  const sk=build(an,HC,lat,d),F=Fspr(c,dd),known=[],unk=[];
+  known.push({seg:"ftL",pt:A(sk.p.anL,[0,0,-an.ankH]),F:[F,0,0],name:"Pie en el carro (resortes)"});
+  unk.push({seg:"ftR",pt:A(sk.p.anR,[0,0,-an.ankH]),dirs:padF(),name:"Pie en la plataforma"},{seg:"ftL",pt:A(sk.p.anL,[0,0,-an.ankH]),dirs:pad(),name:"Pie en el carro"});
+  ["L","R"].forEach(s=>unk.push({seg:"hd"+s,pt:sk.p["ha"+s],dirs:grip(),name:"Mano en la barra "+s}));
+  return {sk,known,unk,carriage:dd,springF:F,unilateral:true}}});
+reg({id:"frontsplits",n:"Front Splits",m:"R",set:["resortes","barra","tope","variante"],def:{rojo:1},
+ var:[["base","Rango completo, brazos libres",[]],["corto","Poco rango y apoyo de manos (adaptada)",["tobillo"]]],
+ fases:["De pie: pie adelante en la plataforma, pie de atrás en el carro","El carro sale: apertura de piernas","Rango final"],
+ pose(an,c,t){const lat=[0,1,0],corto=c.variante=="corto",u=smooth(t),dd=(corto?.12:.32)*u;
+  const ff=[RF.plat[0]+.14,an.wHip,RF.platZ],bf=[RF.cr0+RF.Lc-.14-dd,-an.wHip,RF.zc];
+  const Ll=an.th+an.shk+an.ankH,half=Math.abs(ff[0]-bf[0])/2,h=Math.sqrt(Math.max(.05,Ll*Ll-half*half));
+  const HC=[(ff[0]+bf[0])/2,0,Math.max(ff[2],bf[2])+h*(corto?.97:.99)-.01],d=DIRS({pel:[0,0,1],lum:[0,0,1],thr:[0,0,1],head:[0,0,1]}),hp=hipsOf(an,HC,lat);
+  legTo(an,hp,d,"L",A(ff,[0,0,an.ankH]),[1,0,0],[1,0,0]);legTo(an,hp,d,"R",A(bf,[0,0,an.ankH]),[1,0,0],[1,0,0]);
+  const known=[],unk=[];
+  if(corto){const sh=shOf(an,HC,lat,d);for(const s of["L","R"])armTo(an,sh[s],d,s,[RF.fbx,(s=="L"?1:-1)*an.wSh,barZ(c)+.02],[-1,0,0])}
+  else{d.uaL=N([0,1,-.15]);d.faL=d.uaL;d.hdL=d.uaL;d.uaR=N([0,-1,-.15]);d.faR=d.uaR;d.hdR=d.uaR}
+  const sk=build(an,HC,lat,d),F=Fspr(c,dd);
+  known.push({seg:"ftR",pt:A(sk.p.anR,[0,0,-an.ankH]),F:[F,0,0],name:"Pie de atrás en el carro (resortes)"});
+  unk.push({seg:"ftL",pt:A(sk.p.anL,[0,0,-an.ankH]),dirs:padF(),name:"Pie en la plataforma"},{seg:"ftR",pt:A(sk.p.anR,[0,0,-an.ankH]),dirs:[push([0,0,1]),free([0,1,0],8)],name:"Pie en el carro"});
+  if(corto)["L","R"].forEach(s=>unk.push({seg:"hd"+s,pt:sk.p["ha"+s],dirs:grip(),name:"Mano en la barra "+s}));
+  return {sk,known,unk,carriage:dd,springF:F,unilateral:true}}});
+
+/* Star y Snake: planchas laterales con la mano en la barra y los pies en el carro */
+function sidePlank(an,c,t,o){const u=smooth(t),dd=o.d*u,bz=barZ(c);
+  const foot=[RF.cr0-dd+.14,0,RF.zc+.05],hand=[RF.fbx,-.02,bz+.02];
+  const Lb=an.ankH+an.shk+an.th+an.pel+an.lum+an.thr-an.shDrop,La=an.ua+an.fa+an.hd*.4;
+  const ap=ik2(foot,hand,Lb,La,[0,0,1]).mid,sup=N(S(ap,foot)),lat=N(X(sup,[0,1,0]));
+  const d=DIRS({pel:sup,lum:sup,thr:sup,head:sup});d.thR=K(sup,-1);d.shkR=d.thR;d.ftR=N(A(K(sup,-1),[0,0,-.6]));
+  const topLeg=N(rot(K(sup,-1),[0,1,0],-(o.abd?o.abd(u):0)));d.thL=topLeg;d.shkL=topLeg;d.ftL=d.ftR;
+  if(o.twist)d.latSh=N(rot(lat,sup,o.twist(u)));
+  // el hombro de abajo (derecho) queda en el vértice: se calcula la cadera desde ahí
+  const shDir=N(S(ap,A(foot,[0,0,an.ankH]))),HC0=A(foot,K(shDir,an.ankH+an.shk+an.th));const HC=A(HC0,K(lat,an.wHip));
+  const sh=shOf(an,HC,lat,d);armTo(an,sh.R,d,"R",hand,[0,0,1]);
+  const uaL=o.twist?N(A(K(lat,.3),[0,0,-.2])):lat;d.uaL=uaL;d.faL=uaL;d.hdL=uaL;
+  const sk=build(an,HC,lat,d),F=Fspr(c,dd),known=[],unk=[];
+  known.push({seg:"ftR",pt:sk.p.anR,F:[F,0,0],name:"Pies en el carro (resortes)"});
+  unk.push({seg:"ftR",pt:sk.p.anR,dirs:[push([0,0,1]),free([1,0,0],10),free([0,1,0],10)],name:"Pie de abajo en el carro"},{seg:"hdR",pt:sk.p.haR,dirs:grip(),name:"Mano en la barra"});
+  if(o.twist){armTo(an,sh.L,d,"L",[RF.fbx,.22,bz+.02],[0,0,1]);const sk2=build(an,HC,lat,d);unk.push({seg:"hdL",pt:sk2.p.haL,dirs:grip(),name:"Otra mano en la barra"});return {sk:sk2,known,unk,carriage:dd,springF:F,unilateral:true}}
+  return {sk,known,unk,carriage:dd,springF:F,unilateral:true}}
+reg({id:"star",n:"Star",m:"R",set:["resortes","barra","tope"],def:{rojo:1},
+ fases:["Plancha lateral: mano en la barra, pies en el carro","El carro sale y se abre la pierna de arriba","Estrella"],
+ pose(an,c,t){return sidePlank(an,c,t,{d:.18,abd:u=>lerp(0,35,u)})}});
+reg({id:"snake",n:"Snake / Twist",m:"R",set:["resortes","barra","tope"],def:{rojo:1},
+ fases:["Plancha lateral rotada, dos manos en la barra","El carro sale en espiral","Rango final con rotación del tronco"],
+ pose(an,c,t){return sidePlank(an,c,t,{d:.24,twist:u=>lerp(20,55,u)})}});
+})();
