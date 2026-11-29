@@ -198,6 +198,26 @@ footer{color:var(--mute);font-size:14px}
 .evfoot{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin:4px 0 12px}
 .gpanel{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:14px;padding:16px;margin-bottom:18px;display:grid;gap:8px}
 .gpanel h3{font-size:21px}.glab{font-weight:600;font-size:15px;margin-top:4px}
+.cmode{margin-bottom:14px}
+.xpar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.xpar label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.xpar input,.xpar select{font:16px Figtree,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.xchk{display:flex;gap:12px;flex-wrap:wrap;align-items:center;min-height:44px}.xchk label{display:flex;gap:6px;align-items:center;font-weight:500}
+.xblk{font-weight:700;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px}
+.xs{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}
+.xs .nm b{display:block}.xs .nm small{color:var(--mute)}.xs .nm small.xad{color:var(--ad)}
+.xs .arr{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mute)}
+.xs .arr button{width:36px;height:36px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.xs .arr button:disabled{opacity:.35;cursor:default}
+.xs .mn{font-weight:700;white-space:nowrap}
+.xtot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.sp{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.sp input,.sp select{font:16px Figtree,sans-serif;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.sp .chips{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.sp .chips span{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 4px 2px 10px;font-size:14px}
+.sp .chips button{border:0;background:none;cursor:pointer;font-size:15px;color:var(--mute)}
+.priv{border:2px solid var(--no);background:color-mix(in srgb,var(--no) 10%,var(--card));border-radius:14px;padding:14px 16px}
+.priv h4{font-size:19px;color:var(--no);margin-bottom:6px}
+@media(max-width:860px){.xpar{grid-template-columns:1fr 1fr}.sp{grid-template-columns:1fr}}
 .pick small{color:var(--mute)}.pick button[aria-pressed=true] small{color:inherit;opacity:.85}
 .gsum{font:700 18px Outfit,sans-serif}.gcols .col{max-height:480px;overflow:auto}
 .gi{display:flex;align-items:center;gap:4px}.gi .ex{flex:1}
@@ -330,6 +350,18 @@ footer{color:var(--mute);font-size:14px}
 
 <section class="band" id="v-clase" hidden><div class="wrap">
   <div class="rhead"><h2>Armar clase</h2><span class="count" id="cstatus"></span></div>
+  <div class="seg cmode" id="cmode"><button data-m="man" aria-pressed="true">Armado manual</button><button data-m="exp" aria-pressed="false">⚡ Clase express</button><button data-m="ses" aria-pressed="false">👥 Armado de sesión</button></div>
+  <div class="gpanel" id="xpanel" hidden>
+    <div id="xhead"></div>
+    <div class="xpar">
+      <label>Tiempo de clase (min)<input id="xmin" type="number" min="15" max="120" step="5" value="50"></label>
+      <label>Aparato<select id="xap"><option value="R">Reformer</option><option value="M">Mat</option></select></label>
+      <label>Nivel máximo<select id="xlv"><option value="1">Básico</option><option value="2" selected>Intermedio</option><option value="3">Avanzado</option></select></label>
+      <div><span class="glab">Elementos</span><div class="xchk" id="xacc"><label><input type="checkbox" value="cajon">Cajón</label><label><input type="checkbox" value="aro">Aro</label><label><input type="checkbox" value="pelota">Pelota</label></div></div>
+    </div>
+    <div class="row" style="margin:6px 0 0"><button class="btn pri" type="button" id="xgo">Armar clase</button><button class="btn" type="button" id="xre" hidden>Otra versión</button></div>
+    <div id="xres"></div>
+  </div>
   <div class="cmeta">
     <label>Nombre de la clase<input id="cnom" maxlength="80" placeholder="Ej.: Reformer espalda — martes 18 h"></label>
     <label>Para<select id="cctx"></select></label>
@@ -1169,6 +1201,97 @@ $("csaved").addEventListener("click",async e=>{const b=e.target.closest("[data-c
 $("pmake").addEventListener("click",()=>{if(cur.alumno){cCtx="a:"+cur.aid}else cCtx="p:"+cur.id;
   if(!cItems.length){cItems=cur.ok.filter(id=>byId[id]&&(ap=="all"||byId[id][2]==ap)).map(id=>({ex:id,min:dur(id)}))}
   tab("clase");renderC();$("cmsg").textContent=cItems.length?"Te cargué los ejercicios principales como punto de partida. Sumá, quitá y ordená a gusto.":"";window.scrollTo({top:0})});
+
+/* ---------- Clase express y armado de sesión ---------- */
+const LVN={"Básico":1,"Intermedio":2,"Avanzado":3};
+// bloques de la clase: clave, nombre, proporción del tiempo, ejercicios candidatos, admite ejercicios de colchoneta en una clase de Reformer
+const XB=[
+ ["ent","Entrada en calor y respiración",.12,"breath pelvictilt catcow armarcs kneefolds kneestirs heelslide rolldown standroll bookopening",1],
+ ["inf","Cadena inferior",.22,"footwork slfootwork footworkball frogs feetstraps running rbridge sidelegpress hamcurl standingfoot scooter bridge slbridge aroaddbridge pbridge squat pwallsquat heelraise hiphinge legcircle"],
+ ["core","Core",.2,"rhundred coordination backstroke kneestretch revknee stomachmassage shortboxflat shortboxround thighstretch hundred deadbug pdeadbug ptoetaps chestlift sls dls scissors arohundred obliquecurl crisscross lowerlift rollup arorollback slteaser teaser quadhover prollout"],
+ ["arm","Brazos y escápulas",.12,"armsupine rowing kneelarms boxarms longstretch upstretch arochest arooverhead chestexp pushup legpullfront"],
+ ["ext","Extensión de columna",.12,"pullstraps tpull breaststroke swanbox arabesque downstretch semicircle swanprep dart pextension birddog swimming swan slkick dlkick legpullback rocking"],
+ ["lat","Lateral y rotación",.12,"mermaidr sideover shortboxtwist sidesplits star snake sidekick clam arosideleg sideplankknee sidebend thread windshield spinetwist saw mermaidm sidekneel",1],
+ ["cie","Cierre y elongación",.1,"lunge elephant tendon frontsplits spinestretch shell catcow mermaidm standroll",1]];
+let xmode="man",xSlots=null,xPlan=null,xCtx="",xName="",xP=new Set(),xA=new Set(),sPeople=[{n:"",pats:[]},{n:"",pats:[]}];
+const r05=v=>Math.max(1,Math.round(v*2)/2);
+function xBuild(plan,o){const used=new Set(),slots=[],RS={ok:3,co:2,ad:1.2,"":1};
+  XB.forEach(([k,lab,sh,ids,mat])=>{const bm=o.min*sh;
+    const cands=ids.split(" ").map(id=>byId[id]).filter(e=>e&&(e[2]==o.ap||(mat&&e[2]=="M"))&&LVN[e[3]]<=o.lv&&(!e[6]||o.acc.has(e[6])))
+      .map(e=>{const r=rankOf(plan,e[0]);return {id:e[0],r,s:r=="no"?-1:(plan?RS[r]:1)+(e[6]?1.5:0)+(e[2]==o.ap?.5:0)+(LVN[e[3]]==1?.2:0)+Math.random()*.9}})
+      .filter(x=>x.s>=0).sort((a,b)=>b.s-a.s);
+    const n=Math.max(1,Math.round(bm/3.5));let got=0;
+    for(let i=0;i<n;i++){const opts=cands.filter(x=>!used.has(x.id)).slice(0,3).map(x=>x.id);if(!opts.length)break;opts.forEach(id=>used.add(id));slots.push({b:k,lab,opts,k:0,w:bm});got++}
+    slots.filter(s=>s.b==k).forEach(s=>s.w=Math.min(bm/got,5))});
+  const tw=slots.reduce((a,s)=>a+s.w,0)||1;slots.forEach(s=>s.min=r05(s.w/tw*o.min));
+  const diff=o.min-slots.reduce((a,s)=>a+s.min,0);if(slots.length){const big=slots.reduce((a,s)=>s.min>a.min?s:a,slots[0]);big.min=Math.max(1,big.min+diff)}
+  return slots}
+function xOpts(){return {min:Math.max(15,Math.min(120,+$("xmin").value||50)),ap:$("xap").value,lv:+$("xlv").value,acc:new Set([...$("xacc").querySelectorAll("input:checked")].map(i=>i.value))}}
+const patN=id=>{const p=P.find(q=>q.id==id);return p?shortN(p):id};
+function xHead(){
+  if(xmode=="exp"){$("xhead").innerHTML=`<h3>⚡ Clase express</h3><p class="hint">Marcá las dolencias (o ninguna), el tiempo, el aparato y los elementos: te armo la clase con tiempos. En cada ejercicio usá las flechas ‹ › para cambiarlo por otra opción del mismo bloque.</p>
+    <span class="glab">Dolencias (opcional)</span><div class="pick" id="xpats">${P.map(p=>`<button type="button" data-xp="${p.id}" aria-pressed="${xP.has(p.id)}">${esc(shortN(p))}</button>`).join("")}</div>
+    ${alumnos.length?`<span class="glab">O alumnos cargados</span><div class="pick" id="xalum">${alumnos.map(a=>`<button type="button" data-xa="${esc(a.id)}" aria-pressed="${xA.has(a.id)}">${esc(a.nombre)}</button>`).join("")}</div>`:""}`}
+  else{$("xhead").innerHTML=`<h3>👥 Armado de sesión</h3><p class="hint">Cargá quiénes vienen y sus dolencias. Si se puede, te armo una clase integral para todos; si alguna combinación es incompatible, te aviso a quién conviene pedirle que venga de manera privada.</p>
+    <div style="display:grid;gap:8px">${sPeople.map((pp,i)=>`<div class="sp"><input data-sn="${i}" value="${esc(pp.n)}" placeholder="Nombre (persona ${i+1})" aria-label="Nombre de la persona ${i+1}">
+      <select data-sadd="${i}" aria-label="Agregar dolencia a la persona ${i+1}"><option value="">+ Agregar dolencia…</option>${P.filter(p=>!pp.pats.includes(p.id)).map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join("")}</select>
+      <button class="ib" type="button" data-srm="${i}" aria-label="Quitar persona ${i+1}">×</button>
+      <div class="chips">${pp.pats.map(id=>`<span>${esc(patN(id))}<button type="button" data-sdel="${i}:${id}" aria-label="Quitar ${esc(patN(id))}">×</button></span>`).join("")||'<small class="hint">Sin dolencias</small>'}</div></div>`).join("")}</div>
+    <div class="row" style="margin:4px 0 0"><button class="btn" type="button" id="sadd">+ Agregar persona</button>${alumnos.length?`<select id="salum" aria-label="Sumar un alumno cargado" style="font:16px Figtree,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px"><option value="">Sumar alumno cargado…</option>${alumnos.map(a=>`<option value="${esc(a.id)}">${esc(a.nombre)}</option>`).join("")}</select>`:""}</div>`}
+  $("xgo").textContent=xmode=="exp"?"Armar clase":"Armar sesión"}
+function xRender(pre){if(!xSlots){$("xres").innerHTML=pre||"";return}const plan=xPlan;let last="";
+  const tot=xSlots.reduce((a,s)=>a+s.min,0);
+  $("xres").innerHTML=(pre||"")+(xSlots.length?`<div class="xblk" style="margin-top:14px">${esc(xName)}</div>`+xSlots.map((s,i)=>{const id=s.opts[s.k],e=byId[id],r=rankOf(plan,id);
+    const note=r=="ad"?`<small class="xad">Adaptar: ${esc(plan.adt[id]||"")}</small>`:`<small>${esc(exLabel(e))}${r?" · "+rkL(plan,r):""}</small>`;
+    const h=s.lab!=last?`<div class="xblk">${esc(s.lab)}</div>`:"";last=s.lab;
+    return h+`<div class="xs"><span class="th sm">${fig(id)}</span><span class="nm"><b>${esc(e[1])}</b>${note}</span><span class="mn">${s.min} min</span>
+      <span class="arr"><button type="button" data-xprev="${i}" aria-label="Opción anterior"${s.opts.length<2?" disabled":""}>‹</button>${s.k+1}/${s.opts.length}<button type="button" data-xnext="${i}" aria-label="Opción siguiente"${s.opts.length<2?" disabled":""}>›</button></span></div>`}).join("")+
+    `<div class="xtot"><b>Total: ${Math.round(tot*10)/10} min · ${xSlots.length} ejercicios</b><span class="row" style="margin:0"><button class="btn pri" type="button" id="xload">Pasar al editor de clase</button><button class="btn" type="button" id="xcopy">Copiar</button></span></div><p class="msg" id="xmsg"></p>`:'<p class="empty">No encontré ejercicios con esos filtros. Probá subir el nivel o sumar elementos.</p>')}
+function xPlanOf(pats,als){const p=[...new Set(pats)],a=[...new Set(als||[])];if(!p.length&&!a.length)return {plan:null,ctx:""};
+  if(p.length==1&&!a.length)return {plan:P.find(q=>q.id==p[0]),ctx:"p:"+p[0]};const ctx=gEnc({p:new Set(p),a:new Set(a)});return {plan:groupPlan(ctx),ctx}}
+function xGo(){const o=xOpts();xSlots=null;$("xre").hidden=true;
+  if(xmode=="exp"){const {plan,ctx}=xPlanOf([...xP],[...xA]);xPlan=plan;xCtx=ctx;
+    const who=[...[...xP].map(patN),...[...xA].map(id=>(alumnos.find(a=>a.id==id)||{}).nombre).filter(Boolean)];
+    xName=`Clase express ${o.ap=="R"?"Reformer":"Mat"} · ${o.min} min${who.length?" · "+who.join(", "):""}`;
+    xSlots=xBuild(plan,o);$("xre").hidden=false;xRender(plan&&plan.g?gwarnHtml(plan):"");return}
+  // sesión
+  const ppl=sPeople.map((p,i)=>({n:p.n.trim()||"Persona "+(i+1),pats:p.pats})).filter((p,i)=>sPeople[i].n.trim()||p.pats.length);
+  if(!ppl.length){xRender('<p class="empty">Cargá al menos una persona.</p>');return}
+  const planOf=l=>{const pats=[...new Set(l.flatMap(p=>p.pats))];return pats.length?groupPlan(gEnc({p:new Set(pats),a:new Set()})):null};
+  const bad=l=>{const p=planOf(l);return !!(p&&p.cmp.lvl=="r")};
+  const desc=p=>`<b>${esc(p.n)}</b>${p.pats.length?" ("+esc(p.pats.map(patN).join(", "))+")":""}`;
+  let rest=ppl,priv=[],pre="";
+  if(bad(ppl)){let best=null,alts=[];
+    for(let k=1;k<=Math.min(3,ppl.length)&&!best;k++){const combos=[];const rec=(st,a)=>{if(a.length==k){combos.push(a);return}for(let i=st;i<ppl.length;i++)rec(i+1,[...a,i])};rec(0,[]);
+      combos.forEach(c=>{const r=ppl.filter((p,i)=>!c.includes(i));if(r.length&&!bad(r)){const pl=planOf(r),sc=pl?pl.ok.length:999;alts.push(c);if(!best||sc>best.sc)best={c,r,sc}}})}
+    const pAll=planOf(ppl),why=pAll.cmp.pairs.filter(x=>x.lv=="r").map(x=>`<li><b>${esc(x.t)}</b>: ${esc(x.why)}</li>`).join("")||(!pAll.ok.length?"<li>No hay ningún ejercicio indicado para todas las dolencias juntas.</li>":"");
+    if(best){priv=best.c.map(i=>ppl[i]);rest=best.r}else{priv=ppl;rest=[]}
+    pre=`<div class="priv" role="alert"><h4>⚠ No se puede armar una clase integral para todos</h4>
+      <p>${rest.length?`Solicitá a ${priv.map(desc).join(" y ")} que ${priv.length==1?"venga":"vengan"} <b>de manera privada</b>.${alts.length>1?` <span class="hint">(Otra opción: ${alts.filter(c=>c.join()!=best.c.join()).map(c=>c.map(i=>esc(ppl[i].n)).join(" y ")).join(" o ")} en privado.)</span>`:""}`:`Ninguna combinación permite una clase conjunta segura: conviene que <b>cada persona venga de manera privada</b>.`}</p>
+      <ul>${why}</ul>${rest.length?`<p>Con el resto (${rest.map(p=>esc(p.n)).join(", ")}) sí se puede armar la clase integral:</p>`:""}</div>`}
+  if(!rest.length){xRender(pre);return}
+  const pl=planOf(rest);xPlan=pl;xCtx=pl?gEnc({p:new Set(pl.pats),a:new Set()}):"";
+  xName=`Sesión ${o.ap=="R"?"Reformer":"Mat"} · ${o.min} min · ${rest.map(p=>p.n).join(", ")}`;
+  if(!bad(ppl)&&pl&&pl.cmp.lvl)pre=gwarnHtml(pl);
+  xSlots=xBuild(pl,o);$("xre").hidden=false;xRender(pre||(rest.length>1?`<p class="gwarn mini" role="status">✓ Las dolencias del grupo son compatibles: te armé una clase integral para todos.</p>`:""))}
+seg("cmode","m",m=>{xmode=m;$("xpanel").hidden=m=="man";xSlots=null;$("xres").innerHTML="";$("xre").hidden=true;if(m!="man")xHead()});
+$("xgo").onclick=xGo;$("xre").onclick=()=>{const pre=$("xres").querySelector(".priv,.gwarn");const ph=pre?pre.outerHTML:"";xSlots=xBuild(xPlan,xOpts());xRender(ph)};
+$("xpanel").addEventListener("input",e=>{const i=e.target.dataset.sn;if(i!=null)sPeople[+i].n=e.target.value});
+$("xpanel").addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.sadd!=null&&t.value){sPeople[+t.dataset.sadd].pats.push(t.value);xHead()}
+  else if(t.id=="salum"&&t.value){const a=alumnos.find(x=>x.id==t.value);if(a){const em=sPeople.findIndex(p=>!p.n.trim()&&!p.pats.length);const row={n:a.nombre,pats:[...(a.pats||[])]};if(em>=0)sPeople[em]=row;else sPeople.push(row)}xHead()}});
+$("xpanel").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.xp){xP.has(b.dataset.xp)?xP.delete(b.dataset.xp):xP.add(b.dataset.xp);b.setAttribute("aria-pressed",xP.has(b.dataset.xp));return}
+  if(b.dataset.xa){xA.has(b.dataset.xa)?xA.delete(b.dataset.xa):xA.add(b.dataset.xa);b.setAttribute("aria-pressed",xA.has(b.dataset.xa));return}
+  if(b.dataset.srm!=null){sPeople.splice(+b.dataset.srm,1);if(!sPeople.length)sPeople.push({n:"",pats:[]});xHead();return}
+  if(b.dataset.sdel){const [i,id]=b.dataset.sdel.split(":");sPeople[+i].pats=sPeople[+i].pats.filter(x=>x!=id);xHead();return}
+  if(b.id=="sadd"){sPeople.push({n:"",pats:[]});xHead();return}
+  const keep=()=>{const pre=$("xres").querySelector(".priv,.gwarn");return pre?pre.outerHTML:""};
+  if(b.dataset.xprev!=null||b.dataset.xnext!=null){const s=xSlots[+(b.dataset.xprev??b.dataset.xnext)],n=s.opts.length;s.k=(s.k+(b.dataset.xnext!=null?1:n-1))%n;xRender(keep());return}
+  if(b.id=="xload"){cItems=xSlots.map(s=>({ex:s.opts[s.k],min:s.min}));cId=null;cCtx=xCtx;$("cnom").value=xName;$("cgoal").value=xSlots.reduce((a,s)=>a+s.min,0);renderC();
+    $("cmsg").textContent="Clase cargada en el editor: podés reordenar, cambiar tiempos, guardarla o copiarla.";$("cls").scrollIntoView({block:"start"});return}
+  if(b.id=="xcopy"){const pl=xPlan,txt=xName+"\n\n"+xSlots.map((s,i)=>{const id=s.opts[s.k],e=byId[id],r=rankOf(pl,id);return `${i+1}. ${e[1]} — ${s.min} min${r=="ad"?"\n   Adaptar: "+pl.adt[id]:""}`}).join("\n");
+    try{await navigator.clipboard.writeText(txt);$("xmsg").textContent="Clase copiada."}catch(_){$("xmsg").textContent="No se pudo copiar en este dispositivo."}}});
 
 /* ---------- Copia de seguridad ---------- */
 let dl=null,pendingImport=null;
