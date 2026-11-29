@@ -238,7 +238,9 @@ const scene3d=(()=>{let R,sc,cam,root,mach,body,arrows,car,ropes=[],springs=[],t
       [[0,.33],[0,-.33],[2,.33],[2,-.33]].forEach(([x,y])=>{mach.add(box(x,y,(zt-.1)/2,.06,.06,zt-.1,metal));const p=cyl(metal,.02);place(p,[x,y,zt],[x,y,zt+1.45]);mach.add(p)});
       [.33,-.33].forEach(y=>{const p=cyl(metal,.02);place(p,[0,y,zt+1.45],[2,y,zt+1.45]);mach.add(p)});[0,2].forEach(x=>{const p=cyl(metal,.02);place(p,[x,-.33,zt+1.45],[x,.33,zt+1.45]);mach.add(p)});
       [0,1].forEach(()=>{const s=cyl(mat(0x7a5ea8),.011);mach.add(s);tsprings.push(s)})}
-    else{mach.add(box(1.25,0,.01,2.0,.65,.02,mat(0xc96f93)))}
+    else{mach.add(box(1.25,0,.01,2.0,.65,.02,mat(0xc96f93)));
+      if(f0.r.wedge){const w=f0.r.wedge,len=L(S(w.to,w.from))*.9,wm=box((w.from[0]+w.to[0])/2,0,(w.from[2]+w.to[2])/2-st.an.back-.03,len,.5,.06,mat(0xd8c3a5));wm.rotation.y=w.inc*Math.PI/180;mach.add(wm)}}
+    (f0.r.balls||[]).forEach(b=>{const bm=new T3.Mesh(new T3.SphereGeometry(b.r,24,16),new T3.MeshStandardMaterial({color:0x7fb3e0,roughness:.5,transparent:true,opacity:.85}));bm.position.set(...b.c);mach.add(bm)});
     if(body)root.remove(body);body=new T3.Group();root.add(body);body.userData.j={};
     anat=window.SIMANAT.build(f0.r.sk,st.an);body.add(anat.group);anat.setView(st.capa||"skin");
     f0.a.joints.forEach(j=>{const sp=new T3.Mesh(new T3.SphereGeometry(.032,16,12),new T3.MeshStandardMaterial({color:0x2a9d55,transparent:true,opacity:.9}));body.add(sp);body.userData.j[j.k+j.side]=sp});
