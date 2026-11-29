@@ -208,6 +208,29 @@ footer{color:var(--mute);font-size:14px}
 [hidden]{display:none!important}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.col{animation:in .35s ease both}.co{animation-delay:.06s}.ad{animation-delay:.09s}.no{animation-delay:.12s}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+
+/* simulador */
+.simgrid{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:18px;align-items:start}
+.simside{display:grid;gap:14px}.simside select,.simside input[type=number]{font:16px Figtree,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.simside label{display:grid;gap:4px}.simrow{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
+.simsprings{display:grid;grid-template-columns:1fr 1fr;gap:6px}.spr{display:flex!important;align-items:center;gap:6px;font-weight:600}.spr select{width:auto;min-width:60px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:4px;vertical-align:-2px;border:1px solid #0002}
+.chk{display:flex!important;align-items:center;gap:8px;grid-template-columns:none}.chk input{width:20px;min-height:20px}
+.simview{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.s3d{height:min(56vh,460px);touch-action:none;cursor:grab;background:linear-gradient(var(--soft),var(--card))}
+.simctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px}.simctl input[type=range]{flex:1 1 180px;accent-color:var(--pri)}
+.simctl select{font:15px Figtree,sans-serif;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px}
+.simctl .seg button{min-height:40px;padding:0 10px;font-size:14px}
+.simphase{margin:0;padding:0 12px 12px;color:var(--mute)}
+.simres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.scard.wide{grid-column:1/-1}.scard h3{font-size:18px;margin-bottom:4px}
+.stab{width:100%;border-collapse:collapse;font-size:14px}.stab th{text-align:left;color:var(--mute);font-weight:600;padding:4px}.stab td{padding:5px 4px;border-top:1px solid var(--line)}
+.sbar{display:inline-block;width:80px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;vertical-align:middle}.sbar i{display:block;height:100%}.sbar i.ok{background:var(--ok)}.sbar i.co{background:var(--co)}.sbar i.no{background:var(--no)}
+.sg{display:grid;grid-template-columns:1fr auto 44px;gap:8px;align-items:center;font-size:14px;padding:4px 0;border-top:1px solid var(--line)}.sg b{text-align:right}
+.sl{margin:0;padding-left:18px}.sl li{margin:6px 0}.wnow{color:var(--no);font-weight:600}
+.kgt{width:100%;border-collapse:collapse;margin-bottom:8px}.kgt td,.kgt th{padding:3px;text-align:left;font-size:14px}.kgt input{width:80px;min-height:36px;padding:0 6px}
+.simdisc{margin-top:12px}
+@media(max-width:900px){.simgrid{grid-template-columns:minmax(0,1fr)}.simres{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -219,6 +242,7 @@ footer{color:var(--mute);font-size:14px}
     <button class="tab" role="tab" id="t-repo" aria-selected="false">Repositorio de ejercicios</button>
     <button class="tab" role="tab" id="t-alum" aria-selected="false">Alumnos</button>
     <button class="tab" role="tab" id="t-clase" aria-selected="false">Armar clase</button>
+    <button class="tab" role="tab" id="t-sim" aria-selected="false">Simulador</button>
   </div>
   <div id="hb">
     <div class="search">
@@ -292,6 +316,12 @@ footer{color:var(--mute);font-size:14px}
       <div id="alist" class="alist"></div>
     </div>
   </div>
+</div></section>
+
+<section class="band" id="v-sim" hidden><div class="wrap">
+  <div class="rhead"><h2>Simulador de cargas</h2><span class="count">Reformer · Torre · Mat</span></div>
+  <p class="note">Cargá los datos del alumno, elegí el ejercicio y los ajustes de la máquina. La simulación muestra en 3D dónde se concentran las cargas, en Nm y en %, a medida que avanza el ejercicio. Es una estimación orientativa.</p>
+  <div id="simroot"><p class="empty">Cargando el simulador…</p></div>
 </div></section>
 
 <section class="band" id="v-clase" hidden><div class="wrap">
@@ -938,11 +968,16 @@ function openEx(id){const e=byId[id];if(!e)return;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ex]");if(b)openEx(b.dataset.ex)});
 $("dlg").addEventListener("click",e=>{if(e.target==$("dlg"))$("dlg").close()});
 
-function tab(v){const m={buscar:"",repo:"#repositorio",alum:"#alumnos",clase:"#clase"};
+function tab(v){const m={buscar:"",repo:"#repositorio",alum:"#alumnos",clase:"#clase",sim:"#simulador"};
   for(const k in m){$("t-"+k).setAttribute("aria-selected",k==v);$("v-"+k).hidden=k!=v}
   $("hb").hidden=v!="buscar";try{history.replaceState(null,"",m[v]||location.pathname)}catch(_){}}
-$("t-buscar").onclick=()=>tab("buscar");$("t-repo").onclick=()=>tab("repo");$("t-alum").onclick=()=>tab("alum");$("t-clase").onclick=()=>{tab("clase");renderC()};
-if(location.hash=="#repositorio")tab("repo");if(location.hash=="#alumnos")tab("alum");
+$("t-buscar").onclick=()=>tab("buscar");$("t-repo").onclick=()=>tab("repo");$("t-alum").onclick=()=>tab("alum");$("t-clase").onclick=()=>{tab("clase");renderC()};$("t-sim").onclick=()=>{tab("sim");loadSim()};
+let simP=null;
+function loadSim(){if(!simP){const src=["vendor/three-sim.min.js","sim-modelo.js","sim-ejercicios.js","sim-ui.js"];
+    simP=src.reduce((p,u)=>p.then(()=>new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src=u+"?v=1";sc.onload=ok;sc.onerror=()=>ko(u);document.head.appendChild(sc)})),Promise.resolve())
+      .catch(u=>{simP=null;$("simroot").innerHTML='<p class="empty">No se pudo cargar el simulador. Revisá la conexión y volvé a abrir la pestaña.</p>';throw u})}
+  simP.then(()=>window.SIMUI&&window.SIMUI.open()).catch(()=>{})}
+if(location.hash=="#repositorio")tab("repo");if(location.hash=="#simulador")setTimeout(()=>{tab("sim");loadSim()},0);if(location.hash=="#alumnos")tab("alum");
 
 /* ---------- Historial: búsquedas recientes y alumnos (guardado privado por usuario) ---------- */
 const pName=id=>(P.find(p=>p.id==id)||{}).n||id;
@@ -1175,6 +1210,7 @@ $("bdo").onclick=async()=>{if(!pendingImport||!alCol)return;const list=pendingIm
 function setStatus(t){$("astatus").textContent=t}
 function disableForm(){$("aform").querySelectorAll("input,textarea,button").forEach(x=>x.disabled=true);$("backup").hidden=true}
 renderP();renderR();renderA();
+window.MBP={P,EX,byId,esc,alumnos:()=>alumnos};
 if(location.hash=="#clase"){tab("clase");renderC()}
 /* ---------- Guardado local (versión instalable): los datos quedan en este dispositivo ---------- */
 function localDB(){const KEY="pilates-patologia-datos-v1";let S={perfil:{},alumnos:{},clases:{}};
