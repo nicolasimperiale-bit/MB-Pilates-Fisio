@@ -26,7 +26,9 @@
 --pri:light-dark(#b4476e,#ec98b4);--priink:light-dark(#ffffff,#2a1019);--soft:light-dark(#fcebf1,#2c1a21);
 --ok:light-dark(#0f7a6c,#4cc3b0);--okbg:light-dark(#e3f4f1,#11302c);
 --co:light-dark(#a86a00,#f0b545);--cobg:light-dark(#fbf1dc,#33280f);
---no:light-dark(#c2412a,#ff8b73);--nobg:light-dark(#fde8e3,#3a1a14)}
+--no:light-dark(#c2412a,#ff8b73);--nobg:light-dark(#fde8e3,#3a1a14);
+--t:light-dark(#6a45a8,#bfa2f0);--tbg:light-dark(#efe8fa,#2a2140);
+--c:light-dark(#1d64a8,#8cc1f2);--cbg:light-dark(#e4eff9,#13263a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -58,7 +60,8 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .chip{font:500 14px Figtree,sans-serif;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--bandink) 18%,transparent);background:color-mix(in srgb,var(--card) 65%,transparent);color:var(--bandink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--pri);color:var(--priink);border-color:var(--pri)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+@media(max-width:520px){.seg button{padding:0 11px;font-size:14px}}
 .seg button{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 16px;border:0;background:none;color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .rhead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
@@ -76,7 +79,10 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
 .ex b{font-weight:600;display:block}
 .ex span.f{font-size:14px;color:var(--mute)}
 .tag{flex:none;font:600 12px Figtree,sans-serif;padding:3px 8px;border-radius:6px;margin-top:2px;white-space:nowrap}
-.tag.M{background:var(--okbg);color:var(--ok)}.tag.R{background:var(--cobg);color:var(--co)}
+.tag.M{background:var(--okbg);color:var(--ok)}.tag.R{background:var(--cobg);color:var(--co)}.tag.T{background:var(--tbg);color:var(--t)}.tag.C{background:var(--cbg);color:var(--c)}
+.bs{display:inline-block;font:600 11px Figtree,sans-serif;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px;white-space:nowrap}.bs.f{background:var(--okbg);color:var(--ok)}.bs.c{background:var(--line);color:var(--mute)}
+.bsr{display:block;color:var(--mute);font-size:13px;margin:2px 0 6px}.legend .bs{margin-left:0}
+.tag.acc{background:var(--soft);color:var(--pri);margin-left:4px}.tag.ct{background:var(--line);color:var(--mute);margin-left:4px}
 .empty{color:var(--mute);font-size:14px;padding:8px 10px}
 .why{font-size:14px;margin:4px 0 0;color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
@@ -170,6 +176,7 @@ footer{color:var(--mute);font-size:14px}
 @media(max-width:520px){.ci{grid-template-columns:auto minmax(0,1fr) auto}.ci .acts{grid-column:2/4;justify-content:flex-end}}
 .fig-ex{display:block;width:100%;height:100%}
 .fig-ex .pz{fill:var(--line)}.fig-ex .st{stroke:var(--co);stroke-width:1;opacity:.8}
+.fig-ex .bl{fill:var(--soft);stroke:var(--co);stroke-width:1.2}.fig-ex .ar{fill:none;stroke:var(--co);stroke-width:1.8}
 .fig-ex .bd{fill:none;stroke:var(--pri);stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}.fig-ex .hd{fill:var(--pri)}
 .th{flex:none;width:76px;height:52px;border-radius:8px;background:var(--soft);padding:2px}
 .th.sm{width:56px;height:38px;background:var(--card)}
@@ -203,7 +210,7 @@ footer{color:var(--mute);font-size:14px}
 <body>
 <header class="band"><div class="wrap">
   <div class="brand"><h1>MB Pilates Fisio</h1><a class="iglink" href="https://www.instagram.com/mbpilates.fisio/" target="_blank" rel="noopener"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle class="dot" cx="17.3" cy="6.7" r="1.2"/></svg>@mbpilates.fisio</a></div>
-  <p>Escribí una dolencia y mirá qué ejercicios de Mat y Reformer priorizar, cuáles suman como complemento y cuáles evitar.</p>
+  <p>Escribí una dolencia y mirá qué ejercicios de Mat, Reformer, Torre y Chair (con cajón, aro o pelota) priorizar, cuáles suman como complemento y cuáles evitar.</p>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="t-buscar" aria-selected="true">Buscador por dolencia</button>
     <button class="tab" role="tab" id="t-repo" aria-selected="false">Repositorio de ejercicios</button>
@@ -226,20 +233,24 @@ footer{color:var(--mute);font-size:14px}
   <div class="rhead">
     <div><button class="back" id="pback" hidden>← Volver a alumnos</button><h2 id="ptitle"></h2></div>
     <div class="row" style="margin:0"><button class="btn pri" id="pmake">Armar clase con esto</button><div class="seg" id="ap1">
-      <button data-a="all" aria-pressed="true">Todos</button><button data-a="M" aria-pressed="false">Mat</button><button data-a="R" aria-pressed="false">Reformer</button>
+      <button data-a="all" aria-pressed="true">Todos</button><button data-a="M" aria-pressed="false">Mat</button><button data-a="R" aria-pressed="false">Reformer</button><button data-a="T" aria-pressed="false">Torre</button><button data-a="C" aria-pressed="false">Chair</button>
     </div></div>
   </div>
   <p class="note" id="pnote"></p>
+  <p class="hint legend"><span class="bs f">Con fuente</span> la ubicación sale de un principio respaldado por la fuente citada (abrí el ejercicio para verla). <span class="bs c">Criterio clínico</span> razonamiento profesional a partir de esos principios, sin un estudio que lo respalde directamente.</p>
   <details class="evbox" id="pevbox"><summary>Qué dice la evidencia y fuentes</summary><div id="pev"></div><p class="evfoot">Importante: las fuentes respaldan los principios (qué tipo de movimiento conviene o se evita). La elección de cada ejercicio concreto es razonamiento clínico a partir de esos principios, no algo estudiado ejercicio por ejercicio.</p></details>
   <div class="cols" id="cols"></div>
+  <details class="evbox" id="pntbox"><summary id="pnts"></summary><p class="hint">No hay evidencia ni un principio claro que los indique o contraindique para esta dolencia. No están prohibidos: se pueden usar con valoración individual, empezando con poca carga y observando la respuesta.</p><div id="pnt"></div></details>
 </div></section>
 
 <section class="band" id="v-repo" hidden><div class="wrap">
   <div class="rhead"><h2>Repositorio de ejercicios</h2><span class="count" id="count"></span></div>
   <div class="filters">
-    <input id="rq" type="search" placeholder="Buscar ejercicio o foco (core, glúteo, extensión…)" aria-label="Buscar ejercicio">
-    <div class="seg" id="ap2"><button data-a="all" aria-pressed="true">Todos</button><button data-a="M" aria-pressed="false">Mat</button><button data-a="R" aria-pressed="false">Reformer</button></div>
+    <input id="rq" type="search" placeholder="Buscar ejercicio o foco (core, glúteo, aro, contemporáneo…)" aria-label="Buscar ejercicio">
+    <div class="seg" id="ap2"><button data-a="all" aria-pressed="true">Todos</button><button data-a="M" aria-pressed="false">Mat</button><button data-a="R" aria-pressed="false">Reformer</button><button data-a="T" aria-pressed="false">Torre</button><button data-a="C" aria-pressed="false">Chair</button></div>
     <div class="seg" id="lv"><button data-l="all" aria-pressed="true">Todo nivel</button><button data-l="Básico" aria-pressed="false">Básico</button><button data-l="Intermedio" aria-pressed="false">Interm.</button><button data-l="Avanzado" aria-pressed="false">Avanz.</button></div>
+    <div class="seg" id="acc"><button data-c="all" aria-pressed="true">Todo accesorio</button><button data-c="cajon" aria-pressed="false">Cajón</button><button data-c="aro" aria-pressed="false">Aro</button><button data-c="pelota" aria-pressed="false">Pelota</button></div>
+    <div class="seg" id="sty"><button data-s="all" aria-pressed="true">Todo estilo</button><button data-s="" aria-pressed="false">Clásico</button><button data-s="c" aria-pressed="false">Contemporáneo</button></div>
     <button class="btn clr" id="rclear" type="button" hidden>Limpiar filtros</button>
   </div>
   <div class="grid" id="grid"></div>
@@ -298,7 +309,7 @@ footer{color:var(--mute);font-size:14px}
     <div class="pal">
       <div class="filters">
         <input id="cq" type="search" placeholder="Buscar ejercicio" aria-label="Buscar ejercicio para la clase">
-        <div class="seg" id="ap3"><button data-a="all" aria-pressed="true">Todos</button><button data-a="M" aria-pressed="false">Mat</button><button data-a="R" aria-pressed="false">Reformer</button></div>
+        <div class="seg" id="ap3"><button data-a="all" aria-pressed="true">Todos</button><button data-a="M" aria-pressed="false">Mat</button><button data-a="R" aria-pressed="false">Reformer</button><button data-a="T" aria-pressed="false">Torre</button><button data-a="C" aria-pressed="false">Chair</button></div>
         <button class="btn clr" id="cclear" type="button" hidden>Limpiar filtros</button>
       </div>
       <p class="hint">Arrastrá ejercicios a la clase o tocá <b>+</b>.</p>
@@ -327,7 +338,7 @@ footer{color:var(--mute);font-size:14px}
 <script>
 {
 const EX=[
-// id, nombre, aparato (M/R), nivel, foco, descripción
+// id, nombre, aparato (M=Mat, R=Reformer, T=Torre/Cadillac, C=Chair), nivel, foco, descripción, [accesorio: cajon|aro|pelota], [estilo: "c"=contemporáneo]
 ["hundred","The Hundred","M","Básico","Core, respiración","Supino, cabeza y hombros elevados, bombeo de brazos con respiración 5/5. Modificable con pies en mesa y cabeza apoyada."],
 ["rollup","Roll Up","M","Intermedio","Flexión articulada, core","Articulación de la columna desde supino a sedente en flexión y regreso."],
 ["rollover","Roll Over","M","Avanzado","Flexión e inversión","Piernas por encima de la cabeza con carga sobre columna cervical-dorsal en flexión."],
@@ -394,99 +405,275 @@ const EX=[
 ["tendon","Tendon Stretch","R","Avanzado","Flexión con carga en brazos","Sentado en la barra, elevar el cuerpo empujando el carro."],
 ["feetstraps","Feet in Straps: Ext. rango corto","R","Básico","Isquios, cadera","Pies en correas, extensiones y bajadas en rango controlado."],
 ["standingfoot","Standing Footwork / Balance","R","Intermedio","Equilibrio, tobillo","De pie sobre plataforma y carro, control de apoyo y propiocepción."],
-["jumpboard","Jumpboard","R","Intermedio","Impacto, potencia","Saltos en supino contra la tabla de salto."]
+["jumpboard","Jumpboard","R","Intermedio","Impacto, potencia","Saltos en supino contra la tabla de salto."],
+// MAT — CONTEMPORÁNEO (acc, estilo: "c" = contemporáneo)
+["armarcs","Arm Arcs / Ribcage Arms","M","Básico","Estabilidad escapular, costillas","Supino en neutro, brazos al techo: llevarlos por encima de la cabeza sin que las costillas se abran ni se arquee la zona lumbar.","","c"],
+["kneefolds","Knee Folds / Tabletop","M","Básico","Transverso, control pélvico","Supino en neutro, llevar una rodilla a mesa y bajarla sin mover la pelvis. Progresar a las dos piernas.","","c"],
+["kneestirs","Knee Stirs","M","Básico","Movilidad de cadera, control pélvico","Supino con rodillas en mesa, círculos pequeños con las rodillas juntas manteniendo la pelvis quieta.","","c"],
+["obliquecurl","Oblique Curl","M","Intermedio","Oblicuos, flexión con rotación","Chest lift con rotación del tronco hacia la rodilla contraria, pelvis estable.","","c"],
+["rolldown","Half Roll Back / Roll Down","M","Básico","Flexión articulada, control","Sentado con rodillas flexionadas, rodar hacia atrás vértebra a vértebra hasta la mitad y volver.","","c"],
+["bookopening","Book Opening","M","Básico","Rotación torácica","Decúbito lateral con caderas y rodillas a 90°, abrir el brazo de arriba rotando la columna dorsal.","","c"],
+["dart","Dart","M","Básico","Extensores, escápulas","Prono, brazos al costado: elevar levemente el pecho llevando las escápulas hacia atrás y abajo.","","c"],
+["shell","Rest Position / Shell Stretch","M","Básico","Descarga lumbar, flexión suave","Sentado sobre los talones con el tronco apoyado sobre los muslos y los brazos adelante.","","c"],
+["standroll","Standing Roll Down","M","Básico","Flexión articulada de pie","De pie, rodar la columna hacia abajo desde la cabeza y volver a apilar vértebra a vértebra.","","c"],
+["heelraise","Heel Raises / Elevación de talones","M","Básico","Pantorrilla, tobillo, equilibrio","De pie, subir y bajar los talones con control, a dos o a una pierna.","","c"],
+["squat","Pilates Squat / Sentadilla","M","Básico","Cuádriceps, glúteos, alineación","Sentadilla en rango controlado con columna neutra y rodillas alineadas sobre los pies.","","c"],
+["quadhover","Quadruped Hover","M","Intermedio","Core, carga en brazos","Cuadrupedia, despegar las rodillas un par de centímetros del suelo manteniendo la columna neutra.","","c"],
+["thread","Thread the Needle","M","Básico","Rotación torácica en cuadrupedia","Cuadrupedia, pasar un brazo por debajo del cuerpo rotando la columna dorsal y volver abriendo.","","c"],
+["slbridge","Single Leg Bridge","M","Intermedio","Glúteos, estabilidad pélvica","Puente en neutro con una pierna extendida, sin que la pelvis caiga de un lado.","","c"],
+["sideplankknee","Side Plank de rodillas","M","Básico","Oblicuos, glúteo medio","Plancha lateral con apoyo en antebrazo y rodillas, cadera alineada.","","c"],
+// MAT — CLÁSICO (ampliación)
+["crisscross","Criss-Cross","M","Intermedio","Oblicuos, flexión con rotación","Cabeza elevada, rotar el tronco hacia la rodilla contraria alternando y extendiendo la otra pierna."],
+["lowerlift","Double Straight Leg / Lower Lift","M","Intermedio","Core, palanca larga","Cabeza elevada, manos tras la nuca, bajar y subir las dos piernas estiradas sin perder el apoyo lumbar."],
+["legpullback","Leg Pull Back","M","Avanzado","Cadena posterior, carga en brazos","Plancha invertida con manos detrás, elevar una pierna estirada."],
+["jackknife","Jackknife","M","Avanzado","Flexión e inversión","Desde supino, llevar las piernas por encima de la cabeza y subirlas al techo con la pelvis en el aire."],
+["pushup","Pilates Push Up","M","Intermedio","Carga en brazos, core","Roll down de pie, caminar con las manos a plancha, flexiones y volver."],
+["rocking","Rocking","M","Avanzado","Extensión completa","Prono, tomar los tobillos y balancearse en extensión."],
+// MAT CON ARO
+["aroaddbridge","Puente con aro entre rodillas","M","Básico","Glúteos, aductores, suelo pélvico","Puente con el aro entre las rodillas, apretando suave al subir.","aro","c"],
+["arochest","Chest Press con aro","M","Básico","Pectoral, escápulas","Sentado erguido, aro frente al pecho: presionar y soltar sin elevar los hombros.","aro","c"],
+["arosideleg","Side Leg Press con aro","M","Básico","Aductores, glúteo medio","Decúbito lateral con el aro entre los tobillos: presionar hacia abajo o empujar hacia arriba.","aro","c"],
+["arorollback","Roll Back con aro","M","Intermedio","Flexión articulada, core","Sentado con el aro entre las manos al frente, rodar hacia atrás y volver presionando el aro.","aro","c"],
+["arooverhead","Overhead Press con aro","M","Intermedio","Hombro, alineación de pie","De pie, aro por encima de la cabeza: presionar con las costillas cerradas y la columna alta.","aro","c"],
+// MAT CON PELOTA
+["pbridge","Puente con pies sobre fitball","M","Intermedio","Isquios, glúteos, estabilidad","Supino con los talones sobre la pelota, elevar la pelvis sin que la pelota se mueva.","pelota","c"],
+["pextension","Extensión de espalda sobre fitball","M","Básico","Extensores, extensión torácica","Prono con el abdomen sobre la pelota y los pies en el suelo: extender la columna dorsal.","pelota","c"],
+["pwallsquat","Sentadilla en pared con fitball","M","Básico","Cuádriceps, glúteos","De pie con la pelota entre la espalda y la pared, flexionar rodillas en rango tolerado.","pelota","c"],
+["ptoetaps","Toe Taps con pelota bajo el sacro","M","Básico","Control lumbopélvico","Supino con una pelota pequeña bajo el sacro, alternar toques de pie con la pelvis estable.","pelota","c"],
+["pplank","Plancha con pies sobre fitball","M","Avanzado","Core, carga en brazos","Plancha con las manos en el suelo y las tibias o pies sobre la pelota. Progresar a pike.","pelota","c"],
+["pseated","Sentado en fitball: marcha","M","Básico","Postura, control pélvico, equilibrio","Sentado sobre la pelota en neutro, elevar un pie y luego el otro sin perder la alineación.","pelota","c"],
+// REFORMER — CAJÓN (box)
+["breaststroke","Breaststroke (Long Box)","R","Intermedio","Extensión torácica, espalda alta","Prono sobre el long box, correas en las manos: llevar los brazos adelante y abrirlos hacia la cadera extendiendo el tronco.","cajon"],
+["tpull","T-Pull (Long Box)","R","Intermedio","Escápulas, extensores","Prono sobre el long box, brazos abiertos en T tirando de las correas con el pecho levemente elevado.","cajon","c"],
+["hamcurl","Hamstring Curl (Long Box)","R","Intermedio","Isquiotibiales","Prono sobre el long box con los pies en las correas, flexionar rodillas con la pelvis estable.","cajon","c"],
+["sideover","Short Box: Side Over","R","Avanzado","Flexión lateral, oblicuos","Sentado de lado en el box, pies bajo la correa: inclinación lateral hacia el suelo y regreso.","cajon"],
+["climbtree","Short Box: Climb a Tree","R","Avanzado","Flexión, isquios","Sentado en el box, una pierna arriba: caminar con las manos por la pierna rodando hacia atrás.","cajon"],
+["boxarms","Box sentado: serie de brazos","R","Básico","Hombro, bíceps, postura","Sentado sobre el box mirando las correas: bíceps, chest expansion y aperturas con columna alta.","cajon","c"],
+["horseback","Horseback (Box)","R","Avanzado","Core, aductores, flexión","A horcajadas sobre el box, correas en las manos, elevar el cuerpo apretando las piernas.","cajon"],
+// REFORMER (ampliación)
+["sidelegpress","Side-lying Footwork","R","Básico","Glúteo medio, cadena inferior","Decúbito lateral en el carro con un pie en la barra, empujes con la pelvis estable.","","c"],
+["scooter","Scooter","R","Intermedio","Glúteo, cadera, equilibrio","De pie al lado del carro, una rodilla flexionada contra el apoyo de hombros: empujar el carro hacia atrás.","","c"],
+["coordination","Coordination","R","Intermedio","Core, coordinación","Supino con correas, cabeza elevada: extender brazos y piernas, abrir-cerrar piernas y recoger."],
+["frontsplits","Front Splits","R","Avanzado","Flexores de cadera, equilibrio","De pie, un pie en la plataforma y otro en el carro: deslizar a estocada frontal."],
+["footworkball","Footwork con pelota entre rodillas","R","Básico","Aductores, alineación de rodilla","Footwork con una pelota pequeña entre las rodillas para controlar la alineación.","pelota","c"],
+// TORRE (Cadillac / Tower)
+["rollbackbar","Roll Back Bar","T","Básico","Flexión articulada asistida","Sentado mirando la torre, manos en la barra con resortes: rodar hacia atrás asistido y volver.","","c"],
+["pushthrough","Push Through sentado","T","Intermedio","Flexión, isquios, hombro","Sentado de frente a la barra, empujar hacia adelante y arriba en flexión y volver a sentarse alto."],
+["legsprings","Leg Springs","T","Básico","Cadera, aductores, estabilidad pélvica","Supino con los pies en los resortes: círculos, ranas, tijeras y aperturas con pelvis estable."],
+["armsprings","Arm Springs en supino","T","Básico","Escápulas, dorsal","Supino con los resortes en las manos: presión hacia abajo, círculos y aperturas."],
+["towerex","Tower","T","Avanzado","Flexión e inversión","Supino con los pies en la barra, articular la columna hacia arriba y bajar vértebra a vértebra."],
+["catstretcht","Cat Stretch (Torre)","T","Intermedio","Movilidad de columna, hombro","Arrodillado, manos en la barra: redondear la columna empujando la barra hacia abajo y extender."],
+["bridget","Puente con barra (Torre)","T","Intermedio","Glúteos, isquios","Supino con los pies en la barra, elevar la pelvis articulando o en neutro."],
+["mermaidt","Side Arm Sit / Mermaid (Torre)","T","Básico","Flexión lateral, dorsal","Sentado de lado a la torre, una mano en la barra: inclinación lateral asistida."],
+["standarms","Standing Arm Springs","T","Básico","Postura, escápulas, hombro","De pie, resortes en las manos: chest expansion, aperturas y remo con columna alta.","","c"],
+["swant","Swan en Torre (Prone Push Through)","T","Intermedio","Extensión torácica","Prono de frente a la torre, manos en la barra: extender la columna empujando la barra."],
+// CHAIR (Wunda Chair)
+["chfootwork","Footwork en Chair","C","Básico","Cadena inferior, alineación","Sentado en la chair, empujar el pedal con dedos, arcos y talones con la pelvis quieta."],
+["chslfoot","Single Leg Pumping (Chair)","C","Intermedio","Control unipodal, rodilla","Sentado, empujar el pedal con una pierna controlando la alineación de la rodilla."],
+["chstepup","Going Up Front / Step Up","C","Intermedio","Glúteos, cuádriceps, equilibrio","Un pie sobre el asiento y el otro en el pedal: subir extendiendo la pierna de arriba y bajar con control."],
+["chstandpump","Standing Leg Pump","C","Intermedio","Equilibrio, glúteo, tobillo","De pie junto a la chair, empujar el pedal con un pie manteniendo la pierna de apoyo estable.","","c"],
+["chswan","Swan en Chair","C","Intermedio","Extensión, carga en brazos","Prono sobre el asiento, manos en el pedal: extender la columna dejando subir el pedal."],
+["chmermaid","Mermaid en Chair","C","Básico","Flexión lateral","Sentado de lado, una mano en el pedal: bajar el pedal inclinándose lateralmente."],
+["chtriceps","Triceps Press (Chair)","C","Intermedio","Tríceps, carga en hombro","Sentado de espaldas al pedal, manos en el pedal: bajar y subir extendiendo los codos."],
+["chtwist","Seated Spine Twist (Chair)","C","Básico","Rotación axial en neutro","Sentado alto en la chair, rotación de tronco sin flexión con las manos en el pedal o en el pecho.","","c"],
+// SEGUNDA TANDA
+["hiphinge","Hip Hinge / Bisagra de cadera","M","Básico","Cadena posterior, columna neutra","De pie, inclinar el tronco desde la cadera manteniendo la columna neutra y volver activando glúteos.","","c"],
+["windshield","Windshield Wipers / Rotación supina","M","Básico","Rotación lumbopélvica","Supino con rodillas en mesa o pies apoyados, dejar caer las rodillas a un lado y volver con control.","","c"],
+["slteaser","Single Leg Teaser","M","Intermedio","Core, flexión articulada","Teaser con un pie apoyado en el suelo: subir rodando a la V y volver."],
+["sidekneel","Side Kick Kneeling","M","Avanzado","Glúteo medio, carga en hombro","Arrodillado de lado con una mano en el suelo, patadas de la pierna de arriba."],
+["hipcircles","Hip Circles","M","Avanzado","Core, carga en brazos","Sentado con apoyo en manos detrás, círculos de ambas piernas estiradas."],
+["arohundred","Hundred con aro entre tobillos","M","Intermedio","Core, aductores","Hundred con el aro entre los tobillos, presionando suave.","aro"],
+["pdeadbug","Dead Bug con fitball","M","Intermedio","Core profundo, coordinación","Supino sosteniendo la pelota entre manos y rodillas, extender brazo y pierna opuestos.","pelota","c"],
+["prollout","Roll Out en fitball (rodillas)","M","Intermedio","Core anti-extensión, hombro","Arrodillado con los antebrazos sobre la pelota, rodarla hacia adelante sin arquear la zona lumbar.","pelota","c"],
+["thighstretch","Thigh Stretch (Reformer)","R","Intermedio","Cuádriceps, core en bloque","Arrodillado en el carro con correas, inclinar el tronco atrás en bloque desde las rodillas.","","c"],
+["arabesque","Kneeling Hip Extension / Arabesque","R","Intermedio","Glúteo mayor, estabilidad","Rodilla y manos en el carro, empujar la plataforma o la barra con un pie extendiendo la cadera.","","c"],
+["revknee","Reverse Knee Stretch","R","Intermedio","Core, flexores de cadera","Rodillas en el carro mirando hacia atrás, empujar el carro hacia la barra con la columna neutra."],
+["snake","Snake / Twist","R","Avanzado","Rotación, carga en hombro","Plancha lateral rotada sobre el carro, movimiento en espiral."],
+["star","Star","R","Avanzado","Plancha lateral, carga en hombro","Plancha lateral con un pie en el carro y la mano en la barra, abrir la pierna de arriba."],
+["chpike","Pike (Chair)","C","Avanzado","Core, carga en brazos","Manos en el pedal, elevar la pelvis por encima de los hombros en pica."],
+["chteaser","Teaser en Chair","C","Avanzado","Core en flexión","Sentado en la chair con los pies en el pedal, subir a la V y volver."],
+["chcalf","Calf Press de pie (Chair)","C","Básico","Pantorrilla, tobillo","De pie en el pedal con apoyo de manos, bajar y subir los talones.","","c"],
+["chlunge","Lunge en Chair","C","Intermedio","Glúteos, cuádriceps, equilibrio","Un pie en el asiento y el otro en el pedal, bajar y subir el pedal en estocada.","","c"],
+["chspinestretch","Spine Stretch en Chair","C","Básico","Flexión articulada, escápulas","Sentado frente al pedal, manos en el pedal: bajarlo rodando la columna hacia adelante."],
+["tsidelegs","Leg Springs de lado (Torre)","T","Básico","Glúteo medio, aductores","Decúbito lateral con el resorte en el pie de arriba: elevaciones y círculos.","","c"],
+["tbreathing","Breathing (Torre)","T","Avanzado","Inversión, core","Supino con los pies en las correas: elevar la pelvis y las piernas a inversión."],
+["tteaser","Teaser con Push Through","T","Avanzado","Core en flexión","Supino sosteniendo la barra, subir a la V con ayuda de los resortes."],
+["tsquat","Squat con barra (Torre)","T","Básico","Cuádriceps, glúteos, alineación","De pie de frente a la torre sosteniendo la barra, sentadilla asistida en rango tolerado.","","c"]
 ];
+// accesorio (e[6]) y estilo contemporáneo (e[7]="c") de los ejercicios originales
+{const acc={shortboxround:"cajon",shortboxflat:"cajon",shortboxtwist:"cajon",swanbox:"cajon",pullstraps:"cajon"};
+ const cont=["breath","pelvictilt","deadbug","heelslide","chestlift","clam","birddog","catcow","chestexp","armsupine","standingfoot","slfootwork","feetstraps"];
+ EX.forEach(e=>{if(e[6]==null)e[6]=acc[e[0]]||"";if(e[7]==null)e[7]=cont.includes(e[0])?"c":""})}
+const AP={M:"Mat",R:"Reformer",T:"Torre",C:"Chair"},APs={M:"Mat",R:"Ref.",T:"Torre",C:"Chair"},ACC={cajon:"Cajón",aro:"Aro",pelota:"Pelota"};
+const tagH=(e,sh)=>`<span class="tag ${e[2]}">${(sh?APs:AP)[e[2]]}</span>`+(e[6]?`<span class="tag acc">${ACC[e[6]]}</span>`:"");
 const P=[
 {id:"lumbalgia",n:"Lumbalgia inespecífica",k:"dolor lumbar lumbago espalda baja",note:"Priorizar control motor en neutro y movilidad tolerada. Progresar carga según dolor.",
- ok:["breath","pelvictilt","deadbug","birddog","bridge","footwork","rbridge","catcow","clam"],
- co:["sidekick","swanprep","mermaidm","mermaidr","pullstraps","spinetwist","heelslide","frogs"],
- no:["rollover","shortspine","longspine","corkscrew","teaser","jumpboard","swan"]},
+ ok:["breath","pelvictilt","deadbug","birddog","bridge","footwork","rbridge","catcow","clam","kneefolds","armarcs","kneestirs","ptoetaps","chfootwork","legsprings","hiphinge"],
+ co:["sidekick","swanprep","mermaidm","mermaidr","pullstraps","spinetwist","heelslide","frogs","bookopening","thread","slbridge","aroaddbridge","pwallsquat","armsprings","sidelegpress","sideplankknee","pseated","tpull","standarms","shell","rollbackbar","heelraise","squat","windshield","pdeadbug","arabesque","tsidelegs","tsquat","chcalf"],
+ no:["rollover","shortspine","longspine","corkscrew","teaser","jumpboard","swan","jackknife","rocking","pplank","towerex","lowerlift","hipcircles","tbreathing","chpike"]},
 {id:"hernia",n:"Hernia discal lumbar",k:"protrusión disco lumbar hernia de disco",note:"Habitualmente sensible a la flexión cargada: favorecer neutro y extensión suave tolerada. Revisar si hay irradiación.",
- ok:["breath","deadbug","birddog","swanprep","footwork","bridge","pullstraps","clam"],
- co:["sidekick","swimming","heelslide","rbridge","swanbox","armsupine","spinetwist"],
- no:["rollup","rollover","rolling","seal","teaser","neckpull","saw","spinestretch","shortspine","longspine","stomachmassage","shortboxround","jumpboard"]},
+ ok:["breath","deadbug","birddog","swanprep","footwork","bridge","pullstraps","clam","kneefolds","armarcs","dart","ptoetaps","chfootwork","hiphinge"],
+ co:["sidekick","swimming","heelslide","rbridge","swanbox","armsupine","spinetwist","tpull","breaststroke","legsprings","armsprings","aroaddbridge","sidelegpress","standarms","pseated","arabesque","tsidelegs"],
+ no:["rollup","rollover","rolling","seal","teaser","neckpull","saw","spinestretch","shortspine","longspine","stomachmassage","shortboxround","jumpboard","rolldown","arorollback","obliquecurl","crisscross","lowerlift","jackknife","rocking","climbtree","horseback","towerex","pushthrough","rollbackbar","sideover","standroll","slteaser","arohundred","tteaser","chteaser","chspinestretch","tbreathing","windshield","chpike"]},
 {id:"estenosis",n:"Estenosis lumbar / Espondilolistesis",k:"espondilolistesis estenosis canal lumbar espondilolisis",note:"Suele empeorar en extensión: favorecer posturas con leve flexión y estabilidad en neutro.",
- ok:["pelvictilt","breath","deadbug","heelslide","footwork","clam","bridge","catcow"],
- co:["spinestretch","mermaidm","mermaidr","frogs","sidekick","armsupine","stomachmassage"],
- no:["swan","dlkick","swanbox","semicircle","downstretch","swimming","shortboxtwist","jumpboard"]},
+ ok:["pelvictilt","breath","deadbug","heelslide","footwork","clam","bridge","catcow","kneefolds","kneestirs","armarcs","shell","ptoetaps","chfootwork"],
+ co:["spinestretch","mermaidm","mermaidr","frogs","sidekick","armsupine","stomachmassage","legsprings","pseated","rollbackbar","sidelegpress","aroaddbridge","armsprings","windshield","tsidelegs","chspinestretch","tsquat"],
+ no:["swan","dlkick","swanbox","semicircle","downstretch","swimming","shortboxtwist","jumpboard","dart","pextension","breaststroke","swant","chswan","rocking","legpullback","tpull","arabesque","thighstretch"]},
 {id:"ciatica",n:"Ciática / radiculopatía",k:"ciatico nervio ciatico irradiado pierna",note:"Evitar estiramiento neural sostenido de la cadena posterior en fase irritable. Movimiento suave y sin provocar síntomas distales.",
- ok:["breath","pelvictilt","deadbug","bridge","clam","birddog","footwork"],
- co:["swanprep","sidekick","heelslide","mermaidm","armsupine","catcow"],
- no:["scissors","saw","spinestretch","rollup","tendon","elephant","feetstraps","rollover","jumpboard"]},
+ ok:["breath","pelvictilt","deadbug","bridge","clam","birddog","footwork","armarcs","kneefolds","ptoetaps"],
+ co:["swanprep","sidekick","heelslide","mermaidm","armsupine","catcow","pseated","bookopening","armsprings","aroaddbridge","chfootwork","tsidelegs"],
+ no:["scissors","saw","spinestretch","rollup","tendon","elephant","feetstraps","rollover","jumpboard","pushthrough","jackknife","legsprings","climbtree","frontsplits","standroll","rollbackbar","lowerlift","hiphinge","chspinestretch","tbreathing"]},
 {id:"osteoporosis",n:"Osteoporosis / osteopenia",k:"osteopenia huesos densidad osea",note:"Evitar flexión de columna con carga y rotación combinada con flexión. Priorizar extensión, fuerza, impacto adaptado y equilibrio. Si ya hubo fractura vertebral, consultar antes de sumar impacto.",
- ok:["swanprep","pullstraps","swimming","footwork","bridge","standingfoot","sidekick","chestexp"],
- co:["birddog","clam","rowing","kneelarms","swanbox","slfootwork","lunge","jumpboard"],
- no:["rollup","rollover","rolling","seal","teaser","corkscrew","saw","neckpull","shortspine","longspine","stomachmassage","shortboxround","shortboxtwist","dls","hundred"]},
+ ok:["swanprep","pullstraps","swimming","footwork","bridge","standingfoot","sidekick","chestexp","dart","tpull","breaststroke","heelraise","squat","standarms","chfootwork","hiphinge","chcalf","tsquat"],
+ co:["birddog","clam","rowing","kneelarms","swanbox","slfootwork","lunge","jumpboard","pextension","swant","chswan","pwallsquat","hamcurl","chstandpump","chstepup","aroaddbridge","armarcs","arabesque","chlunge","thighstretch"],
+ no:["rollup","rollover","rolling","seal","teaser","corkscrew","saw","neckpull","shortspine","longspine","stomachmassage","shortboxround","shortboxtwist","dls","hundred","rolldown","arorollback","obliquecurl","crisscross","lowerlift","jackknife","climbtree","horseback","sideover","towerex","pushthrough","rollbackbar","standroll","pplank","slteaser","arohundred","tteaser","chteaser","chspinestretch","tbreathing","windshield","chpike","hipcircles"]},
 {id:"cervicalgia",n:"Cervicalgia / dolor de cuello",k:"cuello cervical cervicales tension",note:"Hacer los ejercicios supinos con la cabeza apoyada. Trabajar estabilidad escapular y extensión torácica.",
- ok:["armsupine","chestexp","swanprep","pullstraps","rowing","breath","mermaidm","mermaidr"],
- co:["footwork","bridge","birddog","spinetwist","catcow","deadbug"],
- no:["hundred","chestlift","neckpull","rollover","shortspine","longspine","dls","sls","teaser","rolling","seal"]},
+ ok:["armsupine","chestexp","swanprep","pullstraps","rowing","breath","mermaidm","mermaidr","armarcs","tpull","standarms","armsprings","boxarms"],
+ co:["footwork","bridge","birddog","spinetwist","catcow","deadbug","dart","thread","bookopening","chtwist","kneefolds","hiphinge"],
+ no:["hundred","chestlift","neckpull","rollover","shortspine","longspine","dls","sls","teaser","rolling","seal","obliquecurl","crisscross","lowerlift","coordination","jackknife","towerex","rocking","arohundred","slteaser","tteaser","chteaser","tbreathing"]},
 {id:"hombro",n:"Hombro: síndrome subacromial / tendinopatía",k:"manguito rotador hombro pinzamiento tendinitis supraespinoso",note:"Evitar apoyo de peso en brazos y trabajo por encima de la cabeza con carga en fase dolorosa.",
- ok:["armsupine","chestexp","rowing","pullstraps","footwork","bridge","sidekick"],
- co:["deadbug","breath","mermaidr","clam","frogs","swanprep"],
- no:["longstretch","upstretch","downstretch","legpullfront","sidebend","elephant","tendon","kneestretch","semicircle"]},
+ ok:["armsupine","chestexp","rowing","pullstraps","footwork","bridge","sidekick","standarms","boxarms"],
+ co:["deadbug","breath","mermaidr","clam","frogs","swanprep","armsprings","tpull","armarcs","kneefolds","sidelegpress","tsidelegs"],
+ no:["longstretch","upstretch","downstretch","legpullfront","sidebend","elephant","tendon","kneestretch","semicircle","pushup","legpullback","pplank","sideplankknee","quadhover","chtriceps","chswan","catstretcht","arooverhead","sidekneel","snake","star","chpike","prollout","hipcircles","revknee"]},
 {id:"rodilla",n:"Rodilla: dolor patelofemoral / condromalacia",k:"rotula condromalacia rodilla menisco patela",note:"Controlar la alineación y limitar la flexión profunda con carga. Fortalecer glúteo medio.",
- ok:["footwork","slfootwork","clam","sidekick","bridge","rbridge","feetstraps"],
- co:["frogs","legcircle","standingfoot","running","birddog","deadbug"],
- no:["kneestretch","downstretch","lunge","jumpboard","sidesplits","kneelarms"]},
+ ok:["footwork","slfootwork","clam","sidekick","bridge","rbridge","feetstraps","footworkball","chfootwork","heelraise","sidelegpress","aroaddbridge","chcalf"],
+ co:["frogs","legcircle","standingfoot","running","birddog","deadbug","squat","pwallsquat","chstepup","slbridge","chslfoot","legsprings","tsquat","hiphinge","arabesque"],
+ no:["kneestretch","downstretch","lunge","jumpboard","sidesplits","kneelarms","shell","frontsplits","scooter","rocking","thighstretch","chlunge","revknee"]},
 {id:"cadera",n:"Artrosis o prótesis de cadera",k:"coxartrosis protesis cadera reemplazo",note:"En prótesis por vía posterior, las precauciones clásicas son evitar flexión mayor de 90°, aducción pasada la línea media y rotación interna. Revisiones recientes cuestionan que hagan falta, pero manda la indicación del cirujano: confirmar vía de abordaje y pautas.",
- ok:["footwork","bridge","rbridge","clam","sidekick","heelslide","breath"],
- co:["feetstraps","standingfoot","birddog","armsupine","swanprep","pelvictilt"],
- no:["corkscrew","rolling","seal","openleg","teaser","tendon","rollover","sidesplits","jumpboard"]},
+ ok:["footwork","bridge","rbridge","clam","sidekick","heelslide","breath","sidelegpress","aroaddbridge","kneefolds","chfootwork","tsidelegs"],
+ co:["feetstraps","standingfoot","birddog","armsupine","swanprep","pelvictilt","arosideleg","pseated","heelraise","legsprings","standarms","hiphinge","tsquat","chcalf"],
+ no:["corkscrew","rolling","seal","openleg","teaser","tendon","rollover","sidesplits","jumpboard","shell","rocking","jackknife","frontsplits","climbtree","horseback","hipcircles","tbreathing","windshield"]},
 {id:"embarazo",n:"Embarazo",k:"embarazada gestacion prenatal",note:"Desde el segundo trimestre evitar estar mucho tiempo boca arriba. Evitar también prono, flexión abdominal intensa e inversiones (precaución práctica). Adaptar por trimestre y con aval médico.",
- ok:["breath","birddog","catcow","clam","sidekick","mermaidm","mermaidr","rowing"],
- co:["footwork","frogs","kneelarms","chestexp","spinetwist","bridge"],
- no:["hundred","rollup","rollover","teaser","dls","neckpull","swan","swimming","dlkick","shortspine","longspine","jumpboard","rolling","seal"]},
-{id:"diastasis",n:"Diástasis abdominal / posparto",k:"diastasis rectos postparto puerperio",note:"Priorizar transverso y suelo pélvico. La lista de «evitar» es prudencia clínica: la evidencia no demuestra que la flexión abdominal sea dañina, así que se puede reintroducir de forma gradual según control de la línea alba.",
- ok:["breath","heelslide","deadbug","bridge","clam","birddog","sidekick"],
- co:["footwork","armsupine","mermaidm","frogs","catcow","swanprep"],
- no:["hundred","chestlift","rollup","teaser","dls","sls","neckpull","rhundred","longstretch","legpullfront","jumpboard"]},
+ ok:["breath","birddog","catcow","clam","sidekick","mermaidm","mermaidr","rowing","pseated","thread","pwallsquat","standarms","chmermaid","mermaidt","boxarms","hiphinge","tsquat"],
+ co:["footwork","frogs","kneelarms","chestexp","spinetwist","bridge","squat","shell","quadhover","arochest","heelraise","sidelegpress","chcalf","tsidelegs"],
+ no:["hundred","rollup","rollover","teaser","dls","neckpull","swan","swimming","dlkick","shortspine","longspine","jumpboard","rolling","seal","dart","pextension","breaststroke","tpull","hamcurl","swant","chswan","rocking","jackknife","towerex","crisscross","lowerlift","obliquecurl","pplank","pdeadbug","arohundred","slteaser","tteaser","chteaser","tbreathing","chpike","prollout","snake","star"]},
+{id:"diastasis",n:"Diástasis abdominal / posparto",k:"diastasis rectos postparto puerperio",note:"Priorizar transverso y suelo pélvico. La lista de «evitar» es prudencia clínica: la evidencia no demuestra que la flexión abdominal sea dañina, por eso el Chest Lift y el Dead Bug con fitball figuran como complementarios para reintroducir de forma gradual según control de la línea alba.",
+ ok:["breath","heelslide","deadbug","bridge","clam","birddog","sidekick","kneefolds","aroaddbridge","armarcs","ptoetaps"],
+ co:["footwork","armsupine","mermaidm","frogs","catcow","swanprep","pseated","pwallsquat","thread","standarms","sidelegpress","hiphinge","tsquat","chestlift","pdeadbug"],
+ no:["hundred","rollup","teaser","dls","sls","neckpull","rhundred","longstretch","legpullfront","jumpboard","crisscross","lowerlift","obliquecurl","coordination","jackknife","pplank","pushup","arohundred","slteaser","tteaser","chteaser","prollout","hipcircles","chpike"]},
 {id:"suelo",n:"Suelo pélvico débil / incontinencia",k:"incontinencia urinaria perdidas suelo pelvico",note:"Evitar picos de presión intraabdominal e impacto. Coordinar respiración con activación del suelo pélvico.",
- ok:["breath","bridge","clam","heelslide","deadbug","footwork","frogs"],
- co:["sidekick","birddog","mermaidm","rbridge","armsupine"],
- no:["jumpboard","teaser","rollup","hundred","dls","neckpull","rhundred"]},
+ ok:["breath","bridge","clam","heelslide","deadbug","footwork","frogs","aroaddbridge","kneefolds","ptoetaps"],
+ co:["sidekick","birddog","mermaidm","rbridge","armsupine","pwallsquat","squat","heelraise","pseated","footworkball","hiphinge","tsquat"],
+ no:["jumpboard","teaser","rollup","hundred","dls","neckpull","rhundred","crisscross","lowerlift","jackknife","pplank","coordination","arohundred","slteaser","tteaser","chteaser","tbreathing"]},
 {id:"hiperlordosis",n:"Hiperlordosis",k:"lordosis lumbar aumentada anteversion",note:"Movilizar la pelvis, estirar flexores de cadera y fortalecer abdominales profundos y glúteos.",
- ok:["pelvictilt","bridge","deadbug","lunge","clam","footwork","catcow"],
- co:["spinestretch","rbridge","mermaidm","sidekick","frogs","heelslide"],
- no:["swan","dlkick","semicircle","downstretch","dls","scissors"]},
+ ok:["pelvictilt","bridge","deadbug","lunge","clam","footwork","catcow","shell","kneefolds","aroaddbridge"],
+ co:["spinestretch","rbridge","mermaidm","sidekick","frogs","heelslide","slbridge","armarcs","ptoetaps","squat","hiphinge","prollout"],
+ no:["swan","dlkick","semicircle","downstretch","dls","scissors","rocking","thighstretch"]},
 {id:"hipercifosis",n:"Hipercifosis dorsal",k:"cifosis joroba espalda encorvada postura",note:"Priorizar extensión torácica y fuerza de extensores y escápulas. Limitar la flexión sostenida.",
- ok:["swanprep","pullstraps","swanbox","chestexp","rowing","swimming","armsupine"],
- co:["mermaidm","mermaidr","spinetwist","birddog","footwork","bridge"],
- no:["rollover","rolling","seal","shortspine","longspine","neckpull","teaser"]},
+ ok:["swanprep","pullstraps","swanbox","chestexp","rowing","swimming","armsupine","dart","tpull","breaststroke","standarms","boxarms"],
+ co:["mermaidm","mermaidr","spinetwist","birddog","footwork","bridge","pextension","swant","chswan","bookopening","thread","armarcs","hiphinge"],
+ no:["rollover","rolling","seal","shortspine","longspine","neckpull","teaser","rolldown","jackknife","towerex","crisscross","standroll","tbreathing","chspinestretch"]},
 {id:"escoliosis",n:"Escoliosis",k:"desviacion columna curva lateral",note:"Programa individual según la curva. Trabajo asimétrico y alargamiento axial solo tras valoración.",
- ok:["breath","mermaidm","mermaidr","birddog","sidekick","swanprep","footwork"],
- co:["pullstraps","swimming","bridge","clam","rowing","spinetwist"],
- no:["rollover","shortspine","longspine","corkscrew","jumpboard","shortboxtwist"]},
+ ok:["breath","mermaidm","mermaidr","birddog","sidekick","swanprep","footwork","mermaidt","chmermaid","armarcs"],
+ co:["pullstraps","swimming","bridge","clam","rowing","spinetwist","dart","bookopening","tpull","standarms","pseated","tsidelegs"],
+ no:["rollover","shortspine","longspine","corkscrew","jumpboard","shortboxtwist","jackknife","towerex","rocking","tbreathing","snake"]},
 {id:"tobillo",n:"Esguince / inestabilidad de tobillo",k:"tobillo esguince torcedura inestabilidad",note:"Recuperar rango, fuerza de pantorrilla y propiocepción. Introducir impacto al final.",
- ok:["footwork","running","slfootwork","standingfoot","bridge"],
- co:["frogs","feetstraps","sidekick","clam","deadbug"],
- no:["jumpboard","sidesplits"]}
+ ok:["footwork","running","slfootwork","standingfoot","bridge","heelraise","chfootwork","chslfoot","chcalf"],
+ co:["frogs","feetstraps","sidekick","clam","deadbug","chstandpump","pseated","squat","footworkball","tsquat","chlunge"],
+ no:["jumpboard","sidesplits","frontsplits"]}
 ];
 const byId=Object.fromEntries(EX.map(e=>[e[0],e]));
 /* Evidencia por patología. lv: 1 = respaldo sólido (revisión Cochrane / guía), 2 = evidencia limitada o consenso de expertos, 3 = práctica clínica / biomecánica */
 const EVID={
-lumbalgia:{lv:2,t:"Revisión Cochrane: Pilates mejora dolor y discapacidad frente a no hacer casi nada (evidencia baja a moderada), pero no es mejor que otros ejercicios.",s:[["Yamato et al. 2015 · Cochrane — Pilates for low back pain","https://pubmed.ncbi.nlm.nih.gov/26133923/"]]},
-hernia:{lv:3,t:"No hay ensayos de Pilates específicos para hernia. Evitar la flexión repetida con carga se apoya en estudios biomecánicos (en columnas animales) que la asocian a la herniación.",s:[["Callaghan y McGill 2001 · flexión repetida y herniación","https://pubmed.ncbi.nlm.nih.gov/11114441/"],["Drake et al. 2010 · flexión más torsión","https://pubmed.ncbi.nlm.nih.gov/19815318/"],["Yamato et al. 2015 · Cochrane Pilates y lumbalgia","https://pubmed.ncbi.nlm.nih.gov/26133923/"]]},
-estenosis:{lv:2,t:"La evidencia sobre ejercicio en estenosis es limitada. Los programas que se estudian suelen usar flexión lumbar y la extensión suele empeorar los síntomas.",s:[["Comer et al. 2023 · revisión de ejercicio en estenosis","https://eprints.whiterose.ac.uk/208852/"],["Revisión 2015 · ejercicio en estenosis lumbar","https://pmc.ncbi.nlm.nih.gov/articles/PMC6125093/"]]},
-ciatica:{lv:3,t:"Práctica clínica: no encontré un estudio específico de Pilates para ciática. Las pautas siguen el criterio de no provocar síntomas en la pierna.",s:[]},
-osteoporosis:{lv:2,t:"Consenso internacional: fuerza, impacto adaptado, equilibrio y extensión de columna; evitar flexión marcada de columna. Con fractura vertebral previa, las pautas son más prudentes. Un estudio clásico asoció los ejercicios de flexión a más fracturas vertebrales.",s:[["Too Fit To Fracture 2014 · recomendaciones de ejercicio","https://pubmed.ncbi.nlm.nih.gov/24281053/"],["Consenso 2022 · ejercicio y osteoporosis","https://pmc.ncbi.nlm.nih.gov/articles/PMC9304091/"],["Sinaki y Mikkelsen 1984 · flexión vs extensión","https://pubmed.ncbi.nlm.nih.gov/6487063/"]]},
-cervicalgia:{lv:2,t:"Pocos estudios: hay evidencia moderada de que Pilates mejora dolor y función en dolor cervical. Hacer los supinos con la cabeza apoyada es práctica clínica.",s:[["Cemin et al. 2017 · revisión Pilates y dolor cervical","https://doi.org/10.1590/1980-5918.030.S01.AR05"],["Lazoura et al. 2025 · metaanálisis Pilates y cervicalgia crónica","https://doi.org/10.1186/s12891-025-08888-2"]]},
-hombro:{lv:1,t:"El ejercicio es el tratamiento de primera línea para el dolor subacromial. Evitar apoyo de peso en brazos en fase dolorosa es práctica clínica.",s:[["Haik et al. 2016 · BJSM revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/27288517/"],["Revisión de revisiones 2020","https://www.pubmed.gov/31726927/"],["Metaanálisis 2024 · estabilización escapular","https://pmc.ncbi.nlm.nih.gov/articles/PMC10940535/"]]},
+lumbalgia:{lv:2,t:"Cochrane: el ejercicio reduce el dolor frente a no tratar (Hayden 2021) y Pilates mejora dolor y discapacidad frente a intervención mínima (Yamato 2015). Un metaanálisis en red ubicó a Pilates entre los ejercicios más eficaces, con certeza baja. El control motor funciona, pero no es superior a otros ejercicios. NICE recomienda programas de ejercicio.",s:[["Hayden et al. 2021 · Cochrane — ejercicio en lumbalgia crónica","https://pubmed.ncbi.nlm.nih.gov/34580864/"],["Hayden et al. 2021 · metaanálisis en red por tipo de ejercicio","https://pubmed.ncbi.nlm.nih.gov/34538747/"],["Yamato et al. 2015 · Cochrane — Pilates for low back pain","https://pubmed.ncbi.nlm.nih.gov/26133923/"],["Saragiotto et al. 2016 · Cochrane — control motor","https://doi.org/10.1002/14651858.CD012004"],["NICE NG59 · lumbalgia y ciática","https://www.nice.org.uk/guidance/ng59"]]},
+hernia:{lv:3,t:"No hay ensayos de Pilates específicos para hernia. Evitar la flexión repetida con carga se apoya en estudios biomecánicos (en columnas animales). Muchos pacientes con dolor discal tienen preferencia direccional en extensión: los ejercicios acordes a esa preferencia dan mejores resultados.",s:[["Callaghan y McGill 2001 · flexión repetida y herniación","https://pubmed.ncbi.nlm.nih.gov/11114441/"],["Drake et al. 2010 · flexión más torsión","https://pubmed.ncbi.nlm.nih.gov/19815318/"],["Yamato et al. 2015 · Cochrane Pilates y lumbalgia","https://pubmed.ncbi.nlm.nih.gov/26133923/"],["May y Aina 2012 · centralización y preferencia direccional","https://pubmed.ncbi.nlm.nih.gov/22695365/"]]},
+estenosis:{lv:2,t:"La evidencia sobre ejercicio en estenosis es limitada y no define qué tipo de ejercicio es mejor. Los programas estudiados suelen usar flexión lumbar y la extensión suele empeorar los síntomas. Ejercicio combinado con terapia manual mostró mejoras a corto plazo.",s:[["Comer et al. 2023 · revisión de ejercicio en estenosis","https://eprints.whiterose.ac.uk/208852/"],["Revisión 2015 · ejercicio en estenosis lumbar","https://pmc.ncbi.nlm.nih.gov/articles/PMC6125093/"],["Ammendolia et al. 2022 · revisión actualizada de tratamiento no quirúrgico","https://bmjopen.bmj.com/content/12/1/e057724"]]},
+ciatica:{lv:3,t:"NICE recomienda programas de ejercicio en lumbalgia con o sin ciática. No encontré estudios específicos de Pilates para ciática: evitar la tensión neural sostenida es criterio clínico.",s:[["NICE NG59 · lumbalgia y ciática","https://www.nice.org.uk/guidance/ng59"]]},
+osteoporosis:{lv:2,t:"Consenso internacional: fuerza, impacto adaptado, equilibrio y extensión de columna; evitar flexión marcada de columna. Con fractura vertebral previa, las pautas son más prudentes. Un estudio clásico asoció los ejercicios de flexión a más fracturas vertebrales.",s:[["Too Fit To Fracture 2014 · recomendaciones de ejercicio","https://pubmed.ncbi.nlm.nih.gov/24281053/"],["Strong, Steady and Straight 2022 · consenso de ejercicio y osteoporosis","https://pmc.ncbi.nlm.nih.gov/articles/PMC9304091/"],["Sinaki y Mikkelsen 1984 · flexión vs extensión","https://pubmed.ncbi.nlm.nih.gov/6487063/"]]},
+cervicalgia:{lv:2,t:"Pocos estudios: hay evidencia moderada de que Pilates mejora dolor y función en dolor cervical. Hacer los supinos con la cabeza apoyada es práctica clínica.",s:[["Cemin et al. 2017 · revisión Pilates y dolor cervical","https://doi.org/10.1590/1980-5918.030.S01.AR05"],["Lazoura et al. 2025 · metaanálisis Pilates y cervicalgia crónica","https://doi.org/10.1186/s12891-025-08888-2"],["Blanpied et al. 2017 · guía JOSPT de dolor cervical","https://doi.org/10.2519/jospt.2017.0302"]]},
+hombro:{lv:1,t:"El ejercicio es el tratamiento de primera línea para el dolor subacromial. Evitar apoyo de peso en brazos en fase dolorosa es práctica clínica.",s:[["Haik et al. 2016 · BJSM revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/27288517/"],["Revisión de revisiones 2020","https://www.pubmed.gov/31726927/"],["Metaanálisis 2024 · estabilización escapular","https://pmc.ncbi.nlm.nih.gov/articles/PMC10940535/"],["Desmeules et al. 2025 · guía JOSPT de tendinopatía del manguito","https://doi.org/10.2519/jospt.2025.13182"]]},
 rodilla:{lv:2,t:"Consenso internacional: ejercicio combinando cadera y rodilla para el dolor patelofemoral. Limitar la flexión profunda con carga es práctica clínica.",s:[["Collins et al. 2018 · consenso de dolor patelofemoral","https://doi.org/10.1136/bjsports-2018-099397"]]},
-cadera:{lv:2,t:"Las precauciones tras prótesis por vía posterior son tradicionales, pero revisiones recientes no encuentran que reduzcan las luxaciones. Seguir siempre la pauta del cirujano.",s:[["Crompton et al. 2020 · precauciones tras vía posterior","https://doi.org/10.1080/17453674.2020.1795598"],["Metaanálisis 2024 · precauciones de cadera","https://pmc.ncbi.nlm.nih.gov/articles/PMC11651519/"]]},
-embarazo:{lv:1,t:"Guía del ACOG: el ejercicio es recomendable en la mayoría de embarazos. Desde el segundo trimestre, evitar estar mucho tiempo boca arriba. Evitar el prono es precaución práctica.",s:[["ACOG Committee Opinion 804 (2020)","https://doi.org/10.1097/AOG.0000000000003772"],["NIH/NCBI · guía para pacientes sobre ejercicio en el embarazo","https://www.ncbi.nlm.nih.gov/books/NBK582697/"]]},
+cadera:{lv:2,t:"Las precauciones tras prótesis por vía posterior son tradicionales, pero revisiones recientes no encuentran que reduzcan las luxaciones. Seguir siempre la pauta del cirujano.",s:[["Crompton et al. 2020 · precauciones tras vía posterior","https://doi.org/10.1080/17453674.2020.1795598"],["Metaanálisis 2024 · precauciones de cadera","https://pmc.ncbi.nlm.nih.gov/articles/PMC11651519/"],["OARSI 2019 · guía de artrosis de rodilla y cadera","https://pubmed.ncbi.nlm.nih.gov/31278997/"]]},
+embarazo:{lv:1,t:"Guía del ACOG: el ejercicio es recomendable en la mayoría de embarazos. Desde el segundo trimestre, evitar estar mucho tiempo boca arriba. Evitar el prono es precaución práctica.",s:[["ACOG Committee Opinion 804 (2020)","https://doi.org/10.1097/AOG.0000000000003772"],["NIH/NCBI · guía para pacientes sobre ejercicio en el embarazo","https://www.ncbi.nlm.nih.gov/books/NBK582697/"],["Mottola et al. 2019 · guía canadiense de actividad física en el embarazo","https://doi.org/10.1136/bjsports-2018-100056"]]},
 diastasis:{lv:2,t:"Evidencia de calidad baja a moderada: el ejercicio abdominal reduce un poco la separación. No hay un programa demostrado como mejor.",s:[["Gluppe et al. 2021 · revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/34391661/"],["Benjamin et al. 2023 · metaanálisis","https://pubmed.ncbi.nlm.nih.gov/36934466/"]]},
 suelo:{lv:1,t:"Revisión Cochrane: el entrenamiento del suelo pélvico cura o mejora la incontinencia de esfuerzo (evidencia alta a moderada). Evitar picos de presión es práctica clínica.",s:[["Dumoulin et al. 2018 · Cochrane","https://pubmed.ncbi.nlm.nih.gov/30288727/"]]},
-hiperlordosis:{lv:3,t:"Práctica clínica. Los estudios sobre Pilates y postura son pocos y de calidad variable.",s:[["Li et al. 2024 · Pilates, deformidades de columna y postura","https://doi.org/10.1186/s13102-024-00843-3"]]},
-hipercifosis:{lv:2,t:"Evidencia limitada: fortalecer extensores mejora la postura y, en osteoporosis, se asoció a menos fracturas vertebrales.",s:[["Li et al. 2024 · Pilates y postura","https://doi.org/10.1186/s13102-024-00843-3"],["Too Fit To Fracture 2014","https://pubmed.ncbi.nlm.nih.gov/24281053/"]]},
-escoliosis:{lv:2,t:"Metaanálisis con estudios de baja calidad: Pilates podría mejorar ángulo de Cobb, dolor y rotación, pero hay que interpretarlo con cautela.",s:[["Metaanálisis 2021 · Pilates y escoliosis","https://www.pubmed.gov/34596121/"],["Kuru Çolak et al. 2023 · revisión de alcance","https://doi.org/10.1007/s43390-023-00668-z"]]},
-tobillo:{lv:1,t:"El entrenamiento propioceptivo y de equilibrio reduce las recaídas de esguince.",s:[["McKeon y Hertel 2008 · revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/18523567/"],["Metaanálisis 2023 · prevención de esguince lateral","https://pubmed.ncbi.nlm.nih.gov/36630892/"]]}
+hiperlordosis:{lv:3,t:"Práctica clínica. Un metaanálisis no encontró un efecto claro del ejercicio sobre el ángulo de lordosis, y los estudios sobre Pilates y postura son pocos y de calidad variable.",s:[["Li et al. 2024 · Pilates, deformidades de columna y postura","https://doi.org/10.1186/s13102-024-00843-3"],["González-Gálvez et al. 2019 · metaanálisis de ejercicio en cifosis y lordosis","https://pmc.ncbi.nlm.nih.gov/articles/PMC6488071/"]]},
+hipercifosis:{lv:2,t:"Los programas de ejercicio reducen el ángulo de cifosis (efecto pequeño en mayores, certeza baja a moderada). Fortalecer extensores mejora la postura y, en osteoporosis, se asoció a menos fracturas vertebrales.",s:[["Li et al. 2024 · Pilates y postura","https://doi.org/10.1186/s13102-024-00843-3"],["Too Fit To Fracture 2014","https://pubmed.ncbi.nlm.nih.gov/24281053/"],["González-Gálvez et al. 2019 · metaanálisis de ejercicio en cifosis","https://pmc.ncbi.nlm.nih.gov/articles/PMC6488071/"],["Revisión 2021 · ejercicio e hipercifosis en mayores de 45","https://link.springer.com/article/10.1007/s11657-021-00998-3"]]},
+escoliosis:{lv:2,t:"Metaanálisis con estudios de baja calidad: Pilates podría mejorar ángulo de Cobb, dolor y rotación, pero hay que interpretarlo con cautela. La guía SOSORT recomienda ejercicios específicos para escoliosis (autocorrección 3D), que no equivalen a Pilates general.",s:[["Metaanálisis 2021 · Pilates y escoliosis","https://www.pubmed.gov/34596121/"],["Kuru Çolak et al. 2023 · revisión de alcance","https://doi.org/10.1007/s43390-023-00668-z"],["SOSORT 2016 · guía de tratamiento conservador","https://pmc.ncbi.nlm.nih.gov/articles/PMC5795289/"]]},
+tobillo:{lv:1,t:"El entrenamiento propioceptivo y de equilibrio reduce las recaídas de esguince.",s:[["McKeon y Hertel 2008 · revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/18523567/"],["Metaanálisis 2023 · prevención de esguince lateral","https://pubmed.ncbi.nlm.nih.gov/36630892/"],["Guía JOSPT 2021 · esguince lateral de tobillo","https://www.orthopt.org/uploads/content_files/files/jospt.2021.0302.pdf"]]}
 };
 const EVL={1:"Respaldo sólido",2:"Evidencia limitada / consenso",3:"Práctica clínica"};
+/* ---------- Base de cada ubicación: principio con fuente vs criterio clínico ---------- */
+// Rasgos de movimiento de cada ejercicio (descriptivos, sirven para enlazar con los principios de cada fuente)
+const FT={
+fc:"hundred rollup rollover rolling sls dls neckpull teaser seal openleg corkscrew saw spinestretch chestlift rhundred shortspine longspine stomachmassage shortboxround tendon upstretch obliquecurl rolldown standroll crisscross lowerlift jackknife arorollback climbtree horseback coordination rollbackbar pushthrough towerex slteaser arohundred chteaser chspinestretch tbreathing tteaser chpike scissors elephant",
+fr:"saw corkscrew crisscross obliquecurl shortboxtwist snake",
+inv:"rollover jackknife shortspine longspine towerex tbreathing corkscrew",
+ext:"swanprep swan swimming dlkick slkick dart rocking swanbox pullstraps breaststroke tpull pextension swant chswan semicircle downstretch",
+fl:"pelvictilt shell spinestretch stomachmassage rollbackbar chspinestretch catcow",
+mc:"breath pelvictilt deadbug heelslide birddog kneefolds kneestirs armarcs ptoetaps pdeadbug clam bridge rbridge aroaddbridge slbridge quadhover sideplankknee pseated",
+tr:"breath heelslide deadbug kneefolds ptoetaps pdeadbug pelvictilt aroaddbridge",
+pf:"breath aroaddbridge",
+str:"footwork slfootwork footworkball chfootwork chslfoot squat pwallsquat tsquat chstepup chlunge bridge rbridge slbridge pbridge bridget hamcurl sidelegpress clam sidekick arosideleg tsidelegs aroaddbridge feetstraps legsprings frogs arabesque hiphinge heelraise chcalf running standingfoot",
+hk:"clam sidekick arosideleg tsidelegs sidelegpress bridge rbridge slbridge aroaddbridge footwork slfootwork footworkball chfootwork chslfoot squat pwallsquat tsquat chstepup feetstraps arabesque frogs",
+bal:"standingfoot heelraise chstandpump pseated chstepup chlunge scooter sidesplits chcalf slfootwork chslfoot running",
+calf:"running heelraise chcalf footwork slfootwork chfootwork chslfoot standingfoot",
+sc:"armsupine rowing chestexp pullstraps armarcs standarms boxarms armsprings tpull kneelarms arochest",
+sup:"hundred legcircle sls dls scissors chestlift deadbug heelslide pelvictilt bridge corkscrew footwork slfootwork rhundred rbridge frogs running armsupine backstroke feetstraps semicircle jumpboard armarcs kneefolds kneestirs obliquecurl slbridge crisscross lowerlift aroaddbridge pbridge ptoetaps coordination footworkball legsprings armsprings bridget windshield arohundred pdeadbug",
+imp:"jumpboard"};
+const FEAT={};for(const k in FT)FT[k].split(" ").forEach(id=>(FEAT[id]=FEAT[id]||new Set()).add(k));
+const S_={
+yam:["Yamato et al. 2015 · Cochrane — Pilates y lumbalgia","https://pubmed.ncbi.nlm.nih.gov/26133923/"],
+sar:["Saragiotto et al. 2016 · Cochrane — ejercicio de control motor","https://doi.org/10.1002/14651858.CD012004"],
+nice:["NICE NG59 · lumbalgia y ciática (2016, act. 2020)","https://www.nice.org.uk/guidance/ng59"],
+cal:["Callaghan y McGill 2001 · flexión repetida y herniación","https://pubmed.ncbi.nlm.nih.gov/11114441/"],
+dra:["Drake et al. 2010 · flexión más torsión","https://pubmed.ncbi.nlm.nih.gov/19815318/"],
+may:["May y Aina 2012 · centralización y preferencia direccional","https://pubmed.ncbi.nlm.nih.gov/22695365/"],
+com:["Comer et al. 2023 · ejercicio en estenosis","https://eprints.whiterose.ac.uk/208852/"],
+ste:["Revisión 2015 · ejercicio en estenosis lumbar","https://pmc.ncbi.nlm.nih.gov/articles/PMC6125093/"],
+sss:["Strong, Steady and Straight 2022 · consenso de ejercicio y osteoporosis","https://pubmed.ncbi.nlm.nih.gov/35577538/"],
+sin:["Sinaki y Mikkelsen 1984 · flexión vs extensión","https://pubmed.ncbi.nlm.nih.gov/6487063/"],
+bla:["Blanpied et al. 2017 · guía JOSPT de dolor cervical","https://doi.org/10.2519/jospt.2017.0302"],
+des:["Desmeules et al. 2025 · guía JOSPT de tendinopatía del manguito","https://doi.org/10.2519/jospt.2025.13182"],
+hai:["Haik et al. 2016 · BJSM revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/27288517/"],
+col:["Collins et al. 2018 · consenso de dolor patelofemoral","https://doi.org/10.1136/bjsports-2018-099397"],
+oar:["OARSI 2019 · guía de artrosis de rodilla y cadera","https://pubmed.ncbi.nlm.nih.gov/31278997/"],
+aco:["ACOG Committee Opinion 804 (2020)","https://doi.org/10.1097/AOG.0000000000003772"],
+mot:["Mottola et al. 2019 · guía canadiense de actividad física en el embarazo","https://doi.org/10.1136/bjsports-2018-100056"],
+glu:["Gluppe et al. 2021 · revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/34391661/"],
+ben:["Benjamin et al. 2023 · metaanálisis","https://pubmed.ncbi.nlm.nih.gov/36934466/"],
+dum:["Dumoulin et al. 2018 · Cochrane","https://pubmed.ncbi.nlm.nih.gov/30288727/"],
+gon:["González-Gálvez et al. 2019 · metaanálisis de ejercicio en cifosis y lordosis","https://pmc.ncbi.nlm.nih.gov/articles/PMC6488071/"],
+pon:["Revisión 2021 · ejercicio e hipercifosis en mayores de 45","https://link.springer.com/article/10.1007/s11657-021-00998-3"],
+mck:["McKeon y Hertel 2008 · revisión sistemática","https://pubmed.ncbi.nlm.nih.gov/18523567/"],
+jos:["Guía JOSPT 2021 · esguince lateral de tobillo","https://www.orthopt.org/uploads/content_files/files/jospt.2021.0302.pdf"]};
+// Principios con fuente: rasgos (f), ubicaciones que respalda (r), texto y fuentes
+const RULES={
+lumbalgia:[{f:"mc",r:"ok co",t:"El ejercicio de control motor reduce dolor y discapacidad frente a intervención mínima (no es superior a otros ejercicios).",s:"sar yam nice"}],
+hernia:[{f:"fc",r:"no",t:"La flexión repetida con carga se asocia a herniación discal (estudios biomecánicos en columnas animales).",s:"cal dra"},
+ {f:"fr",r:"no",t:"Flexión combinada con torsión: mayor daño discal en estudios biomecánicos.",s:"dra"},
+ {f:"ext",r:"ok co",t:"Muchos pacientes con dolor discal muestran preferencia direccional en extensión y responden mejor a ejercicios acordes (solo si centraliza los síntomas).",s:"may"}],
+estenosis:[{f:"ext",r:"no",t:"En la estenosis los síntomas suelen empeorar en extensión lumbar.",s:"com ste"},
+ {f:"fl",r:"ok co",t:"Los programas estudiados en estenosis suelen usar flexión lumbar suave.",s:"ste com"}],
+ciatica:[{f:"mc",r:"ok co",t:"NICE recomienda programas de ejercicio en lumbalgia con o sin ciática.",s:"nice"}],
+osteoporosis:[{f:"fc",r:"no",t:"Evitar flexión de columna marcada, cargada o repetida; los ejercicios en flexión se asociaron a más fracturas vertebrales.",s:"sss sin"},
+ {f:"fr",r:"no",t:"Evitar flexión con torsión de columna.",s:"sss"},
+ {f:"inv",r:"no",t:"Las inversiones implican flexión marcada con carga sobre la columna.",s:"sss"},
+ {f:"ext",r:"ok co",t:"«Straight»: ejercicio de extensores de columna para postura y posible reducción de fracturas vertebrales.",s:"sss sin"},
+ {f:"str",r:"ok co",t:"«Strong»: ejercicio de fuerza para el hueso.",s:"sss"},
+ {f:"bal",r:"ok co",t:"«Steady»: fuerza y equilibrio para reducir caídas.",s:"sss"},
+ {f:"imp",r:"co",t:"Impacto adaptado según riesgo (hasta el de una caminata rápida si hubo fractura vertebral).",s:"sss"}],
+cervicalgia:[{f:"sc",r:"ok co",t:"La guía JOSPT recomienda fortalecimiento escapulotorácico y del miembro superior en el dolor cervical.",s:"bla"}],
+hombro:[{f:"sc",r:"ok co",t:"El ejercicio progresivo de fuerza y control motor es el tratamiento central del dolor de manguito rotador.",s:"des hai"}],
+rodilla:[{f:"hk",r:"ok co",t:"El consenso recomienda ejercicio combinando cadera y rodilla en el dolor patelofemoral.",s:"col"}],
+cadera:[{f:"str hk",r:"ok co",t:"El ejercicio terrestre estructurado es tratamiento central en la artrosis de cadera.",s:"oar"}],
+embarazo:[{f:"sup",r:"co no",t:"Limitar el supino prolongado desde el segundo trimestre y cambiar de posición si da mareo o malestar.",s:"aco mot"},
+ {f:"str bal mc sc",r:"ok co",t:"El ejercicio moderado y de fuerza es recomendable en embarazos sin contraindicación.",s:"aco mot"}],
+diastasis:[{f:"tr",r:"ok co",t:"El ejercicio abdominal reduce un poco la separación de los rectos (evidencia baja a moderada).",s:"glu ben"}],
+suelo:[{f:"pf",r:"ok co",t:"El entrenamiento del suelo pélvico cura o mejora la incontinencia de esfuerzo.",s:"dum"}],
+hipercifosis:[{f:"ext",r:"ok co",t:"Los programas de ejercicio, con fortalecimiento de extensores, reducen el ángulo de cifosis (efecto pequeño en mayores).",s:"gon pon"}],
+tobillo:[{f:"bal",r:"ok co",t:"El entrenamiento de equilibrio y propiocepción reduce las recaídas de esguince.",s:"mck jos"},
+ {f:"calf",r:"ok co",t:"La guía recomienda ejercicio terapéutico progresivo tras el esguince.",s:"jos"}]};
+function basis(pid,id,rk){const fs=FEAT[id];if(!fs)return null;
+  return (RULES[pid]||[]).find(x=>x.r.split(" ").includes(rk)&&x.f.split(" ").some(f=>fs.has(f)))||null}
+const srcL=r=>r.s.split(" ").map(k=>`<a href="${esc(S_[k][1])}" target="_blank" rel="noopener">${esc(S_[k][0])}</a>`).join(" · ");
+const bTag=(pid,id,rk)=>basis(pid,id,rk)?'<span class="bs f">Con fuente</span>':'<span class="bs c">Criterio clínico</span>';
+
 function evHtml(ids){return ids.map(id=>{const e=EVID[id];if(!e)return"";const p=P.find(x=>x.id==id);
   return `<div class="ev"><div class="evh"><span class="lvl l${e.lv}">${EVL[e.lv]}</span>${ids.length>1?`<b>${esc(p.n)}</b>`:""}</div><p>${esc(e.t)}</p>${e.s.length?`<ul>${e.s.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>`:'<p class="count">Sin fuente específica.</p>'}</div>`}).join("")}
 /* dibujos: figura esquemática por ejercicio */
-// [prop,hx,hy,torso,lThigh,lShin,rThigh,rShin,lUpArm,lForearm,rUpArm,rForearm,headAngle?,straps?]
+// [prop,hx,hy,torso,lThigh,lShin,rThigh,rShin,lUpArm,lForearm,rUpArm,rForearm,headAngle?,straps?,accesorio?]
+// prop: m mat, s de pie, t torre, c chair, r… reformer · accesorio: "oh/ok/of" aro en manos/rodillas/pies, "bk" pelota entre rodillas, ["b",x,y,r] pelota
 const POSE={
 hundred:["m",64,55,165,40,40,40,40,5,5,2,2],
 rollup:["m",58,55,65,0,0,2,2,20,10,15,5],
@@ -553,9 +740,93 @@ lunge:["r",62,34,90,0,270,210,185,270,270,272,272],
 tendon:["r",84,40,100,190,190,192,192,280,280,275,275],
 feetstraps:["rs",58,48,180,65,65,60,60,355,355,353,353,null,"f"],
 standingfoot:["r",60,22,90,262,262,278,278,170,170,10,10],
-jumpboard:["rj",40,48,180,5,5,8,8,355,355,353,353]
+jumpboard:["rj",40,48,180,5,5,8,8,355,355,353,353],
+armarcs:["m",64,55,180,50,-50,52,-52,135,135,105,105],
+kneefolds:["m",64,55,180,90,0,50,-50,355,355,353,353],
+kneestirs:["m",64,55,180,85,0,95,5,355,355,353,353],
+obliquecurl:["m",64,55,155,50,-60,55,-55,20,40,350,10],
+rolldown:["m",50,55,120,40,-40,42,-42,10,0,5,-5],
+bookopening:["m",66,55,180,20,-60,22,-58,0,0,120,130,150],
+dart:["m",66,55,170,0,0,3,3,350,350,345,345,165],
+shell:["m",72,46,190,225,0,227,0,185,180,183,180,195],
+standroll:["s",55,28,300,270,270,272,272,270,270,268,268,290],
+heelraise:["s",60,26,90,270,270,272,272,270,270,268,268],
+squat:["s",58,36,70,320,240,322,242,0,0,355,0],
+quadhover:["m",68,40,180,260,350,262,352,270,270,268,268],
+thread:["m",68,40,190,270,0,272,0,270,270,300,240,200],
+slbridge:["m",60,42,213,10,-75,40,40,0,0,2,2,180],
+sideplankknee:["m",58,46,160,335,200,338,202,262,262,110,110],
+crisscross:["m",64,55,160,100,30,15,15,60,250,40,230],
+lowerlift:["m",64,55,165,60,60,62,62,110,10,115,15],
+legpullback:["m",60,46,160,345,345,30,30,275,270,272,268,160],
+jackknife:["m",46,35,268,90,90,92,92,0,0,2,2,180],
+pushup:["m",55,48,170,348,348,350,350,300,240,298,242],
+rocking:["m",62,52,150,10,150,12,152,330,340,332,342,140],
+aroaddbridge:["m",60,42,213,10,-75,12,-73,0,0,2,2,180,null,"ok"],
+arochest:["m",45,55,90,0,0,2,2,330,20,335,25,null,null,"oh"],
+arosideleg:["m",66,55,180,0,0,10,10,200,80,0,0,150,null,"of"],
+arorollback:["m",50,55,120,40,-40,42,-42,20,10,15,5,null,null,"oh"],
+arooverhead:["s",60,28,90,270,270,272,272,100,80,80,100,null,null,"oh"],
+pbridge:["m",62,46,200,15,0,17,2,0,0,2,2,180,null,["b",92,50.5,7.5]],
+pextension:["m",62,40,165,320,320,322,322,190,190,185,185,null,null,["b",60,49,9]],
+pwallsquat:["s",58,36,95,320,240,322,242,0,0,355,0,null,null,["b",52,24,6]],
+ptoetaps:["m",64,52,180,90,0,25,25,355,355,353,353,null,null,["b",64,55,3]],
+pplank:["m",61.5,42,167,355,355,357,357,270,270,272,272,null,null,["b",92,51.5,6.5]],
+pseated:["m",55,40,90,0,270,30,280,270,270,268,268,null,null,["b",55,49,9]],
+breaststroke:["rbls",60,36,160,0,0,2,2,175,170,170,165,155,"h"],
+tpull:["rbls",60,36,165,0,0,2,2,250,230,245,225,160,"h"],
+hamcurl:["rbls",46,36,10,180,60,182,55,200,280,195,280,20,"f"],
+sideover:["rb",48,38,150,0,330,2,330,150,150,145,145],
+climbtree:["rb",48,38,110,70,70,0,330,60,50,55,45],
+boxarms:["rb",48,38,90,0,330,2,330,190,100,185,95,null,"h"],
+horseback:["rb",48,38,110,280,270,282,272,190,180,185,180,null,"h"],
+sidelegpress:["r",60,48,180,30,-12,32,-14,200,80,0,0,150],
+scooter:["r",80,26,110,260,280,200,270,320,300,325,305],
+coordination:["rs",64,48,160,45,45,47,47,350,350,345,345,null,"h"],
+frontsplits:["r",62,22,90,290,290,245,245,180,0,0,0],
+footworkball:["r",60,48,180,30,-12,32,-14,355,355,353,353,null,null,"bk"],
+rollbackbar:["t",48,53,115,10,355,12,357,20,10,15,5,null,"h"],
+pushthrough:["t",48,53,60,0,0,2,2,40,30,35,25,null,"h"],
+legsprings:["t",62,53,0,135,135,138,138,180,180,182,182,null,"f"],
+armsprings:["t",64,53,180,50,-50,52,-52,110,110,115,115,null,"h"],
+towerex:["t",40,36,250,140,160,142,162,0,0,2,2,180,"f"],
+catstretcht:["t",40,40,10,270,180,272,182,10,30,12,32,null,"h"],
+bridget:["t",62,40,205,20,-20,22,-18,0,0,2,2,180,"f"],
+mermaidt:["t",50,53,70,0,180,355,185,40,30,140,130,null,"h"],
+standarms:["t",60,26,90,270,270,272,272,220,200,225,205,null,"h"],
+swant:["t",50,53,15,180,180,182,182,30,20,32,22,10,"h"],
+chfootwork:["c",46,35,95,335,310,337,312,300,280,295,275],
+chslfoot:["c",46,35,95,335,310,10,350,300,280,295,275],
+chstepup:["c",55,18,90,190,260,300,290,270,270,268,268],
+chstandpump:["c",96,28,90,270,270,210,260,270,270,268,268],
+chswan:["c",38,32,10,190,190,192,192,300,290,302,292,20],
+chmermaid:["c",46,35,110,0,270,355,265,300,300,120,110],
+chtriceps:["c",46,35,90,180,270,182,272,320,300,322,302],
+chtwist:["c",46,35,90,0,270,2,272,180,180,0,0],
+hiphinge:["s",58,28,30,270,270,272,272,270,270,268,268,20],
+windshield:["m",64,55,180,60,-20,62,-18,355,355,353,353],
+slteaser:["m",58,54,120,42,42,40,-40,40,40,45,45],
+sidekneel:["m",62,40,95,260,180,20,20,260,260,40,40],
+hipcircles:["m",50,55,135,40,40,45,45,200,270,205,268],
+arohundred:["m",64,55,165,40,40,40,40,5,5,2,2,null,null,"of"],
+pdeadbug:["m",64,55,180,90,0,25,25,90,90,170,170,null,null,["b",76,36,7]],
+prollout:["m",72,44,170,260,0,262,0,240,190,238,188,null,null,["b",44,50,8]],
+thighstretch:["r",62,36,105,270,0,272,0,0,0,355,0,null],
+arabesque:["r",62,36,180,270,0,10,10,270,270,268,268],
+revknee:["r",52,34,200,285,0,288,0,195,195,193,193],
+snake:["r",50,36,20,195,195,197,197,345,345,90,90],
+star:["r",52,34,20,200,200,170,170,340,340,90,90],
+chpike:["c",60,14,240,300,300,302,302,300,300,298,298],
+chteaser:["c",46,35,120,20,330,22,332,40,40,45,45],
+chcalf:["c",74,18,90,280,280,282,282,200,250,195,245],
+chlunge:["c",55,18,90,190,260,300,290,270,270,268,268],
+chspinestretch:["c",46,35,40,180,270,182,272,330,300,332,302],
+tsidelegs:["t",62,53,180,20,20,0,0,200,80,0,0,150,"f"],
+tbreathing:["t",44,34,255,150,150,152,152,0,0,2,2,180,"f"],
+tteaser:["t",60,52,130,40,40,42,42,20,20,22,22,null,"h"],
+tsquat:["t",58,36,80,320,240,322,242,10,10,8,8,null,"h"]
 };
-function fig(id){const p=POSE[id];if(!p)return"";const[pr,hx,hy,T,lt,ls,rt,rs,lua,lfa,rua,rfa,H,S]=p;
+function fig(id){const p=POSE[id];if(!p)return"";const[pr,hx,hy,T,lt,ls,rt,rs,lua,lfa,rua,rfa,H,S,A]=p;
   const r=a=>a*Math.PI/180,pt=(x,y,a,L)=>[x+L*Math.cos(r(a)),y-L*Math.sin(r(a))],f=n=>n.toFixed(1);
   const sh=pt(hx,hy,T,22),hd=pt(...sh,H==null?T:H,6.5);
   const lk=pt(hx,hy,lt,15),lf=pt(...lk,ls,15),rk=pt(hx,hy,rt,15),rf=pt(...rk,rs,15);
@@ -564,28 +835,35 @@ function fig(id){const p=POSE[id];if(!p)return"";const[pr,hx,hy,T,lt,ls,rt,rs,lu
   let pz="";
   if(pr=="m")pz=`<rect x="8" y="58" width="104" height="3" rx="1.5"/>`;
   else if(pr=="s")pz=`<rect x="20" y="58" width="80" height="2" rx="1"/>`;
+  else if(pr=="t")pz=`<rect x="6" y="56" width="104" height="3" rx="1.5"/><rect x="8" y="59" width="3" height="6"/><rect x="105" y="59" width="3" height="6"/><rect x="7" y="9" width="2.5" height="47"/><rect x="105.5" y="9" width="2.5" height="47"/><rect x="7" y="8" width="101" height="2.5" rx="1"/>`;
+  else if(pr=="c")pz=`<rect x="8" y="58" width="104" height="2" rx="1"/><rect x="30" y="34" width="32" height="24" rx="2"/><polygon points="62,55.5 86,45 87,47.5 63,58"/>`;
   else{pz=`<rect x="6" y="56" width="104" height="3" rx="1.5"/><rect x="8" y="59" width="3" height="6"/><rect x="105" y="59" width="3" height="6"/><rect x="22" y="49" width="52" height="5" rx="1.5"/><rect x="88" y="38" width="3" height="19" rx="1"/><rect x="85" y="36" width="9" height="3" rx="1.5"/>`;
     if(pr.includes("s"))pz+=`<rect x="7" y="22" width="2.5" height="34"/>`;
     if(pr=="rb")pz+=`<rect x="34" y="39" width="30" height="10" rx="1.5"/>`;
     if(pr.startsWith("rbl"))pz+=`<rect x="24" y="39" width="50" height="10" rx="1.5"/>`;
     if(pr=="rj")pz+=`<rect x="73" y="28" width="4" height="26" rx="1.5"/>`}
-  let st="";if(S){const post=[8.5,23];const ends=S=="h"?[lh,rh]:[lf,rf];st=ends.map(e=>`<line x1="${post[0]}" y1="${post[1]}" x2="${f(e[0])}" y2="${f(e[1])}"/>`).join("")}
-  const pts=[lf,lk,rf,rk,lh,le,rh,re,sh,[hx,hy],[hd[0]-5,hd[1]-5],[hd[0]+5,hd[1]+5]];
+  let st="";if(S){const ends=S=="h"?[lh,rh]:[lf,rf];st=ends.map(e=>{const post=pr=="t"?(e[0]<58?[8.5,12]:[106.5,12]):[8.5,23];return `<line x1="${post[0]}" y1="${post[1]}" x2="${f(e[0])}" y2="${f(e[1])}"/>`}).join("")}
+  let ac="",ab="",aext=[];if(A){const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let k,c,rr;
+    if(Array.isArray(A)){k="b";c=[A[1],A[2]];rr=A[3]}else{k=A[0]=="o"?"o":"b";c=A[1]=="h"?mid(lh,rh):A[1]=="f"?mid(lf,rf):mid(lk,rk);rr=k=="o"?4.5:3}
+    const ci=`<circle class="${k=="o"?"ar":"bl"}" cx="${f(c[0])}" cy="${f(c[1])}" r="${rr}"/>`;if(k=="o")ac=ci;else ab=ci;aext=[[c[0]-rr,c[1]-rr],[c[0]+rr,c[1]+rr]]}
+  const pts=[lf,lk,rf,rk,lh,le,rh,re,sh,[hx,hy],[hd[0]-5,hd[1]-5],[hd[0]+5,hd[1]+5],...aext];
   let x0=Math.min(...pts.map(q=>q[0]))-7,x1=Math.max(...pts.map(q=>q[0]))+7,y0=Math.min(...pts.map(q=>q[1]))-7,y1=Math.max(pr=="m"||pr=="s"?62:58,...pts.map(q=>q[1]))+4;
-  if(pr[0]=="r"){x0=Math.min(x0,4);x1=Math.max(x1,112);y1=Math.max(y1,66)}
+  if(pr[0]=="r"||pr=="t"){x0=Math.min(x0,4);x1=Math.max(x1,112);y1=Math.max(y1,66)}if(pr=="t")y0=Math.min(y0,5);if(pr=="c"){x0=Math.min(x0,4);x1=Math.max(x1,112)}
   const AR=1.45;let w=x1-x0,h=y1-y0;if(w/h<AR){const d=h*AR-w;x0-=d/2;w=h*AR}else{const d=w/AR-h;y0-=d;h=w/AR}
-  return `<svg class="fig-ex" viewBox="${f(x0)} ${f(y0)} ${f(w)} ${f(h)}" aria-hidden="true"><g class="pz">${pz}</g><g class="st">${st}</g><g class="bd">${L(lf,lk,[hx,hy])}${L(lh,le,sh)}<line x1="${f(hx)}" y1="${f(hy)}" x2="${f(sh[0])}" y2="${f(sh[1])}"/>${L(rf,rk,[hx,hy])}${L(rh,re,sh)}</g><circle class="hd" cx="${f(hd[0])}" cy="${f(hd[1])}" r="5"/></svg>`}
+  return `<svg class="fig-ex" viewBox="${f(x0)} ${f(y0)} ${f(w)} ${f(h)}" aria-hidden="true"><g class="pz">${pz}</g><g class="st">${st}</g>${ab}<g class="bd">${L(lf,lk,[hx,hy])}${L(lh,le,sh)}<line x1="${f(hx)}" y1="${f(hy)}" x2="${f(sh[0])}" y2="${f(sh[1])}"/>${L(rf,rk,[hx,hy])}${L(rh,re,sh)}</g><circle class="hd" cx="${f(hd[0])}" cy="${f(hd[1])}" r="5"/>${ac}</svg>`}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const $=id=>document.getElementById(id);
-let cur=P[1],ap="all",ap2="all",lv="all",sel=-1;
+let cur=P[1],ap="all",ap2="all",lv="all",acc="all",sty="all",sel=-1;
 
-const exBtn=e=>`<button class="ex" data-ex="${e[0]}"><span class="th">${fig(e[0])}</span><span><b>${esc(e[1])}</b><span class="f"><span class="tag ${e[2]}">${e[2]=="M"?"Mat":"Reformer"}</span> ${esc(e[4])}</span></span></button>`;
+const exBtn=(e,b)=>`<button class="ex" data-ex="${e[0]}"><span class="th">${fig(e[0])}</span><span><b>${esc(e[1])}</b><span class="f">${tagH(e,1)}${b||""} ${esc(e[4])}</span></span></button>`;
 function renderP(){
   $("ptitle").textContent=cur.n;$("pnote").textContent=cur.note;$("pev").innerHTML=evHtml(cur.alumno?(cur.pats||[]):[cur.id]);
   const col=(cls,t,sub,ids)=>{const list=ids.map(i=>byId[i]).filter(e=>e&&(ap=="all"||e[2]==ap));
-    return `<div class="col ${cls}"><h3><span class="dot"></span>${t} <span class="count">${list.length}</span></h3><p class="sub">${sub}</p>${list.map(exBtn).join("")||'<div class="empty">Sin ejercicios en este aparato.</div>'}</div>`};
+    return `<div class="col ${cls}"><h3><span class="dot"></span>${t} <span class="count">${list.length}</span></h3><p class="sub">${sub}</p>${list.map(e=>exBtn(e,cur.alumno?"":bTag(cur.id,e[0],cls))).join("")||'<div class="empty">Sin ejercicios en este aparato.</div>'}</div>`};
+  const known=new Set([...cur.ok,...cur.co,...cur.no]),nt=EX.filter(e=>!known.has(e[0])&&(ap=="all"||e[2]==ap));
+  $("pnts").textContent=`Sin clasificar para esta dolencia (${nt.length}): usar con criterio`;$("pnt").innerHTML=nt.map(exBtn).join("");$("pntbox").hidden=!nt.length;
   $("cols").innerHTML=col("ok","Principales","Base del trabajo para esta dolencia",cur.ok)+col("co","Complementarios","Suman una vez tolerados los principales",cur.co)+col("no","Evitar","No usar con esta dolencia",cur.no);
   document.querySelectorAll("#chips .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.p==cur.id));
   $("pback").hidden=!cur.alumno;
@@ -613,18 +891,26 @@ const resetSeg=id=>$(id).querySelectorAll("button").forEach((x,i)=>x.setAttribut
 seg("ap1","a",v=>{ap=v;renderP();hClr()});
 function hClr(){$("hclear").hidden=!$("q").value.trim()&&ap=="all"}
 $("q").addEventListener("input",hClr);
-$("hclear").onclick=()=>{$("q").value="";ap="all";resetSeg("ap1");hideS();renderP();hClr();$("q").focus()};seg("ap2","a",v=>{ap2=v;renderR()});seg("lv","l",v=>{lv=v;renderR()});
+$("hclear").onclick=()=>{$("q").value="";ap="all";resetSeg("ap1");hideS();renderP();hClr();$("q").focus()};seg("ap2","a",v=>{ap2=v;renderR()});seg("lv","l",v=>{lv=v;renderR()});seg("acc","c",v=>{acc=v;renderR()});seg("sty","s",v=>{sty=v;renderR()});
 
-function renderR(){const q=norm($("rq").value.trim());$("rclear").hidden=!q&&ap2=="all"&&lv=="all";
-  const list=EX.filter(e=>(ap2=="all"||e[2]==ap2)&&(lv=="all"||e[3]==lv)&&(!q||norm(e[1]+" "+e[4]+" "+e[5]).includes(q)));
+const exTxt=e=>norm(e[1]+" "+e[4]+" "+e[5]+" "+AP[e[2]]+" "+(e[6]?ACC[e[6]]:"")+(e[7]?" contemporaneo":" clasico")+(e[2]=="T"?" cadillac tower":e[2]=="C"?" wunda silla":"")+(e[6]=="aro"?" magic circle":e[6]=="pelota"?" fitball balon ball":e[6]=="cajon"?" box":""));
+function renderR(){const q=norm($("rq").value.trim());$("rclear").hidden=!q&&ap2=="all"&&lv=="all"&&acc=="all"&&sty=="all";
+  const list=EX.filter(e=>(ap2=="all"||e[2]==ap2)&&(lv=="all"||e[3]==lv)&&(acc=="all"||e[6]==acc)&&(sty=="all"||e[7]==sty)&&(!q||q.split(/\s+/).every(w=>exTxt(e).includes(w))));
   $("count").textContent=`${list.length} de ${EX.length} ejercicios`;
-  $("grid").innerHTML=list.map(e=>`<button class="card" data-ex="${e[0]}"><span class="cfig">${fig(e[0])}</span><span class="cmt"><span class="tag ${e[2]}">${e[2]=="M"?"Mat":"Reformer"}</span> <span class="count">${e[3]}</span></span><h3>${esc(e[1])}</h3><p>${esc(e[4])}</p></button>`).join("")||'<p class="empty">Ningún ejercicio coincide con ese filtro.</p>'}
+  $("grid").innerHTML=list.map(e=>`<button class="card" data-ex="${e[0]}"><span class="cfig">${fig(e[0])}</span><span class="cmt">${tagH(e)}${e[7]?'<span class="tag ct">Contemporáneo</span>':""} <span class="count">${e[3]}</span></span><h3>${esc(e[1])}</h3><p>${esc(e[4])}</p></button>`).join("")||'<p class="empty">Ningún ejercicio coincide con ese filtro.</p>'}
 $("rq").addEventListener("input",renderR);
 
-const ytUrl=e=>"https://www.youtube.com/results?search_query="+encodeURIComponent(e[1].split("/")[0].replace(/\(.*?\)/g,"").trim()+" pilates "+(e[2]=="M"?"mat":"reformer")+" tutorial");
+const YTA={M:"mat",R:"reformer",T:"cadillac tower",C:"wunda chair"},YTX={cajon:"box",aro:"magic circle",pelota:"ball"};
+const ytUrl=e=>"https://www.youtube.com/results?search_query="+encodeURIComponent(e[1].split("/")[0].replace(/\(.*?\)/g,"").replace(/^(Short Box|Box sentado|Box):\s*/,"").trim()+" pilates "+YTA[e[2]]+(e[6]?" "+YTX[e[6]]:"")+" tutorial");
+function evEx(e){const inAny=P.some(p=>p.ok.includes(e[0])||p.co.includes(e[0])||p.no.includes(e[0]));const t=[];
+  t.push("Los estudios de Pilates evalúan programas completos, no ejercicios sueltos. Más abajo, en cada patología se indica si la ubicación sale de un principio con fuente (con la cita) o si es criterio clínico.");
+  if(e[2]=="T"||e[2]=="C"||e[6])t.push("Casi todos los ensayos usan Mat y Reformer; con "+(e[2]=="T"?"Torre/Cadillac":e[2]=="C"?"Chair":ACC[e[6]].toLowerCase())+" hay muy pocos estudios específicos, así que su indicación se extrapola de los mismos principios de movimiento.");
+  if(e[7])t.push("Enfoque contemporáneo (columna neutra, respiración, progresiones graduadas): muchos programas de rehabilitación estudiados usan versiones modificadas de este tipo.");
+  if(!inAny)t.push("No está clasificado para ninguna patología de la guía: no está contraindicado, pero tampoco indicado específicamente. Usarlo con criterio y valoración individual.");
+  return `<details class="evbox"><summary>Aclaraciones sobre la evidencia</summary>${t.map(x=>`<p>${esc(x)}</p>`).join("")}</details>`}
 function openEx(id){const e=byId[id];if(!e)return;
-  const rel=k=>P.filter(p=>p[k].includes(id)).map(p=>`<li>${esc(p.n)}</li>`).join("")||"<li>—</li>";
-  $("dbody").innerHTML=`<button class="close" id="cl">Cerrar</button><span class="tag ${e[2]}">${e[2]=="M"?"Mat":"Reformer"}</span> <span class="meta">${e[3]} · ${esc(e[4])}</span><h2>${esc(e[1])}</h2><div class="dfig">${fig(id)}</div><p>${esc(e[5])}</p>
+  const rel=k=>P.filter(p=>p[k].includes(id)).map(p=>{const b=basis(p.id,id,k);return `<li>${esc(p.n)} ${b?`<span class="bs f">Con fuente</span><small class="bsr">${esc(b.t)} ${srcL(b)}</small>`:'<span class="bs c">Criterio clínico</span>'}</li>`}).join("")||"<li>—</li>";
+  $("dbody").innerHTML=`<button class="close" id="cl">Cerrar</button>${tagH(e)}${e[7]?'<span class="tag ct">Contemporáneo</span>':""} <span class="meta">${e[3]} · ${esc(e[4])}</span><h2>${esc(e[1])}</h2><div class="dfig">${fig(id)}</div><p>${esc(e[5])}</p>${evEx(e)}
   <a class="yt" href="${ytUrl(e)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Ver cómo se hace en YouTube</a><p class="ythint">Abre una búsqueda de vídeos de este ejercicio.</p>
   <h4 style="color:var(--ok)">Principal en</h4><ul>${rel("ok")}</ul><h4 style="color:var(--co)">Complementario en</h4><ul>${rel("co")}</ul><h4 style="color:var(--no)">Evitar en</h4><ul>${rel("no")}</ul>`;
   $("cl").onclick=()=>$("dlg").close();$("dlg").showModal()}
@@ -697,7 +983,7 @@ $("pback").onclick=()=>{tab("alum");window.scrollTo({top:0})};
 const DUR={footwork:6,slfootwork:4,frogs:4,rowing:5,kneelarms:4,armsupine:4,sidekick:5,stomachmassage:4,jumpboard:5,breath:3,mermaidr:3,mermaidm:3,shortboxround:3,shortboxflat:3,shortboxtwist:3,hundred:2,rhundred:2,catcow:2,pelvictilt:2,standingfoot:4,feetstraps:4,legcircle:3,clam:3,bridge:3,rbridge:3,swimming:2,running:2};
 const dur=id=>DUR[id]||3;
 let cItems=[],cId=null,cCtx="",clCol=null,clases=[],cap="all",dragSrc=null;
-const exLabel=e=>(e[2]=="M"?"Mat":"Reformer")+" · "+e[3];
+const exLabel=e=>AP[e[2]]+(e[6]?" con "+ACC[e[6]].toLowerCase():"")+" · "+e[3];
 const GRK={ok:"Para todos",co:"Complementario",no:"Evitar"};
 const shortN=p=>p.n.split(/[\/:]/)[0].trim();
 function gDec(v){const g={p:new Set(),a:new Set()};String(v||"").slice(2).split(",").filter(Boolean).forEach(t=>{const k=t[0],id=t.slice(2);if(k=="p"&&P.some(p=>p.id==id))g.p.add(id);if(k=="a")g.a.add(id)});return g}
@@ -742,7 +1028,7 @@ function renderG(){const on=cCtx.startsWith("g");$("gpanel").hidden=!on;if(!on)r
   const plan=groupPlan(cCtx);
   if(!plan){$("gres").innerHTML='<p class="empty">Marcá al menos una patología o un alumno para ver los ejercicios del grupo.</p>';return}
   const fil=ids=>ids.filter(id=>byId[id]&&(cap=="all"||byId[id][2]==cap));
-  const gi=(id,sub,add)=>{const e=byId[id];return `<div class="gi"><button class="ex" data-ex="${id}"><span class="th">${fig(id)}</span><span><b>${esc(e[1])}</b><span class="f"><span class="tag ${e[2]}">${e[2]=="M"?"Mat":"Reformer"}</span> ${esc(sub)}</span></span></button>${add?`<button class="ib" data-add="${id}" aria-label="Añadir ${esc(e[1])}">+</button>`:""}</div>`};
+  const gi=(id,sub,add)=>{const e=byId[id];return `<div class="gi"><button class="ex" data-ex="${id}"><span class="th">${fig(id)}</span><span><b>${esc(e[1])}</b><span class="f">${tagH(e,1)} ${esc(sub)}</span></span></button>${add?`<button class="ib" data-add="${id}" aria-label="Añadir ${esc(e[1])}">+</button>`:""}</div>`};
   const ok=fil(plan.ok),co=fil(plan.co),no=fil(plan.no),nt=fil(plan.nt);
   const col=(cls,t,sub,list,f,add)=>`<div class="col ${cls}"><h3><span class="dot"></span>${t} <span class="count">${list.length}</span></h3><p class="sub">${sub}</p>${list.map(id=>gi(id,f(id),add)).join("")||'<div class="empty">Ninguno con este filtro.</div>'}</div>`;
   $("gres").innerHTML=`<div class="rhead" style="margin:8px 0 0"><div><div class="gsum">${esc(plan.n)}</div><span class="count">${plan.ps.length} patología${plan.ps.length==1?"":"s"}: ${esc(plan.ps.map(shortN).join(", "))}</span></div><button class="btn pri" type="button" data-gload="1"${ok.length?"":" disabled"}>Cargar «Para todos» en la clase</button></div>
@@ -761,8 +1047,8 @@ function renderCtx(){const sel=$("cctx");const v=cCtx;
   `<optgroup label="Patologías">${P.map(p=>`<option value="p:${p.id}">${esc(p.n)}</option>`).join("")}</optgroup>`;
   if(v.startsWith("g")){sel.value="g";return}sel.value=[...sel.options].some(o=>o.value==v)?v:"";cCtx=sel.value}
 function renderPal(){const plan=ctxPlan(cCtx),q=norm($("cq").value.trim()),ord={ok:0,co:1,"":2,no:3};$("cclear").hidden=!q&&cap=="all";
-  const list=EX.filter(e=>(cap=="all"||e[2]==cap)&&(!q||norm(e[1]+" "+e[4]).includes(q))).map(e=>({e,r:rankOf(plan,e[0])})).sort((a,b)=>ord[a.r]-ord[b.r]);
-  $("plist").innerHTML=list.map(({e,r})=>`<div class="pi" draggable="true" data-x="${e[0]}"><span class="th">${fig(e[0])}</span><span class="nm"><b>${esc(e[1])}</b><span><span class="tag ${e[2]}">${e[2]=="M"?"Mat":"Ref."}</span> ${esc(e[4])} · ${dur(e[0])} min</span></span>${r?`<span class="rk ${r}">${rkL(plan,r)}</span>`:""}<button class="ib sm" data-ex="${e[0]}" aria-label="Ver detalle">i</button><button class="ib" data-add="${e[0]}" aria-label="Añadir ${esc(e[1])}">+</button></div>`).join("")||'<p class="empty">Ningún ejercicio coincide.</p>'}
+  const list=EX.filter(e=>(cap=="all"||e[2]==cap)&&(!q||q.split(/\s+/).every(w=>exTxt(e).includes(w)))).map(e=>({e,r:rankOf(plan,e[0])})).sort((a,b)=>ord[a.r]-ord[b.r]);
+  $("plist").innerHTML=list.map(({e,r})=>`<div class="pi" draggable="true" data-x="${e[0]}"><span class="th">${fig(e[0])}</span><span class="nm"><b>${esc(e[1])}</b><span>${tagH(e,1)} ${esc(e[4])} · ${dur(e[0])} min</span></span>${r?`<span class="rk ${r}">${rkL(plan,r)}</span>`:""}<button class="ib sm" data-ex="${e[0]}" aria-label="Ver detalle">i</button><button class="ib" data-add="${e[0]}" aria-label="Añadir ${esc(e[1])}">+</button></div>`).join("")||'<p class="empty">Ningún ejercicio coincide.</p>'}
 function renderCls(){const plan=ctxPlan(cCtx);const cl=plan&&plan.g&&plan.cmp.lvl;$("cwarn").innerHTML=cl?`<p class="gwarn ${cl} mini">${cl=="r"?"⚠ Grupo con patologías incompatibles: revisá el aviso de arriba.":"Atención: combinación delicada, revisá el aviso de arriba."}</p>`:"";const tot=cItems.reduce((s,i)=>s+(+i.min||0),0),goal=+$("cgoal").value||0;
   $("ctotal").textContent=(Math.round(tot*10)/10)+" min";$("cgoalt").textContent=goal?`de ${goal} min objetivo · ${cItems.length} ejercicio${cItems.length==1?"":"s"}`:"";
   const pct=goal?Math.min(100,tot/goal*100):0;$("cbar").style.width=pct+"%";$("cbar").classList.toggle("over",goal&&tot>goal);
@@ -778,7 +1064,7 @@ $("cctx").addEventListener("change",e=>{const v=e.target.value;cCtx=v=="g"?"g:":
 $("cq").addEventListener("input",renderPal);$("cgoal").addEventListener("input",renderCls);
 seg("ap3","a",v=>{cap=v;renderPal();renderG()});
 $("cclear").onclick=()=>{$("cq").value="";cap="all";resetSeg("ap3");renderPal();renderG();$("cq").focus()};
-$("rclear").onclick=()=>{$("rq").value="";ap2="all";lv="all";resetSeg("ap2");resetSeg("lv");renderR();$("rq").focus()};
+$("rclear").onclick=()=>{$("rq").value="";ap2="all";lv="all";acc="all";sty="all";resetSeg("ap2");resetSeg("lv");resetSeg("acc");resetSeg("sty");renderR();$("rq").focus()};
 $("aclear").onclick=()=>{$("aq").value="";renderA();$("aq").focus()};
 $("plist").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(b){addEx(b.dataset.add);b.textContent="✓";setTimeout(()=>b.textContent="+",700)}});
 $("clist").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
@@ -807,7 +1093,7 @@ $("csave").addEventListener("click",async()=>{if(!clCol){$("cmsg").textContent="
   catch(_){$("cmsg").textContent="No se pudo guardar la clase."}$("csave").disabled=false});
 $("ccopy").addEventListener("click",async()=>{if(!cItems.length){$("cmsg").textContent="La clase está vacía.";return}
   const tot=cItems.reduce((s,i)=>s+(+i.min||0),0),who=ctxName(cCtx);
-  const txt=`${$("cnom").value.trim()||"Clase de Pilates"}${who?" — "+who:""}\nDuración estimada: ${Math.round(tot*10)/10} min\n\n`+cItems.map((it,i)=>{const e=byId[it.ex];return `${i+1}. ${e[1]} (${e[2]=="M"?"Mat":"Reformer"}) — ${it.min} min`}).join("\n");
+  const txt=`${$("cnom").value.trim()||"Clase de Pilates"}${who?" — "+who:""}\nDuración estimada: ${Math.round(tot*10)/10} min\n\n`+cItems.map((it,i)=>{const e=byId[it.ex];return `${i+1}. ${e[1]} (${exLabel(e).split(" · ")[0]}) — ${it.min} min`}).join("\n");
   try{await navigator.clipboard.writeText(txt+gTxt(cCtx));$("cmsg").textContent="Clase copiada. Podés pegarla en WhatsApp o en una nota."}catch(_){$("cmsg").textContent="No se pudo copiar en este dispositivo."}});
 $("cnew").addEventListener("click",()=>{cItems=[];cId=null;$("cnom").value="";$("cmsg").textContent="";renderCls();renderSaved()});
 let cSure=null;

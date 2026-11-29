@@ -1,7 +1,7 @@
 {
   "name": "MB Pilates Fisio",
   "short_name": "MB Pilates Fisio",
-  "description": "Ejercicios de Mat y Reformer según la dolencia",
+  "description": "Ejercicios de Mat, Reformer, Torre y Chair según la dolencia",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
