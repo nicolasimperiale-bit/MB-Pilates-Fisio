@@ -67,6 +67,8 @@ service cloud.firestore {
       match /entries/{e} {
         allow read: if signed();
         allow create, update: if signed() && validEntry(g, e, request.resource.data);
+        // El admin solo puede anular un voto de MVP (dejarlo vacío), nunca cambiarlo.
+        allow update: if isAdmin(g) && onlyChanged(['mvp']) && request.resource.data.mvp == null;
         allow delete: if isAdmin(g);
       }
 

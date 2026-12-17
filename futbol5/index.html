@@ -223,7 +223,7 @@ function standings(sid){
 }
 function leaders(rows,k){const max=Math.max(0,...rows.map(r=>r[k]));return max?{max,who:rows.filter(r=>r[k]===max)}:null}
 const AWARDS=[['gol','Goleador',n=>n===1?'gol':'goles','prizeGol'],['ast','Asistidor',n=>n===1?'asistencia':'asistencias','prizeAst'],['mvp','MVP de la temporada',n=>n===1?'vez MVP':'veces MVP','prizeMvp']];
-function myPending(){const p=me();if(!p)return [];return S.matches.filter(m=>mState(m)==='open'&&inMatch(m,p.id)&&!S.entries.some(e=>e.mid===m.id&&e.pid===p.id))}
+function myPending(){const p=me();if(!p)return [];return S.matches.filter(m=>mState(m)==='open'&&inMatch(m,p.id)&&!S.entries.some(e=>e.mid===m.id&&e.pid===p.id&&e.mvp))}
 function adminPending(){return isAdmin()?S.matches.filter(m=>mState(m)==='review'):[]}
 
 /* ================= vistas ================= */
@@ -272,6 +272,11 @@ function vJoin(){
    <label class="f">Tu PIN (4 números)<input class="pin" data-f="jn.pin" value="${esc(getF('jn.pin',''))}" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off"></label><div><button ${busy?'disabled':''}>Sumarme</button></div></form></div>`;
 }
 
+function votesList(m){
+  const ents=entriesOf(m.id).filter(e=>e.mvp);if(!ents.length)return '';
+  return `<details style="margin-top:8px"><summary class="note" style="cursor:pointer">Votos de MVP (${ents.length}) · solo lo ve el admin</summary>${ents.map(e=>`<div class="pick"><span>${esc(pname(e.pid))} votó a <b>${esc(pname(e.mvp))}</b></span><button class="ghost sm" data-voidvote="${esc(e.id)}">Anular voto</button></div>`).join('')}
+   <p class="note">Anulá un voto solo si quien lo puso te lo pide: así puede volver a votar mientras la votación siga abierta.</p></details>`;
+}
 function teamSide(m,ids,cls,label,dot,showFinal){
   const f=m.final||{};
   return `<div class="side ${cls}"><h4><span class="dot ${dot}"></span>${label}</h4><ul>${(ids||[]).map(id=>{
@@ -288,29 +293,33 @@ function matchCard(m){
     body+=`<p class="note">${ents.length} de ${players.length} ya cargaron sus datos.</p>`;
     if(p&&inMatch(m,p.id)){
       const k='e.'+m.id,mine=S.entries.find(e=>e.mid===m.id&&e.pid===p.id);
-      if(getF(k)===undefined)setF(k,mine?{goals:mine.goals,ast:mine.ast,mvp:mine.mvp}:{goals:0,ast:0,mvp:null});
+      const src=mine?mine.at+'|'+mine.mvp:'';
+      if(getF(k)===undefined||getF(k+'.src')!==src)setF(k,mine?{goals:mine.goals,ast:mine.ast,mvp:mine.mvp,src}:{goals:0,ast:0,mvp:null,src});
+      const voided=mine&&!mine.mvp;
       const mv=getF(k+'.mvp',null);
-      body+=`<div class="card hot" style="margin:10px 0 0"><h3 style="margin-top:0">${mine?'Tu carga (podés cambiarla hasta que cierre)':'Te toca: cargá lo tuyo'}</h3>
+      body+=`<div class="card hot" style="margin:10px 0 0"><h3 style="margin-top:0">${voided?'El admin anuló tu voto de MVP: volvé a votar':mine?'Tu carga (podés cambiarla hasta que cierre)':'Te toca: cargá lo tuyo'}</h3>
        <div class="row">${stepper(k+'.goals','Mis goles')}${stepper(k+'.ast','Mis asist.')}</div>
        <p class="note">Tu voto de MVP (no podés votarte):</p>
        <div class="chips">${players.filter(id=>id!==p.id).map(id=>`<button type="button" class="chip ${mv===id?'on':''}" data-set="${esc(k)}.mvp|${esc(id)}">${esc(pname(id))}</button>`).join('')}</div>
-       <div class="row" style="margin-top:12px"><button data-save="${esc(m.id)}" ${busy?'disabled':''}>${mine?'Actualizar':'Guardar'}</button>${mine?'<span class="note">Guardado ✓</span>':''}</div></div>`;
+       <div class="row" style="margin-top:12px"><button data-save="${esc(m.id)}" ${busy?'disabled':''}>${mine?'Actualizar':'Guardar'}</button>${mine&&!voided?'<span class="note">Guardado ✓</span>':''}</div></div>`;
     }
-    if(adm)body+=`<div class="row" style="margin-top:10px"><button class="ghost sm" data-closenow="${esc(m.id)}">Cerrar votación ahora</button></div>`;
+    if(adm)body+=votesList(m)+`<div class="row" style="margin-top:10px"><button class="ghost sm" data-closenow="${esc(m.id)}">Cerrar votación ahora</button></div>`;
   }
   if(st==='review'||(st==='closed'&&getF('rv.'+m.id+'.edit'))){
     const vt=voteTally(m);
     if(adm){
       const k='rv.'+m.id;
       if(!getF(k+'.init')){const g={},a={};for(const e of ents){if(e.goals)g[e.pid]=e.goals;if(e.ast)a[e.pid]=e.ast}
-        const f=m.final;setF(k,{init:true,edit:getF(k+'.edit'),goals:f?{...f.goals}:g,ast:f?{...f.ast}:a,mvp:f?[...(f.mvp||[])]:vt.winners})}
+        const f=m.final;setF(k,{init:true,edit:getF(k+'.edit'),goals:f?{...f.goals}:g,ast:f?{...f.ast}:a})}
       const sum=t=>(m[t]||[]).reduce((s,id)=>s+(+getF(k+'.goals.'+id,0)||0),0);
       const mis=[[sum('a'),+m.ga,'Pecheras'],[sum('b'),+m.gb,'Sin pechera']].filter(([x,y])=>x!==y);
-      const mvps=getF(k+'.mvp',[]);
-      const row=id=>{const e=ents.find(x=>x.pid===id);return `<div class="pl"><span>${esc(pname(id))}${e?'':' <span class="note">(no cargó)</span>'}</span>${stepper(k+'.goals.'+id,'G')}${stepper(k+'.ast.'+id,'A')}<button type="button" class="chip ${mvps.includes(id)?'on':''}" data-tg="${esc(k)}.mvp|${esc(id)}">MVP${vt.t[id]?` · ${vt.t[id]} voto${vt.t[id]>1?'s':''}`:''}</button></div>`};
-      body+=`<div class="card hot" style="margin:10px 0 0"><h3 style="margin-top:0">Revisar y confirmar</h3><p class="note">Está precargado con lo que anotó cada jugador y el MVP más votado. Corregí lo que haga falta.</p>
+      const row=id=>{const e=ents.find(x=>x.pid===id);return `<div class="pl"><span>${esc(pname(id))}${e?'':' <span class="note">(no cargó)</span>'}</span>${stepper(k+'.goals.'+id,'G')}${stepper(k+'.ast.'+id,'A')}</div>`};
+      body+=`<div class="card hot" style="margin:10px 0 0"><h3 style="margin-top:0">Revisar y confirmar</h3><p class="note">Goles y asistencias vienen precargados con lo que anotó cada uno: corregí lo que haga falta. El MVP sale solo de los votos.</p>
         <h4 style="margin:10px 0 0"><span class="dot dA"></span>Pecheras</h4>${(m.a||[]).map(row).join('')}
         <h4 style="margin:14px 0 0"><span class="dot dB"></span>Sin pechera</h4>${(m.b||[]).map(row).join('')}
+        <h4 style="margin:16px 0 4px">MVP: ${vt.winners.length?vt.winners.map(id=>`<span class="tag mvp">${esc(pname(id))}</span>`).join(' ')+` <span class="note">(${vt.max} voto${vt.max>1?'s':''}${vt.winners.length>1?' cada uno, comparten':''})</span>`:'<span class="note">sin votos</span>'}</h4>
+        ${votesList(m)}
+        ${st==='review'?`<div class="row"><button class="ghost sm" data-reopen="${esc(m.id)}">Reabrir votación 2 horas</button><span class="note">Para que vuelva a votar alguien a quien le anulaste el voto.</span></div>`:''}
         ${mis.map(([x,y,l])=>`<p class="warnx">${l}: los goles anotados suman ${x}, pero el resultado dice ${y}.</p>`).join('')}
         <div class="row" style="margin-top:12px"><button data-confirm="${esc(m.id)}" ${busy?'disabled':''}>Confirmar partido</button>${st==='closed'?`<button class="ghost" data-canceledit="${esc(m.id)}">Cancelar</button>`:''}</div></div>`;
     }else if(st==='review'){
@@ -514,7 +523,7 @@ async function confirmMatch(mid){
   const k='rv.'+mid,m=S.matches.find(x=>x.id===mid);if(!m)return;
   const ids=new Set([...(m.a||[]),...(m.b||[])]);
   const clean=o=>Object.fromEntries(Object.entries(o||{}).filter(([id,v])=>ids.has(id)&&+v>0).map(([id,v])=>[id,+v]));
-  const final={goals:clean(getF(k+'.goals')),ast:clean(getF(k+'.ast')),mvp:(getF(k+'.mvp',[])||[]).filter(id=>ids.has(id))};
+  const final={goals:clean(getF(k+'.goals')),ast:clean(getF(k+'.ast')),mvp:voteTally(m).winners.filter(id=>ids.has(id))};
   await api.update(G()+'/matches/'+mid,{status:'closed',final,closesAt:Math.min(m.closesAt,Date.now()),confirmedAt:Date.now()});
   delete F.rv?.[mid];flash('Partido confirmado: ya cuenta en la tabla.');
 }
@@ -552,6 +561,8 @@ main.addEventListener('click',e=>{
   if(d.save){act(()=>saveEntry(d.save));return}
   if(d.closenow){act(()=>api.update(G()+'/matches/'+d.closenow,{closesAt:Date.now()}));return}
   if(d.confirm){act(()=>confirmMatch(d.confirm));return}
+  if(d.voidvote){act(async()=>{await api.update(G()+'/entries/'+d.voidvote,{mvp:null});flash('Voto anulado.')});return}
+  if(d.reopen){act(async()=>{await api.update(G()+'/matches/'+d.reopen,{closesAt:Date.now()+2*36e5});delete F.rv?.[d.reopen];flash('Votación reabierta por 2 horas.')});return}
   if(d.edit){setF('rv.'+d.edit,{edit:true});render();return}
   if(d.canceledit){delete F.rv[d.canceledit];render();return}
   if(d.delask){document.getElementById('c_'+d.delask).classList.add('show');return}
