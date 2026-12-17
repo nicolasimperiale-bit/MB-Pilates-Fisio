@@ -140,6 +140,7 @@ async function firebaseApi(cfg){
   await loadScript(B+'firebase-auth-compat.js');await loadScript(B+'firebase-firestore-compat.js');
   firebase.initializeApp(cfg);
   const auth=firebase.auth(),fs=firebase.firestore();
+  if(cfg.emulator){auth.useEmulator('http://127.0.0.1:9099');fs.useEmulator('127.0.0.1',8080)} // solo para pruebas
   const user=await new Promise((res,rej)=>{const off=auth.onAuthStateChanged(u=>{if(u){off();res(u)}else auth.signInAnonymously().catch(rej)})});
   const conv=d=>({id:d.id,...d.data()});
   return {mode:'firebase',uid:user.uid,
@@ -416,7 +417,7 @@ function vGrupo(){
    ${adm?`<form class="row" data-form="addPlayer" style="margin-bottom:8px"><input data-f="ap" value="${esc(getF('ap',''))}" placeholder="Agregar jugador" maxlength="40" style="max-width:260px" aria-label="Nombre del jugador"><button ${busy?'disabled':''}>Agregar</button></form>`:''}
    ${ps.map(x=>`<div class="pick"><span class="who">${esc(x.name)} ${admins.includes(x.uid)&&x.uid?'<span class="tag ok">Admin</span>':''} ${x.uid?'':'<span class="tag">Sin entrar</span>'} ${p&&x.id===p.id?'<span class="tag mvp">Vos</span>':''}</span>
     ${adm?`<span class="row">${x.uid&&x.uid!==api.uid?(admins.includes(x.uid)?`<button class="ghost sm" data-unadmin="${esc(x.id)}">Quitar admin</button>`:`<button class="ghost sm" data-mkadmin="${esc(x.id)}">Hacer admin</button>`):''}
-    ${x.uid&&x.uid!==api.uid?`<button class="ghost sm" data-reset="${esc(x.id)}">Reiniciar acceso</button>`:''}${used.has(x.id)?'':`<button class="ghost sm" data-delp="${esc(x.id)}">Quitar</button>`}</span>`:''}</div>`).join('')}
+    ${x.uid&&x.uid!==api.uid?`<button class="ghost sm" data-reset="${esc(x.id)}">Reiniciar acceso</button>`:''}${used.has(x.id)||x.uid===api.uid?'':`<button class="ghost sm" data-delp="${esc(x.id)}">Quitar</button>`}</span>`:''}</div>`).join('')}
    ${adm?'<p class="note">"Reiniciar acceso" libera el nombre para que esa persona vuelva a entrar con un PIN nuevo (por ejemplo, si se lo olvidó). Quien ya jugó no se puede quitar.</p>':''}</div>
   <div class="card"><h3 style="margin-top:0">Mi cuenta</h3><p>Entraste como <b>${esc(p.name)}</b>.</p>
    <form class="row" data-form="myPin" style="align-items:end"><label class="f">Cambiar mi PIN<input class="pin" data-f="mp" value="${esc(getF('mp',''))}" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off"></label><button class="ghost">Guardar PIN</button></form>
