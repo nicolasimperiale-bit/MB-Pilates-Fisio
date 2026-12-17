@@ -78,6 +78,14 @@ td .num{font-size:20px;font-weight:700}tr.me td{background:light-dark(#fff3ea,#2
 .rl{margin:4px 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px}
 .rl li{display:flex;align-items:center;gap:8px;min-height:34px;font-size:15px}.rl .rn{color:var(--mute);min-width:1.8em;font-size:16px}
 button.x{background:transparent;color:var(--mute);min-height:30px;padding:0 8px;font-size:20px;margin-left:auto}
+.tag.ball{background:light-dark(#e7eefc,#1d2a44);color:light-dark(#1b3a7a,#c9d8ff)}
+.pay{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.pay summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:36px}
+.pay summary::-webkit-details-marker{display:none}
+.paylist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pc{display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;min-height:40px;background:transparent;color:var(--ink);font-family:Barlow,sans-serif;font-weight:500}
+.pc .box{width:20px;height:20px;border:2px solid var(--mute);border-radius:5px;display:inline-grid;place-items:center;font-size:14px;font-weight:800}
+.pc.on{border-color:var(--grass);background:light-dark(#e6f4ea,#173222)}.pc.on .box{background:var(--grass);border-color:var(--grass);color:#fff}
+button.chip.pc.on{color:var(--ink)}
 .chat{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .chatlog{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--bg);border-radius:12px}
 .msg{max-width:80%;background:var(--card);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:6px 10px;font-size:15px;overflow-wrap:anywhere}
@@ -292,7 +300,11 @@ const tnRaw=(m,t)=>((t==='a'?m.nameA:m.nameB)||(t==='a'?'Claro':'Oscuro'));
 const TN=(m,t)=>esc(tnRaw(m,t));
 const DAYS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const weekday=s=>DAYS[new Date(s+'T12:00').getDay()];
+const BALLS={sala:'Fútbol sala',n5:'N° 5'};
 const fmtWhen=m=>`${weekday(m.date)} ${fmtDate(m.date)}${m.time?' · '+esc(m.time)+' h':''}${m.place?' · '+esc(m.place):''}`;
+const ballTag=m=>BALLS[m.ball]?`<span class="tag ball">Pelota ${BALLS[m.ball]}</span>`:'';
+const ballChips=(path,cur)=>`<div class="chips">${Object.entries(BALLS).map(([k,l])=>`<button type="button" class="chip ${cur===k?'on':''}" data-set="${path}|${k}">${l}</button>`).join('')}</div>`;
+const paidOf=m=>{const ids=[...(m.a||[]),...(m.b||[])],p=m.paid||{};return {ids,yes:ids.filter(id=>p[id]),no:ids.filter(id=>!p[id])}};
 const signupsOf=mid=>S.signups.filter(s=>s.mid===mid).sort((a,b)=>a.at-b.at||a.pid.localeCompare(b.pid));
 function roster(m){const ss=signupsOf(m.id),cap=+m.cap||10;return {cap,tit:ss.slice(0,cap).map(s=>s.pid),sup:ss.slice(cap).map(s=>s.pid),all:ss.map(s=>s.pid)}}
 const chatOpen=m=>m.status==='teams'||(m.status==='open'&&Date.now()<m.closesAt);
@@ -378,6 +390,7 @@ function matchCard(m){
   let body='';
   if(st==='list'||st==='teams'){
     if(st==='teams')body+=`<div class="match" style="margin-top:6px">${teamSide(m,'a',false)}<div class="score mute" style="font-size:24px">vs</div>${teamSide(m,'b',false)}</div>`;
+    if(adm)body+=`<div class="row" style="margin:6px 0"><span class="note">Pelota:</span>${Object.entries(BALLS).map(([k,l])=>`<button type="button" class="chip ${m.ball===k?'on':''}" data-ball="${esc(m.id)}|${k}">${l}</button>`).join('')}</div>`;
     body+=rosterBlock(m);
     if(adm&&(st==='list'||getF('tb.'+m.id+'.edit')))body+=builder(m);
     else if(adm&&st==='teams')body+=`<div class="row" style="margin-top:12px"><button class="ghost" data-edittb="${esc(m.id)}">Cambiar equipos</button></div>`;
@@ -426,7 +439,12 @@ function matchCard(m){
     }
   }
   const showFinal=st==='closed',played=['open','review','closed'].includes(st);
-  return `<div class="card" id="m_${esc(m.id)}"><div class="row between" style="margin-bottom:8px"><span><b>${fmtWhen(m)}</b> ${badge}</span>
+  if(played&&players.length){const pd=paidOf(m),pp=m.paid||{};
+    body+=`<details class="pay" ${adm&&pd.no.length?'open':''}><summary><b>Pagos</b> <span class="tag ${pd.no.length?'rev':'ok'}">${pd.yes.length} de ${pd.ids.length} pagaron</span>${p&&inMatch(m,p.id)?(pp[p.id]?' <span class="tag ok">Pagaste</span>':' <span class="tag open">Te falta pagar</span>'):''}</summary>
+     <div class="paylist">${pd.ids.map(id=>adm?`<button type="button" class="chip pc ${pp[id]?'on':''}" data-paid="${esc(m.id)}|${esc(id)}" aria-pressed="${pp[id]?'true':'false'}"><span class="box">${pp[id]?'✓':''}</span>${esc(pname(id))}</button>`
+       :`<span class="pc ${pp[id]?'on':''}"><span class="box">${pp[id]?'✓':''}</span>${esc(pname(id))}</span>`).join('')}</div>
+     ${adm?'<p class="note">Tocá a cada uno cuando te pague.</p>':''}</details>`;}
+  return `<div class="card" id="m_${esc(m.id)}"><div class="row between" style="margin-bottom:8px"><span><b>${fmtWhen(m)}</b> ${badge} ${ballTag(m)}</span>
    ${adm?`<span class="row">${st==='closed'&&!getF('rv.'+m.id+'.edit')?`<button class="ghost sm" data-edit="${esc(m.id)}">Corregir</button>`:''}<button class="ghost sm" data-delask="${esc(m.id)}">Borrar</button></span>`:''}</div>
    ${played?`<div class="match">${teamSide(m,'a',showFinal)}<div class="score">${+m.ga||0} – ${+m.gb||0}</div>${teamSide(m,'b',showFinal)}</div>`:''}
    ${body}
@@ -440,9 +458,13 @@ function vInicio(){
   let h='';
   if(!S.seasons.length)h+=isAdmin()?`<div class="card hot"><h3 style="margin-top:0">Primer paso: creá la temporada</h3><p>Elegí desde qué día hasta qué día va y qué premios hay.</p><a class="btn" href="#temporadas">Crear temporada</a></div>`
     :`<div class="card"><p class="mute">El admin todavía no creó la temporada.</p></div>`;
+  const owe=me()?S.matches.filter(m=>['open','review','closed'].includes(m.status)&&inMatch(m,me().id)&&!(m.paid||{})[me().id]):[];
+  if(owe.length)h+=`<div class="banner">Te falta pagar: ${owe.map(m=>`${weekday(m.date)} ${fmtShort(m.date)}`).join(', ')}.</div>`;
   if(up.length)h+=`<h2>${up.length>1?'Próximos partidos':'Próximo partido'}</h2>`+up.map(matchCard).join('');
   if(mine.length)h+=`<h2>Te toca votar</h2>`+mine.map(matchCard).join('');
   if(adm.length)h+=`<h2>Para confirmar</h2>`+adm.map(matchCard).join('');
+  if(isAdmin()){const debt=S.matches.filter(m=>['open','review','closed'].includes(m.status)&&paidOf(m).no.length).sort((a,b)=>b.date.localeCompare(a.date));
+    if(debt.length)h+=`<div class="card"><h3 style="margin-top:0">Cobros pendientes</h3>${debt.map(m=>`<p style="margin:6px 0"><b>${weekday(m.date)} ${fmtShort(m.date)}</b>: ${paidOf(m).no.map(id=>esc(pname(id))).join(', ')}</p>`).join('')}<p class="note">Marcá los pagos en cada partido, en la pestaña Partidos.</p></div>`}
   if(openOthers.length)h+=`<h2>Votación abierta</h2>`+openOthers.map(matchCard).join('');
   if(s){const ms=matchesOf(s.id).filter(m=>m.status==='closed');h+=`<div class="card"><h3 style="margin-top:0">${esc(s.name)}</h3><p>${pl(ms.length,"partido jugado","partidos jugados")} · faltan ${daysBetween(today(),s.end)} días (termina el ${fmtDate(s.end)}).</p>
     ${isAdmin()?'<a class="btn" href="#partidos" data-newmatch="1">Nuevo partido</a>':''} <a class="btn ghost" href="#tabla">Ver tabla</a></div>`}
@@ -453,11 +475,12 @@ function vInicio(){
 }
 
 function vNewMatch(){
-  const k='nm';if(!getF(k))setF(k,{date:today(),time:'',place:getF('lastPlace','')||'',cap:10});
+  const k='nm';if(!getF(k))setF(k,{date:today(),time:'',place:getF('lastPlace','')||'',cap:10,ball:getF('lastBall','')||'n5'});
   const d=getF(k+'.date',''),s=seasonFor(d);
   return `<div class="card hot"><h2>Nuevo partido</h2>
    <div class="grid2"><label class="f">Día<input type="date" data-f="nm.date" value="${esc(d)}"></label><label class="f">Hora<input type="time" data-f="nm.time" value="${esc(getF('nm.time',''))}"></label>
    <label class="f">Lugar (opcional)<input data-f="nm.place" value="${esc(getF('nm.place',''))}" maxlength="60" placeholder="Cancha, dirección…"></label><label class="f">Cupo de jugadores<input type="number" min="2" max="30" data-f="nm.cap" value="${esc(getF('nm.cap',10))}"></label></div>
+   <p class="note" style="margin-top:12px">Pelota</p>${ballChips('nm.ball',getF('nm.ball','n5'))}
    <p class="note">${s?`Temporada: <b>${esc(s.name)}</b>`:'<span class="warnx">Ninguna temporada incluye ese día.</span>'}</p>
    <p class="note">Al crearlo, todos pueden anotarse. Los primeros ${+getF('nm.cap',10)||10} juegan y el resto queda de suplente.</p>
    <div class="row"><button data-createmat="1" ${busy?'disabled':''}>Crear y abrir anotación</button><button class="ghost" data-cancelnm="1">Cancelar</button></div></div>`;
@@ -603,8 +626,8 @@ async function createMatch(){
   const d=getF('nm.date',''),s2=seasonFor(d),cap=Math.max(2,Math.min(30,Math.round(+getF('nm.cap',10)||10)));
   if(!s2)return flash('Ninguna temporada incluye ese día. Creala o cambiá la fecha.',true);
   const place=(getF('nm.place','')||'').trim().slice(0,60);
-  await api.set(G()+'/matches/'+rid(12),{seasonId:s2.id,date:d,time:getF('nm.time','')||'',place,cap,a:[],b:[],nameA:'Claro',nameB:'Oscuro',status:'list',createdAt:Date.now(),createdBy:api.uid});
-  F.lastPlace=place;delete F.nm;F.showNew=false;tableSeason=s2.id;flash('Partido creado: ya se pueden anotar.');
+  await api.set(G()+'/matches/'+rid(12),{seasonId:s2.id,date:d,time:getF('nm.time','')||'',place,cap,ball:BALLS[getF('nm.ball')]?getF('nm.ball'):'n5',paid:{},a:[],b:[],nameA:'Claro',nameB:'Oscuro',status:'list',createdAt:Date.now(),createdBy:api.uid});
+  F.lastPlace=place;F.lastBall=getF('nm.ball');delete F.nm;F.showNew=false;tableSeason=s2.id;flash('Partido creado: ya se pueden anotar.');
 }
 async function signup(mid,pid){await api.set(`${G()}/signups/${mid}_${pid}`,{mid,pid,at:Date.now()})}
 async function confirmTeams(mid){
@@ -693,6 +716,8 @@ main.addEventListener('click',e=>{
   if(d.edittb){setF('tb.'+d.edittb,{edit:true});render();return}
   if(d.canceltb){delete F.tb[d.canceltb];render();return}
   if(d.result){act(()=>saveResult(d.result));return}
+  if(d.ball){const [mid,b]=d.ball.split('|');act(()=>api.update(G()+'/matches/'+mid,{ball:b}));return}
+  if(d.paid){const [mid,pid]=d.paid.split('|'),m=S.matches.find(x=>x.id===mid);const paid={...(m.paid||{})};paid[pid]?delete paid[pid]:paid[pid]=true;act(()=>api.update(G()+'/matches/'+mid,{paid}));return}
   if(d.voidvote){act(async()=>{await api.update(G()+'/entries/'+d.voidvote,{mvp:null});flash('Voto anulado.')});return}
   if(d.reopen){act(async()=>{await api.update(G()+'/matches/'+d.reopen,{closesAt:Date.now()+2*36e5});delete F.rv?.[d.reopen];flash('Votación reabierta por 2 horas.')});return}
   if(d.edit){setF('rv.'+d.edit,{edit:true});render();return}
