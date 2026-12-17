@@ -61,6 +61,38 @@ service cloud.firestore {
       match /matches/{m} {
         allow read: if signed();
         allow write: if isAdmin(g);
+
+        // Chat privado de cada equipo (t = 'a' claro, 'b' oscuro).
+        match /chat/{t}/msgs/{msg} {
+          allow read: if inTeam(g, m, t);
+          allow create: if inTeam(g, m, t)
+            && request.resource.data.keys().hasOnly(['pid', 'text', 'at'])
+            && request.resource.data.pid == myPid(g)
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+            && request.resource.data.at is int
+            && chatOpen(get(/databases/$(db)/documents/groups/$(g)/matches/$(m)).data);
+          allow delete: if isAdmin(g);
+        }
+      }
+
+      function myPid(g) { return get(/databases/$(db)/documents/groups/$(g)/members/$(request.auth.uid)).data.pid; }
+      function inTeam(g, m, t) {
+        return signed() && (t == 'a' || t == 'b')
+          && playerUid(g, myPid(g)) == request.auth.uid
+          && myPid(g) in get(/databases/$(db)/documents/groups/$(g)/matches/$(m)).data[t];
+      }
+      function chatOpen(md) { return md.status == 'teams' || (md.status == 'open' && request.time.toMillis() < md.closesAt); }
+
+      // Anotados a cada partido: cada uno se anota o se baja; el admin anota o saca a cualquiera.
+      match /signups/{s} {
+        allow read: if signed();
+        allow create: if signed()
+          && s == request.resource.data.mid + '_' + request.resource.data.pid
+          && request.resource.data.at is int
+          && (isAdmin(g) || playerUid(g, request.resource.data.pid) == request.auth.uid)
+          && get(/databases/$(db)/documents/groups/$(g)/matches/$(request.resource.data.mid)).data.status in ['list', 'teams'];
+        allow delete: if isAdmin(g) || (signed() && playerUid(g, resource.data.pid) == request.auth.uid);
       }
 
       // Lo que carga cada jugador: sus goles, sus asistencias y su voto de MVP.

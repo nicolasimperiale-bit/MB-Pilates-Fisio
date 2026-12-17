@@ -68,13 +68,21 @@ td .num{font-size:20px;font-weight:700}tr.me td{background:light-dark(#fff3ea,#2
 .score{font:800 40px/1 "Barlow Condensed";text-align:center;padding:4px 8px;white-space:nowrap}
 .side h4{margin:0 0 4px;font:700 18px "Barlow Condensed"}.side ul{list-style:none;margin:0;padding:0;font-size:15px}
 .side.b{text-align:right}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px;flex:none}
-.dA{background:var(--bib)}.dB{background:#fff;border:2px solid #9aa}
+.dA{background:#fff;border:2px solid #9aa}.dB{background:#1f2a24;border:2px solid #1f2a24}
 .tag{font-size:13px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--line);margin-left:4px;white-space:nowrap}
 .tag.mvp{background:var(--gold);color:#3a2b00}.tag.open{background:var(--bib);color:#fff}.tag.rev{background:#f3c64a;color:#3a2b00}.tag.ok{background:var(--grass);color:#fff}
 .pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border-radius:0;background:transparent;color:var(--ink);font-size:16px;padding:8px 12px}
-.seg button.onA{background:var(--bib);color:#fff}.seg button.onB{background:#e9ece6;color:#14201a}
+.seg button.onA{background:#fff;color:#14201a;box-shadow:inset 0 0 0 2px var(--bib)}.seg button.onB{background:#1f2a24;color:#fff}
+.rl{margin:4px 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px}
+.rl li{display:flex;align-items:center;gap:8px;min-height:34px;font-size:15px}.rl .rn{color:var(--mute);min-width:1.8em;font-size:16px}
+button.x{background:transparent;color:var(--mute);min-height:30px;padding:0 8px;font-size:20px;margin-left:auto}
+.chat{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.chatlog{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--bg);border-radius:12px}
+.msg{max-width:80%;background:var(--card);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:6px 10px;font-size:15px;overflow-wrap:anywhere}
+.msg b{display:block;font-size:13px;color:var(--grass)}.msg small{display:block;text-align:right;font-size:11px;color:var(--mute)}
+.msg.mine{align-self:flex-end;background:#dcf3e1;color:#14201a;border-color:#bfe3c7;border-radius:14px 14px 4px 14px}
 .pl{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
 .step{display:flex;align-items:center;gap:2px}.step button{min-height:36px;padding:4px 11px;font-size:18px;background:var(--line);color:var(--ink)}
 .step b{min-width:1.6em;text-align:center;font:700 20px "Barlow Condensed"}.step i{font-style:normal;font-size:12px;color:var(--mute);margin-right:2px}
@@ -82,6 +90,7 @@ td .num{font-size:20px;font-weight:700}tr.me td{background:light-dark(#fff3ea,#2
 .chip.on{background:var(--gold);color:#3a2b00;border-color:var(--gold)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .scorebox{display:flex;gap:10px;align-items:center;justify-content:center;margin:14px 0}
+.resbox{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end;margin:10px 0 14px;text-align:center}.resbox .f{justify-items:center;color:var(--ink);font-weight:600;font-size:15px}.resbox input{width:90px;font:800 32px 'Barlow Condensed';text-align:center}.resbox b{font-size:28px;padding-bottom:10px}
 .scorebox input{width:76px;font:800 32px "Barlow Condensed";text-align:center}
 .banner{background:#fff4d6;color:#4a3800;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:15px}
 .banner.err{background:#fde2dc;color:#6b1606}
@@ -95,7 +104,6 @@ td .num{font-size:20px;font-weight:700}tr.me td{background:light-dark(#fff3ea,#2
 @media(max-width:640px){.leaders{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ld{padding:8px}.ld span{font-size:24px}
  .grid2,.grid3{grid-template-columns:minmax(0,1fr)}.score{font-size:32px}.hide-s{display:none}
  .pl{grid-template-columns:minmax(0,1fr) auto auto;}.pl .chip{grid-column:1/-1;justify-self:start}}
-@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 </style>
 <script src="firebase-config.js"></script>
 </head>
@@ -172,7 +180,7 @@ let api=null;
 
 /* ================= estado ================= */
 const params=new URLSearchParams(location.search);
-const S={gid:(params.get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'')||null,group:undefined,players:[],seasons:[],matches:[],entries:[],member:undefined,loaded:{},err:'',boot:'',flash:''};
+const S={gid:(params.get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'')||null,group:undefined,players:[],seasons:[],matches:[],entries:[],signups:[],chat:{},member:undefined,loaded:{},err:'',boot:'',flash:''};
 const F={};                 // estado de formularios
 let view='inicio',busy=false,tableSeason=null,sortKey='pts',sortDir=-1;
 const getF=(path,d)=>{let o=F;for(const k of path.split('.')){if(o==null)return d;o=o[k]}return o===undefined?d:o};
@@ -190,8 +198,16 @@ function openGroup(){
   const mark=k=>()=>{S.loaded[k]=true};
   const onErr=e=>{S.err=errMsg(e);render()};
   unsubs.push(api.watchDoc(G(),d=>{S.group=d;mark('group')();if(d&&me())rememberGroup(S.gid,d.name);render()},onErr));
-  for(const c of ['players','seasons','matches','entries'])unsubs.push(api.watchCol(G()+'/'+c,a=>{S[c]=a;mark(c)();render()},onErr));
-  unsubs.push(api.watchDoc(G()+'/members/'+api.uid,d=>{S.member=d;mark('member')();if(d&&S.group)rememberGroup(S.gid,S.group.name);render()},onErr));
+  for(const c of ['players','seasons','matches','entries','signups'])unsubs.push(api.watchCol(G()+'/'+c,a=>{S[c]=a;mark(c)();if(c!=='entries')syncChats();render()},onErr));
+  unsubs.push(api.watchDoc(G()+'/members/'+api.uid,d=>{S.member=d;mark('member')();syncChats();if(d&&S.group)rememberGroup(S.gid,S.group.name);render()},onErr));
+}
+
+const chatSubs={};
+function syncChats(){
+  if(!api||!S.gid)return;const want=new Set();
+  for(const m of S.matches){if(m.status!=='teams'&&m.status!=='open')continue;const t=myTeam(m);if(t)want.add(m.id+'_'+t)}
+  for(const k of Object.keys(chatSubs))if(!want.has(k)){chatSubs[k]();delete chatSubs[k];delete S.chat[k]}
+  for(const k of want)if(!chatSubs[k]){const [mid,t]=k.split('_');chatSubs[k]=api.watchCol(`${G()}/matches/${mid}/chat/${t}/msgs`,a=>{S.chat[k]=a.sort((x,y)=>x.at-y.at);render()},()=>{})}
 }
 
 /* ================= datos derivados ================= */
@@ -199,7 +215,7 @@ const player=id=>S.players.find(p=>p.id===id);
 const pname=id=>(player(id)||{}).name||'(sin nombre)';
 const me=()=>{const pid=S.member&&S.member.pid;const p=pid&&player(pid);return p&&p.uid===api.uid?p:null};
 const isAdmin=()=>!!(S.group&&(S.group.admins||[]).includes(api.uid));
-const mState=m=>m.status==='closed'?'closed':Date.now()<m.closesAt?'open':'review';
+const mState=m=>m.status==='list'||m.status==='teams'||m.status==='closed'?m.status:Date.now()<m.closesAt?'open':'review';
 const seasonState=s=>{const t=today();return t<s.start?'next':t>s.end?'done':'active'};
 const seasonsSorted=()=>[...S.seasons].sort((a,b)=>b.start.localeCompare(a.start));
 const activeSeason=()=>S.seasons.find(s=>seasonState(s)==='active')||null;
@@ -237,7 +253,7 @@ function renderHead(){
   const sub=s?`${esc(s.name)} · ${fmtShort(s.start)} al ${fmtShort(s.end)}${seasonState(s)==='active'?` · faltan ${daysBetween(today(),s.end)} días`:seasonState(s)==='done'?' · terminada':' · empieza pronto'}`:'Sin temporada todavía';
   $('#head').innerHTML=`<a class="home" href="./">← Mis grupos</a><h1>${esc(S.group.name)}</h1><p>${sub}</p>
    <div class="leaders">${AWARDS.map(([k,l])=>{const L=leaders(rows,k);return `<div class="ld"><small>${l}</small>${L?`<b>${L.who.map(r=>esc(r.name)).join(', ')}</b><span>${L.max}</span>`:'<b>—</b>'}${s&&s[AWARDS.find(a=>a[0]===k)[3]]?`<em>Premio: ${esc(s[AWARDS.find(a=>a[0]===k)[3]])}</em>`:''}</div>`}).join('')}</div>`;
-  const dot=myPending().length+adminPending().length;
+  const dot=myPending().length+adminPending().length+(anyUnseen()?1:0);
   const T=[['inicio','Inicio',dot],['partidos','Partidos'],['tabla','Tabla'],['temporadas','Temporadas'],['grupo','Grupo']];
   tabs.innerHTML=T.map(([k,l,d])=>`<a href="#${k}" class="${view===k?'on':''}">${l}${d?'<i></i>':''}</a>`).join('');
 }
@@ -272,23 +288,105 @@ function vJoin(){
    <label class="f">Tu PIN (4 números)<input class="pin" data-f="jn.pin" value="${esc(getF('jn.pin',''))}" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off"></label><div><button ${busy?'disabled':''}>Sumarme</button></div></form></div>`;
 }
 
+const tnRaw=(m,t)=>((t==='a'?m.nameA:m.nameB)||(t==='a'?'Claro':'Oscuro'));
+const TN=(m,t)=>esc(tnRaw(m,t));
+const DAYS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const weekday=s=>DAYS[new Date(s+'T12:00').getDay()];
+const fmtWhen=m=>`${weekday(m.date)} ${fmtDate(m.date)}${m.time?' · '+esc(m.time)+' h':''}${m.place?' · '+esc(m.place):''}`;
+const signupsOf=mid=>S.signups.filter(s=>s.mid===mid).sort((a,b)=>a.at-b.at||a.pid.localeCompare(b.pid));
+function roster(m){const ss=signupsOf(m.id),cap=+m.cap||10;return {cap,tit:ss.slice(0,cap).map(s=>s.pid),sup:ss.slice(cap).map(s=>s.pid),all:ss.map(s=>s.pid)}}
+const chatOpen=m=>m.status==='teams'||(m.status==='open'&&Date.now()<m.closesAt);
+function myTeam(m){const p=me();if(!p)return null;return (m.a||[]).includes(p.id)?'a':(m.b||[]).includes(p.id)?'b':null}
+const unseen=k=>{const p=me();return (S.chat[k]||[]).some(x=>x.at>LS.get('f5_seen_'+k,0)&&(!p||x.pid!==p.id))};
+const anyUnseen=()=>Object.keys(S.chat).some(unseen);
+
+/* ---- equipos parejos ---- */
+function rating(pid){
+  const s=activeSeason()||defaultSeason();if(!s)return null;
+  const r=standings(s.id).find(x=>x.id===pid);if(!r||!r.pj)return null;
+  return (r.pts+(r.gol+r.ast)*0.7+r.mvp*1.5)/r.pj;
+}
+function shuffleArr(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function balanced(ids){
+  const known=ids.map(rating).filter(v=>v!=null);const avg=known.length?known.reduce((s,v)=>s+v,0)/known.length:1;
+  const val=Object.fromEntries(ids.map(id=>[id,rating(id)??avg]));const sum=a=>a.reduce((s,id)=>s+val[id],0);
+  const cands=[];for(let i=0;i<400;i++){const sh=shuffleArr(ids);const half=Math.random()<.5?Math.floor(ids.length/2):Math.ceil(ids.length/2);
+    const a=sh.slice(0,half),b=sh.slice(half);cands.push({a,b,d:Math.abs(sum(a)-sum(b))})}
+  cands.sort((x,y)=>x.d-y.d);return cands[Math.floor(Math.random()*Math.min(6,cands.length))];
+}
+
 function votesList(m){
   const ents=entriesOf(m.id).filter(e=>e.mvp);if(!ents.length)return '';
   return `<details style="margin-top:8px"><summary class="note" style="cursor:pointer">Votos de MVP (${ents.length}) · solo lo ve el admin</summary>${ents.map(e=>`<div class="pick"><span>${esc(pname(e.pid))} votó a <b>${esc(pname(e.mvp))}</b></span><button class="ghost sm" data-voidvote="${esc(e.id)}">Anular voto</button></div>`).join('')}
    <p class="note">Anulá un voto solo si quien lo puso te lo pide: así puede volver a votar mientras la votación siga abierta.</p></details>`;
 }
-function teamSide(m,ids,cls,label,dot,showFinal){
-  const f=m.final||{};
-  return `<div class="side ${cls}"><h4><span class="dot ${dot}"></span>${label}</h4><ul>${(ids||[]).map(id=>{
+function teamSide(m,t,showFinal){
+  const f=m.final||{},ids=m[t]||[];
+  return `<div class="side ${t}"><h4><span class="dot d${t.toUpperCase()}"></span>${TN(m,t)} <span class="mute">(${ids.length})</span></h4><ul>${ids.map(id=>{
     const g=showFinal?+(f.goals||{})[id]||0:0,a=showFinal?+(f.ast||{})[id]||0:0;
     return `<li>${esc(pname(id))}${g?`<span class="tag">${g} gol${g>1?'es':''}</span>`:''}${a?`<span class="tag">${a} asist.</span>`:''}${showFinal&&(f.mvp||[]).includes(id)?'<span class="tag mvp">MVP</span>':''}</li>`}).join('')}</ul></div>`;
 }
 function stepper(path,label){const v=+getF(path,0)||0;return `<span class="step"><i>${label}</i><button type="button" data-st="${esc(path)}|-1" aria-label="menos ${label}">−</button><b>${v}</b><button type="button" data-st="${esc(path)}|1" aria-label="más ${label}">+</button></span>`}
 
+function rosterBlock(m){
+  const r=roster(m),p=me(),adm=isAdmin(),st=m.status;
+  const inTeam=id=>(m.a||[]).includes(id)||(m.b||[]).includes(id);
+  const li=(id,i,sup)=>`<li><span class="num rn">${sup?'S'+(i+1):i+1}</span><span>${esc(pname(id))}${p&&id===p.id?' <span class="tag mvp">Vos</span>':''}${st==='teams'&&!inTeam(id)?' <span class="tag">sin equipo</span>':''}</span>${adm?`<button class="x" data-unsign="${esc(m.id)}|${esc(id)}" aria-label="Sacar a ${esc(pname(id))}">×</button>`:''}</li>`;
+  let me_='';
+  if(p){const i=r.all.indexOf(p.id);
+    me_=i<0?`<button data-sign="${esc(m.id)}">Me anoto</button>${r.all.length>=r.cap?'<span class="note">El cupo está lleno: quedás de suplente.</span>':''}`
+     :`<span class="who">${i<r.cap?`Estás anotado (${i+1} de ${r.cap})`:`Sos suplente número ${i-r.cap+1}`}</span><button class="ghost sm" data-unsign="${esc(m.id)}|${esc(p.id)}">Me bajo</button>${st==='teams'&&inTeam(p.id)?'<span class="note">Ya estás en un equipo: avisale al admin si te bajás.</span>':''}`}
+  const others=S.players.filter(x=>!r.all.includes(x.id)).sort((a,b)=>a.name.localeCompare(b.name));
+  return `<div class="roster"><h3 style="margin:6px 0">Anotados ${r.tit.length}/${r.cap}${r.sup.length?` · ${pl(r.sup.length,'suplente','suplentes')}`:''}</h3>
+   ${r.tit.length?`<ol class="rl">${r.tit.map((id,i)=>li(id,i,false)).join('')}</ol>`:'<p class="note">Todavía no se anotó nadie.</p>'}
+   ${r.sup.length?`<p class="note" style="margin-bottom:0">Suplentes (si alguien se baja, sube el primero):</p><ol class="rl">${r.sup.map((id,i)=>li(id,i,true)).join('')}</ol>`:''}
+   <div class="row" style="margin-top:8px">${me_}</div>
+   ${adm?`<div class="row" style="margin-top:10px">${others.length?`<select data-f="add.${esc(m.id)}" aria-label="Jugador a anotar" style="width:auto;max-width:200px"><option value="">Anotar a…</option>${others.map(x=>`<option value="${esc(x.id)}" ${getF('add.'+m.id)===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="ghost sm" data-signother="${esc(m.id)}">Anotar</button>`:''}
+     <input data-f="newp.${esc(m.id)}" value="${esc(getF('newp.'+m.id,''))}" placeholder="Jugador nuevo" maxlength="40" style="max-width:170px" aria-label="Nombre de jugador nuevo"><button class="ghost sm" data-signnew="${esc(m.id)}">Sumar nuevo</button></div>`:''}</div>`;
+}
+function builder(m){
+  const k='tb.'+m.id,r=roster(m);
+  if(!getF(k+'.init')){const team={};for(const id of m.a||[])team[id]='a';for(const id of m.b||[])team[id]='b';setF(k,{init:true,team,nameA:m.nameA||'Claro',nameB:m.nameB||'Oscuro',edit:getF(k+'.edit')})}
+  const team=getF(k+'.team',{}),nA=getF(k+'.nameA','')||'Claro',nB=getF(k+'.nameB','')||'Oscuro';
+  const cands=[...new Set([...r.tit,...r.sup,...(m.a||[]),...(m.b||[]),...Object.keys(team).filter(id=>team[id])])];
+  const n=t=>cands.filter(id=>team[id]===t).length;
+  return `<div class="card hot" style="margin:12px 0 0"><h3 style="margin-top:0">${m.status==='teams'?'Cambiar equipos':'Armar equipos'}</h3>
+   <div class="grid2"><label class="f"><span><span class="dot dA"></span>Equipo claro</span><input data-f="${k}.nameA" value="${esc(getF(k+'.nameA',''))}" maxlength="24"></label>
+   <label class="f"><span><span class="dot dB"></span>Equipo oscuro</span><input data-f="${k}.nameB" value="${esc(getF(k+'.nameB',''))}" maxlength="24"></label></div>
+   <div class="chips" style="margin-top:8px"><button type="button" class="chip" data-names="${esc(m.id)}|Claro|Oscuro">Claro / Oscuro</button><button type="button" class="chip" data-names="${esc(m.id)}|Argentina|España">Argentina / España</button></div>
+   <div class="row" style="margin:14px 0 4px"><button type="button" data-shuffle="${esc(m.id)}" ${cands.length<2?'disabled':''}>Sortear parejos</button><span class="note">Reparte según la tabla de la temporada, con algo de azar. Tocá otra vez para otro sorteo.</span></div>
+   <p class="note">O armalos a mano tocando el equipo de cada uno:</p>
+   ${cands.length?cands.map(id=>{const t=team[id];return `<div class="pick"><span>${esc(pname(id))}${r.sup.includes(id)?' <span class="tag">suplente</span>':''}</span><div class="seg"><button type="button" data-set="${k}.team.${esc(id)}|a" class="${t==='a'?'onA':''}">${esc(nA)}</button><button type="button" data-set="${k}.team.${esc(id)}|b" class="${t==='b'?'onB':''}">${esc(nB)}</button><button type="button" data-set="${k}.team.${esc(id)}|" aria-label="No juega">—</button></div></div>`}).join(''):'<p class="note">Primero tiene que haber gente anotada.</p>'}
+   <p style="margin:12px 0 0"><span class="dot dA"></span>${esc(nA)}: <b>${n('a')}</b> · <span class="dot dB"></span>${esc(nB)}: <b>${n('b')}</b></p>
+   <div class="row" style="margin-top:12px"><button data-teams="${esc(m.id)}" ${busy?'disabled':''}>Confirmar equipos</button>${m.status==='teams'?`<button class="ghost" data-canceltb="${esc(m.id)}">Cancelar</button>`:''}</div>
+   ${m.status==='list'?'<p class="note">Al confirmar se abre un chat privado para cada equipo. Los equipos se pueden seguir cambiando hasta cargar el resultado.</p>':''}</div>`;
+}
+function chatBox(m){
+  const t=myTeam(m);if(!t)return '';
+  const k=m.id+'_'+t,msgs=S.chat[k]||[],p=me(),open=chatOpen(m);
+  if(msgs.length)LS.set('f5_seen_'+k,msgs.at(-1).at);
+  const hm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
+  return `<div class="chat"><h3 style="margin:0 0 6px"><span class="dot d${t.toUpperCase()}"></span>Chat de ${TN(m,t)} <span class="note">· solo tu equipo</span></h3>
+   <div class="chatlog">${msgs.length?msgs.map(x=>`<div class="msg ${x.pid===p.id?'mine':''}">${x.pid===p.id?'':`<b>${esc(pname(x.pid))}</b>`}${esc(x.text)}<small>${hm(x.at)}</small></div>`).join(''):'<p class="note" style="text-align:center">Todavía no hay mensajes.</p>'}</div>
+   ${open?`<form class="row" data-form="chat" data-key="${esc(k)}" style="margin-top:8px;flex-wrap:nowrap"><input data-f="chat.${esc(k)}" value="${esc(getF('chat.'+k,''))}" placeholder="Escribí a tu equipo…" maxlength="500" aria-label="Mensaje"><button>Enviar</button></form>`
+     :'<p class="note">El chat cerró.</p>'}</div>`;
+}
+
 function matchCard(m){
   const st=mState(m),p=me(),adm=isAdmin(),ents=entriesOf(m.id),players=[...(m.a||[]),...(m.b||[])];
-  const badge={open:`<span class="tag open">Votación abierta · <span data-cd="${m.closesAt}">${fmtLeft(m.closesAt-Date.now())}</span></span>`,review:'<span class="tag rev">Esperando confirmación</span>',closed:'<span class="tag ok">Confirmado</span>'}[st];
+  const badge={list:'<span class="tag rev">Anotándose</span>',teams:'<span class="tag ok">Equipos armados</span>',open:`<span class="tag open">Votación abierta · <span data-cd="${m.closesAt}">${fmtLeft(m.closesAt-Date.now())}</span></span>`,review:'<span class="tag rev">Esperando confirmación</span>',closed:'<span class="tag ok">Confirmado</span>'}[st];
   let body='';
+  if(st==='list'||st==='teams'){
+    if(st==='teams')body+=`<div class="match" style="margin-top:6px">${teamSide(m,'a',false)}<div class="score mute" style="font-size:24px">vs</div>${teamSide(m,'b',false)}</div>`;
+    body+=rosterBlock(m);
+    if(adm&&(st==='list'||getF('tb.'+m.id+'.edit')))body+=builder(m);
+    else if(adm&&st==='teams')body+=`<div class="row" style="margin-top:12px"><button class="ghost" data-edittb="${esc(m.id)}">Cambiar equipos</button></div>`;
+    if(st==='teams')body+=chatBox(m);
+    if(adm&&st==='teams'&&!getF('tb.'+m.id+'.edit'))body+=`<div class="card" style="margin:12px 0 0"><h3 style="margin-top:0">¿Terminó el partido? Cargá el resultado</h3>
+      <div class="resbox"><label class="f"><span><span class="dot dA"></span>${TN(m,'a')}</span><input type="number" min="0" max="99" data-f="res.${esc(m.id)}.ga" value="${esc(getF('res.'+m.id+'.ga',''))}"></label><b class="num">–</b><label class="f"><span><span class="dot dB"></span>${TN(m,'b')}</span><input type="number" min="0" max="99" data-f="res.${esc(m.id)}.gb" value="${esc(getF('res.'+m.id+'.gb',''))}"></label></div>
+      <div class="row" style="justify-content:center"><button data-result="${esc(m.id)}" ${busy?'disabled':''}>Guardar resultado y abrir votación</button></div>
+      <p class="note" style="text-align:center">Desde ahí cada uno tiene 24 horas para cargar sus goles, asistencias y votar el MVP.</p></div>`;
+  }
   if(st==='open'){
     body+=`<p class="note">${ents.length} de ${players.length} ya cargaron sus datos.</p>`;
     if(p&&inMatch(m,p.id)){
@@ -303,6 +401,7 @@ function matchCard(m){
        <div class="chips">${players.filter(id=>id!==p.id).map(id=>`<button type="button" class="chip ${mv===id?'on':''}" data-set="${esc(k)}.mvp|${esc(id)}">${esc(pname(id))}</button>`).join('')}</div>
        <div class="row" style="margin-top:12px"><button data-save="${esc(m.id)}" ${busy?'disabled':''}>${mine?'Actualizar':'Guardar'}</button>${mine&&!voided?'<span class="note">Guardado ✓</span>':''}</div></div>`;
     }
+    body+=chatBox(m);
     if(adm)body+=votesList(m)+`<div class="row" style="margin-top:10px"><button class="ghost sm" data-closenow="${esc(m.id)}">Cerrar votación ahora</button></div>`;
   }
   if(st==='review'||(st==='closed'&&getF('rv.'+m.id+'.edit'))){
@@ -312,67 +411,64 @@ function matchCard(m){
       if(!getF(k+'.init')){const g={},a={};for(const e of ents){if(e.goals)g[e.pid]=e.goals;if(e.ast)a[e.pid]=e.ast}
         const f=m.final;setF(k,{init:true,edit:getF(k+'.edit'),goals:f?{...f.goals}:g,ast:f?{...f.ast}:a})}
       const sum=t=>(m[t]||[]).reduce((s,id)=>s+(+getF(k+'.goals.'+id,0)||0),0);
-      const mis=[[sum('a'),+m.ga,'Pecheras'],[sum('b'),+m.gb,'Sin pechera']].filter(([x,y])=>x!==y);
+      const mis=[[sum('a'),+m.ga,tnRaw(m,'a')],[sum('b'),+m.gb,tnRaw(m,'b')]].filter(([x,y])=>x!==y);
       const row=id=>{const e=ents.find(x=>x.pid===id);return `<div class="pl"><span>${esc(pname(id))}${e?'':' <span class="note">(no cargó)</span>'}</span>${stepper(k+'.goals.'+id,'G')}${stepper(k+'.ast.'+id,'A')}</div>`};
       body+=`<div class="card hot" style="margin:10px 0 0"><h3 style="margin-top:0">Revisar y confirmar</h3><p class="note">Goles y asistencias vienen precargados con lo que anotó cada uno: corregí lo que haga falta. El MVP sale solo de los votos.</p>
-        <h4 style="margin:10px 0 0"><span class="dot dA"></span>Pecheras</h4>${(m.a||[]).map(row).join('')}
-        <h4 style="margin:14px 0 0"><span class="dot dB"></span>Sin pechera</h4>${(m.b||[]).map(row).join('')}
+        <h4 style="margin:10px 0 0"><span class="dot dA"></span>${TN(m,'a')}</h4>${(m.a||[]).map(row).join('')}
+        <h4 style="margin:14px 0 0"><span class="dot dB"></span>${TN(m,'b')}</h4>${(m.b||[]).map(row).join('')}
         <h4 style="margin:16px 0 4px">MVP: ${vt.winners.length?vt.winners.map(id=>`<span class="tag mvp">${esc(pname(id))}</span>`).join(' ')+` <span class="note">(${vt.max} voto${vt.max>1?'s':''}${vt.winners.length>1?' cada uno, comparten':''})</span>`:'<span class="note">sin votos</span>'}</h4>
         ${votesList(m)}
         ${st==='review'?`<div class="row"><button class="ghost sm" data-reopen="${esc(m.id)}">Reabrir votación 2 horas</button><span class="note">Para que vuelva a votar alguien a quien le anulaste el voto.</span></div>`:''}
-        ${mis.map(([x,y,l])=>`<p class="warnx">${l}: los goles anotados suman ${x}, pero el resultado dice ${y}.</p>`).join('')}
+        ${mis.map(([x,y,l])=>`<p class="warnx">${esc(l)}: los goles anotados suman ${x}, pero el resultado dice ${y}.</p>`).join('')}
         <div class="row" style="margin-top:12px"><button data-confirm="${esc(m.id)}" ${busy?'disabled':''}>Confirmar partido</button>${st==='closed'?`<button class="ghost" data-canceledit="${esc(m.id)}">Cancelar</button>`:''}</div></div>`;
     }else if(st==='review'){
       body+=`<p class="note">Se cerró la votación. ${vt.winners.length?`Más votado para MVP: <b>${vt.winners.map(id=>esc(pname(id))).join(', ')}</b>. `:''}Falta que el admin confirme.</p>`;
     }
   }
-  const showFinal=st==='closed';
-  return `<div class="card"><div class="row between" style="margin-bottom:8px"><span><b>${fmtDate(m.date)}</b> ${badge}</span>
+  const showFinal=st==='closed',played=['open','review','closed'].includes(st);
+  return `<div class="card" id="m_${esc(m.id)}"><div class="row between" style="margin-bottom:8px"><span><b>${fmtWhen(m)}</b> ${badge}</span>
    ${adm?`<span class="row">${st==='closed'&&!getF('rv.'+m.id+'.edit')?`<button class="ghost sm" data-edit="${esc(m.id)}">Corregir</button>`:''}<button class="ghost sm" data-delask="${esc(m.id)}">Borrar</button></span>`:''}</div>
-   <div class="match">${teamSide(m,m.a,'a','Pecheras','dA',showFinal)}<div class="score">${+m.ga||0} – ${+m.gb||0}</div>${teamSide(m,m.b,'b','Sin pechera','dB',showFinal)}</div>
+   ${played?`<div class="match">${teamSide(m,'a',showFinal)}<div class="score">${+m.ga||0} – ${+m.gb||0}</div>${teamSide(m,'b',showFinal)}</div>`:''}
    ${body}
-   <div class="confirm row" id="c_${esc(m.id)}"><span>¿Borrar este partido y sus votos?</span><button class="warn sm" data-del="${esc(m.id)}">Sí, borrar</button><button class="ghost sm" data-delno="${esc(m.id)}">No</button></div></div>`;
+   <div class="confirm row" id="c_${esc(m.id)}"><span>¿Borrar este partido, sus anotados y sus votos?</span><button class="warn sm" data-del="${esc(m.id)}">Sí, borrar</button><button class="ghost sm" data-delno="${esc(m.id)}">No</button></div></div>`;
 }
 
+const upcoming=()=>S.matches.filter(m=>m.status==='list'||m.status==='teams').sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
 function vInicio(){
-  const mine=myPending(),adm=adminPending(),s=activeSeason();
+  const mine=myPending(),adm=adminPending(),s=activeSeason(),up=upcoming();
   const openOthers=S.matches.filter(m=>mState(m)==='open'&&!mine.includes(m));
   let h='';
   if(!S.seasons.length)h+=isAdmin()?`<div class="card hot"><h3 style="margin-top:0">Primer paso: creá la temporada</h3><p>Elegí desde qué día hasta qué día va y qué premios hay.</p><a class="btn" href="#temporadas">Crear temporada</a></div>`
     :`<div class="card"><p class="mute">El admin todavía no creó la temporada.</p></div>`;
+  if(up.length)h+=`<h2>${up.length>1?'Próximos partidos':'Próximo partido'}</h2>`+up.map(matchCard).join('');
   if(mine.length)h+=`<h2>Te toca votar</h2>`+mine.map(matchCard).join('');
   if(adm.length)h+=`<h2>Para confirmar</h2>`+adm.map(matchCard).join('');
   if(openOthers.length)h+=`<h2>Votación abierta</h2>`+openOthers.map(matchCard).join('');
-  if(s){const ms=matchesOf(s.id);h+=`<div class="card"><h3 style="margin-top:0">${esc(s.name)}</h3><p>${pl(ms.length,"partido jugado","partidos jugados")} · faltan ${daysBetween(today(),s.end)} días (termina el ${fmtDate(s.end)}).</p>
-    ${isAdmin()?'<a class="btn" href="#partidos" data-newmatch="1">Cargar partido de hoy</a>':''} <a class="btn ghost" href="#tabla">Ver tabla</a></div>`}
+  if(s){const ms=matchesOf(s.id).filter(m=>m.status==='closed');h+=`<div class="card"><h3 style="margin-top:0">${esc(s.name)}</h3><p>${pl(ms.length,"partido jugado","partidos jugados")} · faltan ${daysBetween(today(),s.end)} días (termina el ${fmtDate(s.end)}).</p>
+    ${isAdmin()?'<a class="btn" href="#partidos" data-newmatch="1">Nuevo partido</a>':''} <a class="btn ghost" href="#tabla">Ver tabla</a></div>`}
   const done=seasonsSorted().find(x=>seasonState(x)==='done');
   if(done&&!s)h+=awardsCard(done);
-  if(!mine.length&&!adm.length&&!openOthers.length&&S.seasons.length)h+=`<p class="note">No hay votaciones pendientes.</p>`;
+  if(!up.length&&!mine.length&&!adm.length&&!openOthers.length&&S.seasons.length)h+=`<p class="note">No hay partidos ni votaciones pendientes.</p>`;
   return h;
 }
 
 function vNewMatch(){
-  const k='nm';if(!getF(k))setF(k,{date:today(),team:{},ga:0,gb:0});
-  const ps=[...S.players].sort((a,b)=>a.name.localeCompare(b.name));const team=getF(k+'.team',{});
-  const n=t=>Object.values(team).filter(x=>x===t).length;
+  const k='nm';if(!getF(k))setF(k,{date:today(),time:'',place:getF('lastPlace','')||'',cap:10});
   const d=getF(k+'.date',''),s=seasonFor(d);
-  return `<div class="card hot"><h2>Cargar partido</h2>
-   <div class="row"><label class="f" style="max-width:220px">Fecha del partido<input type="date" data-f="nm.date" value="${esc(d)}"></label>
-   <span class="note">${s?`Temporada: <b>${esc(s.name)}</b>`:'<span class="warnx">Ninguna temporada incluye esa fecha.</span>'}</span></div>
-   <h3>¿Cómo se armaron los equipos?</h3>
-   ${ps.map(p=>{const t=team[p.id];return `<div class="pick"><span>${esc(p.name)}</span><div class="seg"><button type="button" data-set="nm.team.${esc(p.id)}|A" class="${t==='A'?'onA':''}">Pechera</button><button type="button" data-set="nm.team.${esc(p.id)}|B" class="${t==='B'?'onB':''}">Sin</button><button type="button" data-set="nm.team.${esc(p.id)}|" aria-label="No jugó">—</button></div></div>`}).join('')}
-   <p class="note">¿Falta alguien? Agregalo en la pestaña Grupo.</p>
-   <h3>Resultado</h3>
-   <div class="scorebox"><span class="dot dA"></span><span class="note">Pecheras (${n('A')})</span><input type="number" min="0" max="99" data-f="nm.ga" value="${+getF('nm.ga',0)}" aria-label="Goles Pecheras"><b class="num" style="font-size:28px">–</b><input type="number" min="0" max="99" data-f="nm.gb" value="${+getF('nm.gb',0)}" aria-label="Goles Sin pechera"><span class="note">Sin pechera (${n('B')})</span><span class="dot dB"></span></div>
-   <p class="note" style="text-align:center">Al guardar se abren 24 horas para que cada uno cargue sus goles, asistencias y vote el MVP.</p>
-   <div class="row" style="justify-content:center"><button data-createmat="1" ${busy?'disabled':''}>Guardar y abrir votación</button><button class="ghost" data-cancelnm="1">Cancelar</button></div></div>`;
+  return `<div class="card hot"><h2>Nuevo partido</h2>
+   <div class="grid2"><label class="f">Día<input type="date" data-f="nm.date" value="${esc(d)}"></label><label class="f">Hora<input type="time" data-f="nm.time" value="${esc(getF('nm.time',''))}"></label>
+   <label class="f">Lugar (opcional)<input data-f="nm.place" value="${esc(getF('nm.place',''))}" maxlength="60" placeholder="Cancha, dirección…"></label><label class="f">Cupo de jugadores<input type="number" min="2" max="30" data-f="nm.cap" value="${esc(getF('nm.cap',10))}"></label></div>
+   <p class="note">${s?`Temporada: <b>${esc(s.name)}</b>`:'<span class="warnx">Ninguna temporada incluye ese día.</span>'}</p>
+   <p class="note">Al crearlo, todos pueden anotarse. Los primeros ${+getF('nm.cap',10)||10} juegan y el resto queda de suplente.</p>
+   <div class="row"><button data-createmat="1" ${busy?'disabled':''}>Crear y abrir anotación</button><button class="ghost" data-cancelnm="1">Cancelar</button></div></div>`;
 }
 function seasonPicker(id,sel){const ss=seasonsSorted();if(!ss.length)return'';return `<select data-pick="${id}" aria-label="Temporada" style="width:auto">${ss.map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(s.name)}${seasonState(s)==='active'?' (actual)':seasonState(s)==='done'?' (terminada)':' (próxima)'}</option>`).join('')}</select>`}
 function vPartidos(){
-  const sid=tableSeason||(defaultSeason()||{}).id;const ms=sid?matchesOf(sid):[];
+  const sid=tableSeason||(defaultSeason()||{}).id;const all=sid?matchesOf(sid):[];
+  const up=all.filter(m=>m.status==='list'||m.status==='teams').reverse(),rest=all.filter(m=>!up.includes(m));
   return `${F.showNew&&isAdmin()?vNewMatch():''}
-  <div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Partidos</h2><span class="row">${seasonPicker('season',sid)}${isAdmin()&&!F.showNew?'<button data-newmatch="1">Cargar partido</button>':''}</span></div>
-  ${ms.length?ms.map(matchCard).join(''):'<div class="card empty">Todavía no hay partidos en esta temporada.</div>'}`;
+  <div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Partidos</h2><span class="row">${seasonPicker('season',sid)}${isAdmin()&&!F.showNew?'<button data-newmatch="1">Nuevo partido</button>':''}</span></div>
+  ${all.length?[...up,...rest].map(matchCard).join(''):'<div class="card empty">Todavía no hay partidos en esta temporada.</div>'}`;
 }
 function vTabla(){
   const s=S.seasons.find(x=>x.id===tableSeason)||defaultSeason();
@@ -450,6 +546,7 @@ function render(){
   else if(!me())body=vJoin();
   else body=({inicio:vInicio,partidos:vPartidos,tabla:vTabla,temporadas:vTemporadas,grupo:vGrupo}[view]||vInicio)();
   $('#main').innerHTML=top+body;
+  for(const c of document.querySelectorAll('.chatlog'))c.scrollTop=c.scrollHeight;
   if(keep){const el=document.querySelector(`[data-f="${CSS.escape(keep)}"]`);if(el){el.focus();try{if(caret!=null)el.setSelectionRange(caret,caret)}catch(e){}}}
 }
 
@@ -487,7 +584,7 @@ async function joinNew(){
 async function addPlayer(){
   const name=cleanName(getF('ap'));if(!name)return;
   if(S.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return flash('Ya existe '+name,true);
-  await api.set(G()+'/players/'+rid(12),{name,uid:null,pinHash:null,createdAt:Date.now()});F.ap='';
+  F.ap='';try{await api.set(G()+'/players/'+rid(12),{name,uid:null,pinHash:null,createdAt:Date.now()})}catch(e){F.ap=name;throw e}
 }
 async function saveSeason(){
   const d={name:cleanName(getF('se.name')),start:getF('se.start',''),end:getF('se.end',''),prizeGol:(getF('se.prizeGol','')||'').trim().slice(0,60),prizeAst:(getF('se.prizeAst','')||'').trim().slice(0,60),prizeMvp:(getF('se.prizeMvp','')||'').trim().slice(0,60)};
@@ -503,13 +600,33 @@ async function saveSeason(){
   delete F.se;F.showSeason=false;flash('Temporada guardada.');
 }
 async function createMatch(){
-  const d=getF('nm.date',''),team=getF('nm.team',{}),s=seasonFor(d);
-  const a=Object.keys(team).filter(k=>team[k]==='A'),b=Object.keys(team).filter(k=>team[k]==='B');
-  if(!s)return flash('Ninguna temporada incluye esa fecha. Creala o cambiá la fecha.',true);
+  const d=getF('nm.date',''),s2=seasonFor(d),cap=Math.max(2,Math.min(30,Math.round(+getF('nm.cap',10)||10)));
+  if(!s2)return flash('Ninguna temporada incluye ese día. Creala o cambiá la fecha.',true);
+  const place=(getF('nm.place','')||'').trim().slice(0,60);
+  await api.set(G()+'/matches/'+rid(12),{seasonId:s2.id,date:d,time:getF('nm.time','')||'',place,cap,a:[],b:[],nameA:'Claro',nameB:'Oscuro',status:'list',createdAt:Date.now(),createdBy:api.uid});
+  F.lastPlace=place;delete F.nm;F.showNew=false;tableSeason=s2.id;flash('Partido creado: ya se pueden anotar.');
+}
+async function signup(mid,pid){await api.set(`${G()}/signups/${mid}_${pid}`,{mid,pid,at:Date.now()})}
+async function confirmTeams(mid){
+  const m=S.matches.find(x=>x.id===mid),k='tb.'+mid,team=getF(k+'.team',{});
+  const a=Object.keys(team).filter(id=>team[id]==='a'),b=Object.keys(team).filter(id=>team[id]==='b');
   if(!a.length||!b.length)return flash('Cada equipo necesita al menos un jugador.',true);
-  const now=Date.now();
-  await api.set(G()+'/matches/'+rid(12),{seasonId:s.id,date:d,a,b,ga:Math.max(0,Math.min(99,Math.round(+getF('nm.ga',0)||0))),gb:Math.max(0,Math.min(99,Math.round(+getF('nm.gb',0)||0))),status:'open',createdAt:now,closesAt:now+VOTE_MS,createdBy:api.uid});
-  delete F.nm;F.showNew=false;tableSeason=s.id;flash('Partido guardado: la votación queda abierta 24 horas.');
+  const nameA=(getF(k+'.nameA','')||'').trim().slice(0,24)||'Claro',nameB=(getF(k+'.nameB','')||'').trim().slice(0,24)||'Oscuro';
+  for(const id of [...a,...b])if(!signupsOf(mid).some(x=>x.pid===id))await signup(mid,id);
+  await api.update(G()+'/matches/'+mid,{a,b,nameA,nameB,status:'teams',teamsAt:m.teamsAt||Date.now()});
+  delete F.tb[mid];flash(m.status==='list'?'Equipos confirmados: ya está abierto el chat de cada equipo.':'Equipos actualizados.');
+}
+async function saveResult(mid){
+  const ga=getF('res.'+mid+'.ga',''),gb=getF('res.'+mid+'.gb','');
+  if(ga===''||gb==='')return flash('Cargá los goles de los dos equipos.',true);
+  const now=Date.now(),cl=v=>Math.max(0,Math.min(99,Math.round(+v||0)));
+  await api.update(G()+'/matches/'+mid,{ga:cl(ga),gb:cl(gb),status:'open',closesAt:now+VOTE_MS,playedAt:now});
+  delete F.res?.[mid];flash('Resultado guardado: la votación queda abierta 24 horas.');
+}
+async function sendChat(k){
+  const text=(getF('chat.'+k,'')||'').trim().slice(0,500);if(!text)return;
+  const [mid,t]=k.split('_'),p=me();setF('chat.'+k,'');
+  try{await api.set(`${G()}/matches/${mid}/chat/${t}/msgs/${rid(16)}`,{pid:p.id,text,at:Date.now()})}catch(e){setF('chat.'+k,text);throw e}
 }
 async function saveEntry(mid){
   const p=me(),m=S.matches.find(x=>x.id===mid);if(!p||!m)return;
@@ -544,6 +661,7 @@ main.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;let v=
 main.addEventListener('change',e=>{if(e.target.dataset.pick){tableSeason=e.target.value;render()}});
 let rs=0;const renderSoon=()=>{clearTimeout(rs);rs=setTimeout(render,400)};
 main.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.form;
+  if(f==='chat'){sendChat(e.target.dataset.key).catch(er=>flash(errMsg(er),true));render();return}
   if(f==='goCode'){const c=(getF('code','')||'').trim().toUpperCase();if(c)location.href='?g='+encodeURIComponent(c);return}
   const fn={createGroup,join,joinNew,addPlayer,season:saveSeason,myPin:async()=>{const pin=getF('mp','');if(!validPin(pin))return flash('El PIN tiene que ser de 4 números.',true);const p=me();await api.update(G()+'/players/'+p.id,{name:p.name,pinHash:await pinHash(S.gid,p.id,pin)});F.mp='';flash('PIN cambiado.')}}[f];
   if(fn)act(fn);
@@ -561,13 +679,27 @@ main.addEventListener('click',e=>{
   if(d.save){act(()=>saveEntry(d.save));return}
   if(d.closenow){act(()=>api.update(G()+'/matches/'+d.closenow,{closesAt:Date.now()}));return}
   if(d.confirm){act(()=>confirmMatch(d.confirm));return}
+  if(d.sign){act(()=>signup(d.sign,me().id));return}
+  if(d.unsign){const [mid,pid]=d.unsign.split('|');act(()=>api.del(`${G()}/signups/${mid}_${pid}`));return}
+  if(d.signother){const pid=getF('add.'+d.signother,'');if(pid)act(async()=>{await signup(d.signother,pid);setF('add.'+d.signother,'')});return}
+  if(d.signnew){const mid=d.signnew,name=cleanName(getF('newp.'+mid));if(!name)return;
+    if(S.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return flash('Ya existe '+name+': elegilo en "Anotar a…".',true);
+    setF('newp.'+mid,'');act(async()=>{const pid=rid(12);await api.set(G()+'/players/'+pid,{name,uid:null,pinHash:null,createdAt:Date.now()});await signup(mid,pid);flash(name+' sumado al grupo y anotado.')});return}
+  if(d.names){const [mid,a,b]=d.names.split('|');setF('tb.'+mid+'.nameA',a);setF('tb.'+mid+'.nameB',b);render();return}
+  if(d.shuffle){const mid=d.shuffle,m=S.matches.find(x=>x.id===mid),k='tb.'+mid,team={...getF(k+'.team',{})};
+    let pool=Object.keys(team).filter(id=>team[id]);if(pool.length<2)pool=roster(m).tit;
+    const r=balanced(pool);for(const id of r.a)team[id]='a';for(const id of r.b)team[id]='b';setF(k+'.team',team);render();return}
+  if(d.teams){act(()=>confirmTeams(d.teams));return}
+  if(d.edittb){setF('tb.'+d.edittb,{edit:true});render();return}
+  if(d.canceltb){delete F.tb[d.canceltb];render();return}
+  if(d.result){act(()=>saveResult(d.result));return}
   if(d.voidvote){act(async()=>{await api.update(G()+'/entries/'+d.voidvote,{mvp:null});flash('Voto anulado.')});return}
   if(d.reopen){act(async()=>{await api.update(G()+'/matches/'+d.reopen,{closesAt:Date.now()+2*36e5});delete F.rv?.[d.reopen];flash('Votación reabierta por 2 horas.')});return}
   if(d.edit){setF('rv.'+d.edit,{edit:true});render();return}
   if(d.canceledit){delete F.rv[d.canceledit];render();return}
   if(d.delask){document.getElementById('c_'+d.delask).classList.add('show');return}
   if(d.delno){document.getElementById('c_'+d.delno).classList.remove('show');return}
-  if(d.del){act(async()=>{for(const en of entriesOf(d.del))await api.del(G()+'/entries/'+en.id);await api.del(G()+'/matches/'+d.del)});return}
+  if(d.del){act(async()=>{for(const en of entriesOf(d.del))await api.del(G()+'/entries/'+en.id);for(const su of signupsOf(d.del))await api.del(G()+'/signups/'+su.id);await api.del(G()+'/matches/'+d.del)});return}
   if(d.newseason){F.showSeason=true;F.se={start:today(),end:ymd(new Date(Date.now()+90*864e5)),name:`Temporada ${S.seasons.length+1}`};render();window.scrollTo(0,0);return}
   if(d.editse){const s=S.seasons.find(x=>x.id===d.editse);F.se={...s};render();window.scrollTo(0,0);return}
   if(d.cancelse){delete F.se;F.showSeason=false;render();return}
