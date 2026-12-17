@@ -1,0 +1,87 @@
+rules_version = '2';
+// Reglas de seguridad de Firestore para la app Fútbol 5.
+// Se pegan en la consola de Firebase: Firestore Database → Reglas → Publicar.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function groupData(g) { return get(/databases/$(db)/documents/groups/$(g)).data; }
+    function isAdmin(g) { return signed() && request.auth.uid in groupData(g).admins; }
+    function playerUid(g, p) { return get(/databases/$(db)/documents/groups/$(g)/players/$(p)).data.get('uid', null); }
+    function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function shortText(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function smallInt(v) { return v is int && v >= 0 && v <= 30; }
+
+    match /groups/{g} {
+      allow get: if signed();
+      allow list: if false;
+      allow create: if signed()
+        && request.resource.data.admins == [request.auth.uid]
+        && shortText(request.resource.data.name, 40);
+      allow update: if isAdmin(g)
+        && request.resource.data.admins is list
+        && request.resource.data.admins.size() > 0
+        && shortText(request.resource.data.name, 40);
+      allow delete: if false;
+
+      match /players/{p} {
+        allow read: if signed();
+        // El admin agrega jugadores; cualquiera puede sumarse a sí mismo.
+        allow create: if shortText(request.resource.data.name, 40)
+          && (isAdmin(g) || (signed() && request.resource.data.uid == request.auth.uid));
+        allow update: if isAdmin(g)
+          // Primera vez: reclamar un nombre libre y ponerle PIN.
+          || (signed() && resource.data.get('uid', null) == null
+              && request.resource.data.uid == request.auth.uid
+              && onlyChanged(['uid', 'pinHash']))
+          // Otro teléfono: mismo PIN, cambia solo el dueño.
+          || (signed() && resource.data.get('pinHash', null) != null
+              && request.resource.data.pinHash == resource.data.pinHash
+              && request.resource.data.uid == request.auth.uid
+              && onlyChanged(['uid']))
+          // El dueño cambia su nombre o PIN.
+          || (signed() && resource.data.get('uid', null) == request.auth.uid
+              && onlyChanged(['name', 'pinHash'])
+              && shortText(request.resource.data.name, 40));
+        allow delete: if isAdmin(g);
+      }
+
+      // Qué jugador es cada teléfono (uid → pid).
+      match /members/{u} {
+        allow read: if signed();
+        allow create, update: if signed() && u == request.auth.uid
+          && playerUid(g, request.resource.data.pid) == request.auth.uid;
+        allow delete: if signed() && u == request.auth.uid;
+      }
+
+      match /seasons/{s} {
+        allow read: if signed();
+        allow write: if isAdmin(g);
+      }
+
+      match /matches/{m} {
+        allow read: if signed();
+        allow write: if isAdmin(g);
+      }
+
+      // Lo que carga cada jugador: sus goles, sus asistencias y su voto de MVP.
+      match /entries/{e} {
+        allow read: if signed();
+        allow create, update: if signed() && validEntry(g, e, request.resource.data);
+        // El admin solo puede anular un voto de MVP (dejarlo vacío), nunca cambiarlo.
+        allow update: if isAdmin(g) && onlyChanged(['mvp']) && request.resource.data.mvp == null;
+        allow delete: if isAdmin(g);
+      }
+
+      function validEntry(g, e, d) {
+        let m = get(/databases/$(db)/documents/groups/$(g)/matches/$(d.mid)).data;
+        return e == d.mid + '_' + d.pid
+          && playerUid(g, d.pid) == request.auth.uid
+          && (d.pid in m.a || d.pid in m.b)
+          && m.status == 'open'
+          && request.time.toMillis() < m.closesAt
+          && smallInt(d.goals) && smallInt(d.ast)
+          && (d.mvp == null || (d.mvp != d.pid && (d.mvp in m.a || d.mvp in m.b)));
+      }
+    }
+  }
+}

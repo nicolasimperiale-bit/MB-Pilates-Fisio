@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fútbol 5</title>
+<meta name="theme-color" content="#1d6b35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fútbol 5">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vestuario de amigos, directo y claro.
+   IDEA: la pizarra del club: cancha de césped con líneas de cal y la planilla del partido.
+   PICTURE: la franja de cancha con el grupo y sus líderes; debajo, la planilla de trabajo.
+   COLOUR and TYPE: verde césped, cal blanca, naranja pechera; Barlow Condensed para números y títulos, Barlow para texto.
+   LAYOUT: franja de cancha arriba, pestañas, una sola columna de trabajo. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f0,#0e1712);--card:light-dark(#fff,#16241b);--ink:light-dark(#14201a,#e9efe9);--mute:light-dark(#5d6b62,#9fb0a5);
+--line:light-dark(#dfe5dc,#25382b);--grass:#1d6b35;--grass2:#18602f;--bib:#ff6a13;--white:#f7f7f2;--bad:#c8371e;--gold:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num,.tabs a,button,.btn{font-family:"Barlow Condensed",Barlow,sans-serif}
+a{color:var(--grass)}
+.pitch{background:repeating-linear-gradient(90deg,var(--grass) 0 70px,var(--grass2) 70px 140px);color:var(--white);position:relative;overflow:hidden}
+.pitch svg.lines{position:absolute;inset:0;width:100%;height:100%;opacity:.35;pointer-events:none}
+.head{position:relative;max-width:1000px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) max(4vw,16px) 20px}
+.head h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;text-wrap:balance}
+.head p{margin:4px 0 0;opacity:.88}
+.head .home{color:var(--white);opacity:.8;font-size:15px;text-decoration:none}
+.leaders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.ld{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 12px}
+.ld small{display:block;opacity:.8;font-size:13px}.ld b{display:block;font:700 20px/1.15 "Barlow Condensed";overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ld span{font:800 28px/1 "Barlow Condensed";color:#ffd9c2}.ld em{display:block;font-style:normal;font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:2px;max-width:1000px;margin:auto;padding:0 max(4vw,16px);overflow-x:auto;position:relative}
+.tabs a{flex:none;color:var(--white);text-decoration:none;font-size:18px;font-weight:700;padding:10px 14px;border-radius:10px 10px 0 0;opacity:.85;position:relative}
+.tabs a.on{background:var(--bg);color:var(--ink);opacity:1}
+.tabs a i{position:absolute;top:6px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--bib)}
+main{max-width:1000px;margin:auto;padding:20px max(4vw,16px) 70px}
+h2{font-size:30px;line-height:1.05;margin:0 0 14px}h3{font-size:21px;margin:18px 0 8px;line-height:1.15}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card.hot{border:2px solid var(--bib)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.between{justify-content:space-between}
+.mute{color:var(--mute)}.note{font-size:14px;color:var(--mute);margin:6px 0}
+.warnx{color:var(--bad);font-weight:600;font-size:15px}
+button,.btn{font-size:18px;font-weight:700;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--grass);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.warn{background:var(--bad)}button:disabled{opacity:.45;cursor:default}button.sm{min-height:36px;font-size:16px;padding:6px 12px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--bib);outline-offset:2px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select{font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+input.pin{font:700 26px "Barlow Condensed";letter-spacing:.4em;text-align:center;max-width:180px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font:700 15px "Barlow Condensed";color:var(--mute);cursor:pointer;user-select:none}th.s{color:var(--ink)}
+td.n,th.n{text-align:left;white-space:normal}td.pos{color:var(--mute);width:2em}
+td .num{font-size:20px;font-weight:700}tr.me td{background:light-dark(#fff3ea,#2a2115)}
+.scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
+.match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:start}
+.score{font:800 40px/1 "Barlow Condensed";text-align:center;padding:4px 8px;white-space:nowrap}
+.side h4{margin:0 0 4px;font:700 18px "Barlow Condensed"}.side ul{list-style:none;margin:0;padding:0;font-size:15px}
+.side.b{text-align:right}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px;flex:none}
+.dA{background:var(--bib)}.dB{background:#fff;border:2px solid #9aa}
+.tag{font-size:13px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--line);margin-left:4px;white-space:nowrap}
+.tag.mvp{background:var(--gold);color:#3a2b00}.tag.open{background:var(--bib);color:#fff}.tag.rev{background:#f3c64a;color:#3a2b00}.tag.ok{background:var(--grass);color:#fff}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border-radius:0;background:transparent;color:var(--ink);font-size:16px;padding:8px 12px}
+.seg button.onA{background:var(--bib);color:#fff}.seg button.onB{background:#e9ece6;color:#14201a}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.step{display:flex;align-items:center;gap:2px}.step button{min-height:36px;padding:4px 11px;font-size:18px;background:var(--line);color:var(--ink)}
+.step b{min-width:1.6em;text-align:center;font:700 20px "Barlow Condensed"}.step i{font-style:normal;font-size:12px;color:var(--mute);margin-right:2px}
+.chip{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:16px;padding:6px 12px;min-height:40px}
+.chip.on{background:var(--gold);color:#3a2b00;border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.scorebox{display:flex;gap:10px;align-items:center;justify-content:center;margin:14px 0}
+.scorebox input{width:76px;font:800 32px "Barlow Condensed";text-align:center}
+.banner{background:#fff4d6;color:#4a3800;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+.banner.err{background:#fde2dc;color:#6b1606}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.confirm{display:none;margin-top:10px}.confirm.show{display:flex}
+.award{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.award .cup{width:46px;height:46px}
+.award b{font:700 22px/1.1 "Barlow Condensed"}.award small{display:block;color:var(--mute)}
+.who{font-size:17px;font-weight:600}
+.list a.grp{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:18px;font-weight:600}
+@media(max-width:640px){.leaders{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ld{padding:8px}.ld span{font-size:24px}
+ .grid2,.grid3{grid-template-columns:minmax(0,1fr)}.score{font-size:32px}.hide-s{display:none}
+ .pl{grid-template-columns:minmax(0,1fr) auto auto;}.pl .chip{grid-column:1/-1;justify-self:start}}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+<script src="firebase-config.js"></script>
+</head>
+<body>
+<div class="pitch">
+  <svg class="lines" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><rect x="10" y="10" width="980" height="280"/><line x1="500" y1="10" x2="500" y2="290"/><circle cx="500" cy="150" r="60"/><rect x="10" y="80" width="90" height="140"/><rect x="900" y="80" width="90" height="140"/></g></svg>
+  <div class="head" id="head"><h1>Fútbol 5</h1><p>Cargando…</p></div>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+<main id="main"><div class="empty">Cargando…</div></main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="cup" viewBox="0 0 48 48"><path d="M14 6h20v10a10 10 0 0 1-20 0z" fill="#ffd23f"/><path d="M14 9H7v4a7 7 0 0 0 7 7M34 9h7v4a7 7 0 0 1-7 7" fill="none" stroke="#e0a800" stroke-width="3"/><path d="M21 26h6v8h-6z" fill="#e0a800"/><path d="M15 36h18v6H15z" fill="#1d6b35"/><path d="M18 8v8a6 6 0 0 0 3 5" fill="none" stroke="#fff6c8" stroke-width="2" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<script>
+{
+/* ================= utilidades ================= */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-');return `${d}/${m}/${y}`};
+const fmtShort=s=>{if(!s)return'';const [,m,d]=s.split('-');return `${+d}/${+m}`};
+const daysBetween=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const fmtLeft=ms=>{if(ms<=0)return'cerrada';const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h?`${h} h ${m} min`:`${m} min`};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const rid=n=>{const r=crypto.getRandomValues(new Uint8Array(n));let s='';for(const x of r)s+=ABC[x%ABC.length];return s};
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const pinHash=(gid,pid,pin)=>sha(gid+':'+pid+':'+pin);
+const VOTE_MS=24*36e5;
+const pl=(n,a,b)=>n+" "+(n===1?a:b);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ================= almacenamiento ================= */
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('No se pudo cargar Firebase. Revisá la conexión.'));document.head.appendChild(s)})}
+async function firebaseApi(cfg){
+  const B='https://www.gstatic.com/firebasejs/10.14.1/';
+  await loadScript(B+'firebase-app-compat.js');
+  await loadScript(B+'firebase-auth-compat.js');await loadScript(B+'firebase-firestore-compat.js');
+  firebase.initializeApp(cfg);
+  const auth=firebase.auth(),fs=firebase.firestore();
+  if(cfg.emulator){auth.useEmulator('http://127.0.0.1:9099');fs.useEmulator('127.0.0.1',8080)} // solo para pruebas
+  const user=await new Promise((res,rej)=>{const off=auth.onAuthStateChanged(u=>{if(u){off();res(u)}else auth.signInAnonymously().catch(rej)})});
+  const conv=d=>({id:d.id,...d.data()});
+  return {mode:'firebase',uid:user.uid,
+    watchCol:(p,cb,er)=>fs.collection(p).onSnapshot(s=>cb(s.docs.map(conv)),er),
+    watchDoc:(p,cb,er)=>fs.doc(p).onSnapshot(d=>cb(d.exists?conv(d):null),er),
+    get:async p=>{const d=await fs.doc(p).get();return d.exists?conv(d):null},
+    set:(p,d)=>fs.doc(p).set(d),update:(p,d)=>fs.doc(p).update(d),del:p=>fs.doc(p).delete()};
+}
+function demoApi(){
+  const K='f5demo';let all=LS.get(K,{});const subs=new Set();
+  const q=new URLSearchParams(location.search).get('demoUid');
+  let ss=null;try{ss=sessionStorage.getItem('f5demoUid')}catch(e){}
+  if(q)try{sessionStorage.setItem('f5demoUid',q)}catch(e){}
+  const uid=q||ss||LS.get('f5demoUid',null)||(()=>{const u='u'+rid(10);LS.set('f5demoUid',u);return u})();
+  const notify=()=>subs.forEach(f=>f());
+  addEventListener('storage',e=>{if(e.key===K){all=LS.get(K,{});notify()}});
+  const save=()=>{LS.set(K,all);notify()};
+  const parent=p=>p.split('/').slice(0,-1).join('/');
+  const one=p=>all[p]?{id:p.split('/').pop(),...clone(all[p])}:null;
+  return {mode:'demo',uid,
+    watchCol(p,cb){const f=()=>cb(Object.keys(all).filter(k=>parent(k)===p).map(one));subs.add(f);setTimeout(f);return()=>subs.delete(f)},
+    watchDoc(p,cb){const f=()=>cb(one(p));subs.add(f);setTimeout(f);return()=>subs.delete(f)},
+    async get(p){return one(p)},
+    async set(p,d){all[p]=clone(d);save()},
+    async update(p,d){if(!all[p])throw new Error('No existe');all[p]={...all[p],...clone(d)};save()},
+    async del(p){delete all[p];save()}};
+}
+let api=null;
+
+/* ================= estado ================= */
+const params=new URLSearchParams(location.search);
+const S={gid:(params.get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'')||null,group:undefined,players:[],seasons:[],matches:[],entries:[],member:undefined,loaded:{},err:'',boot:'',flash:''};
+const F={};                 // estado de formularios
+let view='inicio',busy=false,tableSeason=null,sortKey='pts',sortDir=-1;
+const getF=(path,d)=>{let o=F;for(const k of path.split('.')){if(o==null)return d;o=o[k]}return o===undefined?d:o};
+const setF=(path,v)=>{const ks=path.split('.');let o=F;for(const k of ks.slice(0,-1))o=o[k]??(o[k]={});o[ks.at(-1)]=v};
+const myGroups=()=>LS.get('f5_groups',[]);
+const rememberGroup=(id,name)=>{const g=myGroups().filter(x=>x.id!==id);g.unshift({id,name});LS.set('f5_groups',g.slice(0,20))};
+const forgetGroup=id=>LS.set('f5_groups',myGroups().filter(x=>x.id!==id));
+function flash(m,isErr){S.flash=m;S.flashErr=!!isErr;render();clearTimeout(flash.t);flash.t=setTimeout(()=>{S.flash='';render()},5000)}
+function errMsg(e){const c=e&&e.code||'';if(c.includes('permission'))return 'No tenés permiso para hacer eso.';if(c.includes('unavailable'))return 'Sin conexión. Probá de nuevo.';return (e&&e.message)||'Algo salió mal.'}
+async function act(fn){if(busy)return;busy=true;render();try{await fn()}catch(e){console.error(e);flash(errMsg(e),true)}finally{busy=false;render()}}
+
+const G=()=>'groups/'+S.gid;
+let unsubs=[];
+function openGroup(){
+  const mark=k=>()=>{S.loaded[k]=true};
+  const onErr=e=>{S.err=errMsg(e);render()};
+  unsubs.push(api.watchDoc(G(),d=>{S.group=d;mark('group')();if(d&&me())rememberGroup(S.gid,d.name);render()},onErr));
+  for(const c of ['players','seasons','matches','entries'])unsubs.push(api.watchCol(G()+'/'+c,a=>{S[c]=a;mark(c)();render()},onErr));
+  unsubs.push(api.watchDoc(G()+'/members/'+api.uid,d=>{S.member=d;mark('member')();if(d&&S.group)rememberGroup(S.gid,S.group.name);render()},onErr));
+}
+
+/* ================= datos derivados ================= */
+const player=id=>S.players.find(p=>p.id===id);
+const pname=id=>(player(id)||{}).name||'(sin nombre)';
+const me=()=>{const pid=S.member&&S.member.pid;const p=pid&&player(pid);return p&&p.uid===api.uid?p:null};
+const isAdmin=()=>!!(S.group&&(S.group.admins||[]).includes(api.uid));
+const mState=m=>m.status==='closed'?'closed':Date.now()<m.closesAt?'open':'review';
+const seasonState=s=>{const t=today();return t<s.start?'next':t>s.end?'done':'active'};
+const seasonsSorted=()=>[...S.seasons].sort((a,b)=>b.start.localeCompare(a.start));
+const activeSeason=()=>S.seasons.find(s=>seasonState(s)==='active')||null;
+const defaultSeason=()=>activeSeason()||seasonsSorted().find(s=>seasonState(s)==='done')||seasonsSorted()[0]||null;
+const seasonFor=date=>S.seasons.find(s=>s.start<=date&&date<=s.end)||null;
+const matchesOf=sid=>S.matches.filter(m=>m.seasonId===sid).sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt);
+const entriesOf=mid=>S.entries.filter(e=>e.mid===mid);
+const inMatch=(m,pid)=>(m.a||[]).includes(pid)||(m.b||[]).includes(pid);
+function voteTally(m){const t={};for(const e of entriesOf(m.id))if(e.mvp)t[e.mvp]=(t[e.mvp]||0)+1;const max=Math.max(0,...Object.values(t));return {t,max,winners:max?Object.keys(t).filter(k=>t[k]===max):[]}}
+function standings(sid){
+  const t={};const row=id=>t[id]||(t[id]={id,pj:0,g:0,e:0,p:0,gol:0,ast:0,mvp:0});
+  for(const m of matchesOf(sid)){
+    if(m.status!=='closed')continue;
+    const ga=+m.ga||0,gb=+m.gb||0,f=m.final||{};
+    for(const [team,mine,theirs] of [[m.a||[],ga,gb],[m.b||[],gb,ga]])for(const id of team){const r=row(id);r.pj++;if(mine>theirs)r.g++;else if(mine===theirs)r.e++;else r.p++}
+    for(const [id,n] of Object.entries(f.goals||{}))row(id).gol+=+n||0;
+    for(const [id,n] of Object.entries(f.ast||{}))row(id).ast+=+n||0;
+    for(const id of f.mvp||[])row(id).mvp++;
+  }
+  return Object.values(t).map(r=>({...r,pts:r.g*3+r.e,name:pname(r.id)}));
+}
+function leaders(rows,k){const max=Math.max(0,...rows.map(r=>r[k]));return max?{max,who:rows.filter(r=>r[k]===max)}:null}
+const AWARDS=[['gol','Goleador',n=>n===1?'gol':'goles','prizeGol'],['ast','Asistidor',n=>n===1?'asistencia':'asistencias','prizeAst'],['mvp','MVP de la temporada',n=>n===1?'vez MVP':'veces MVP','prizeMvp']];
+function myPending(){const p=me();if(!p)return [];return S.matches.filter(m=>mState(m)==='open'&&inMatch(m,p.id)&&!S.entries.some(e=>e.mid===m.id&&e.pid===p.id&&e.mvp))}
+function adminPending(){return isAdmin()?S.matches.filter(m=>mState(m)==='review'):[]}
+
+/* ================= vistas ================= */
+function renderHead(){
+  const tabs=$('#tabs');
+  if(!S.gid||!S.group||!me()){
+    $('#head').innerHTML=`<h1>Fútbol 5</h1><p>Tablas, goles, asistencias y MVP de tu grupo de amigos.</p>`;
+    tabs.innerHTML='';return;
+  }
+  const s=defaultSeason();const rows=s?standings(s.id):[];
+  const sub=s?`${esc(s.name)} · ${fmtShort(s.start)} al ${fmtShort(s.end)}${seasonState(s)==='active'?` · faltan ${daysBetween(today(),s.end)} días`:seasonState(s)==='done'?' · terminada':' · empieza pronto'}`:'Sin temporada todavía';
+  $('#head').innerHTML=`<a class="home" href="./">← Mis grupos</a><h1>${esc(S.group.name)}</h1><p>${sub}</p>
+   <div class="leaders">${AWARDS.map(([k,l])=>{const L=leaders(rows,k);return `<div class="ld"><small>${l}</small>${L?`<b>${L.who.map(r=>esc(r.name)).join(', ')}</b><span>${L.max}</span>`:'<b>—</b>'}${s&&s[AWARDS.find(a=>a[0]===k)[3]]?`<em>Premio: ${esc(s[AWARDS.find(a=>a[0]===k)[3]])}</em>`:''}</div>`}).join('')}</div>`;
+  const dot=myPending().length+adminPending().length;
+  const T=[['inicio','Inicio',dot],['partidos','Partidos'],['tabla','Tabla'],['temporadas','Temporadas'],['grupo','Grupo']];
+  tabs.innerHTML=T.map(([k,l,d])=>`<a href="#${k}" class="${view===k?'on':''}">${l}${d?'<i></i>':''}</a>`).join('');
+}
+
+function vHome(){
+  const gs=myGroups();
+  return `${gs.length?`<div class="card"><h2>Mis grupos</h2><div class="list">${gs.map(g=>`<a class="grp" href="?g=${esc(g.id)}"><span>${esc(g.name)}</span><span class="mute">›</span></a>`).join('')}</div></div>`:''}
+  <div class="card"><h2>Unirme a un grupo</h2><p class="note">Pedile el link o el código al admin del grupo.</p>
+   <form class="row" data-form="goCode"><input data-f="code" value="${esc(getF('code',''))}" placeholder="Código del grupo" maxlength="12" style="max-width:220px;text-transform:uppercase" aria-label="Código del grupo"><button>Entrar</button></form></div>
+  <div class="card"><h2>Crear un grupo nuevo</h2><p class="note">Vas a quedar como admin: creás las temporadas y cargás los partidos.</p>
+   <form data-form="createGroup" class="grid3">
+    <label class="f">Nombre del grupo<input data-f="ng.name" value="${esc(getF('ng.name',''))}" maxlength="40" placeholder="Los del jueves"></label>
+    <label class="f">Tu nombre o apodo<input data-f="ng.me" value="${esc(getF('ng.me',''))}" maxlength="40"></label>
+    <label class="f">Tu PIN (4 números)<input class="pin" data-f="ng.pin" value="${esc(getF('ng.pin',''))}" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off"></label>
+    <div><button ${busy?'disabled':''}>Crear grupo</button></div></form></div>`;
+}
+
+function vJoin(){
+  const free=S.players.filter(p=>!p.uid).sort((a,b)=>a.name.localeCompare(b.name));
+  const taken=S.players.filter(p=>p.uid).sort((a,b)=>a.name.localeCompare(b.name));
+  const sel=getF('join.pid',null),selP=sel&&player(sel);
+  const pinBox=(label,btn)=>`<label class="f">${label}<input class="pin" data-f="join.pin" value="${esc(getF('join.pin',''))}" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off"></label><button ${busy?'disabled':''}>${btn}</button>`;
+  return `<h2>Entrar a ${esc(S.group.name)}</h2>
+  ${S.member&&!me()?`<div class="banner">Tu acceso en este teléfono ya no es válido (alguien entró con tu nombre en otro teléfono o el admin lo reinició). Volvé a entrar.</div>`:''}
+  <div class="card"><h3 style="margin-top:0">¿Quién sos?</h3>
+   ${free.length?`<div class="chips">${free.map(p=>`<button class="chip ${sel===p.id?'on':''}" data-join="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`:'<p class="note">No hay nombres libres.</p>'}
+   ${taken.length?`<p class="note" style="margin-top:14px">Ya entraron (tocá tu nombre si cambiaste de teléfono):</p><div class="chips">${taken.map(p=>`<button class="chip ${sel===p.id?'on':''}" data-join="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`:''}
+   ${selP?`<form data-form="join" class="row" style="margin-top:16px;align-items:end">${selP.uid?pinBox(`Tu PIN de ${esc(selP.name)}`,'Entrar'):pinBox('Elegí un PIN de 4 números (lo vas a usar si cambiás de teléfono)','Soy yo')}</form>`:''}
+  </div>
+  <div class="card"><h3 style="margin-top:0">No estoy en la lista</h3>
+   <form data-form="joinNew" class="grid3"><label class="f">Tu nombre o apodo<input data-f="jn.name" value="${esc(getF('jn.name',''))}" maxlength="40"></label>
+   <label class="f">Tu PIN (4 números)<input class="pin" data-f="jn.pin" value="${esc(getF('jn.pin',''))}" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off"></label><div><button ${busy?'disabled':''}>Sumarme</button></div></form></div>`;
+}
+
+function votesList(m){
+  const ents=entriesOf(m.id).filter(e=>e.mvp);if(!ents.length)return '';
+  return `<details style="margin-top:8px"><summary class="note" style="cursor:pointer">Votos de MVP (${ents.length}) · solo lo ve el admin</summary>${ents.map(e=>`<div class="pick"><span>${esc(pname(e.pid))} votó a <b>${esc(pname(e.mvp))}</b></span><button class="ghost sm" data-voidvote="${esc(e.id)}">Anular voto</button></div>`).join('')}
+   <p class="note">Anulá un voto solo si quien lo puso te lo pide: así puede volver a votar mientras la votación siga abierta.</p></details>`;
+}
+function teamSide(m,ids,cls,label,dot,showFinal){
+  const f=m.final||{};
+  return `<div class="side ${cls}"><h4><span class="dot ${dot}"></span>${label}</h4><ul>${(ids||[]).map(id=>{
+    const g=showFinal?+(f.goals||{})[id]||0:0,a=showFinal?+(f.ast||{})[id]||0:0;
+    return `<li>${esc(pname(id))}${g?`<span class="tag">${g} gol${g>1?'es':''}</span>`:''}${a?`<span class="tag">${a} asist.</span>`:''}${showFinal&&(f.mvp||[]).includes(id)?'<span class="tag mvp">MVP</span>':''}</li>`}).join('')}</ul></div>`;
+}
+function stepper(path,label){const v=+getF(path,0)||0;return `<span class="step"><i>${label}</i><button type="button" data-st="${esc(path)}|-1" aria-label="menos ${label}">−</button><b>${v}</b><button type="button" data-st="${esc(path)}|1" aria-label="más ${label}">+</button></span>`}
+
+function matchCard(m){
+  const st=mState(m),p=me(),adm=isAdmin(),ents=entriesOf(m.id),players=[...(m.a||[]),...(m.b||[])];
+  const badge={open:`<span class="tag open">Votación abierta · <span data-cd="${m.closesAt}">${fmtLeft(m.closesAt-Date.now())}</span></span>`,review:'<span class="tag rev">Esperando confirmación</span>',closed:'<span class="tag ok">Confirmado</span>'}[st];
+  let body='';
+  if(st==='open'){
+    body+=`<p class="note">${ents.length} de ${players.length} ya cargaron sus datos.</p>`;
+    if(p&&inMatch(m,p.id)){
+      const k='e.'+m.id,mine=S.entries.find(e=>e.mid===m.id&&e.pid===p.id);
+      const src=mine?mine.at+'|'+mine.mvp:'';
+      if(getF(k)===undefined||getF(k+'.src')!==src)setF(k,mine?{goals:mine.goals,ast:mine.ast,mvp:mine.mvp,src}:{goals:0,ast:0,mvp:null,src});
+      const voided=mine&&!mine.mvp;
+      const mv=getF(k+'.mvp',null);
+      body+=`<div class="card hot" style="margin:10px 0 0"><h3 style="margin-top:0">${voided?'El admin anuló tu voto de MVP: volvé a votar':mine?'Tu carga (podés cambiarla hasta que cierre)':'Te toca: cargá lo tuyo'}</h3>
+       <div class="row">${stepper(k+'.goals','Mis goles')}${stepper(k+'.ast','Mis asist.')}</div>
+       <p class="note">Tu voto de MVP (no podés votarte):</p>
+       <div class="chips">${players.filter(id=>id!==p.id).map(id=>`<button type="button" class="chip ${mv===id?'on':''}" data-set="${esc(k)}.mvp|${esc(id)}">${esc(pname(id))}</button>`).join('')}</div>
+       <div class="row" style="margin-top:12px"><button data-save="${esc(m.id)}" ${busy?'disabled':''}>${mine?'Actualizar':'Guardar'}</button>${mine&&!voided?'<span class="note">Guardado ✓</span>':''}</div></div>`;
+    }
+    if(adm)body+=votesList(m)+`<div class="row" style="margin-top:10px"><button class="ghost sm" data-closenow="${esc(m.id)}">Cerrar votación ahora</button></div>`;
+  }
+  if(st==='review'||(st==='closed'&&getF('rv.'+m.id+'.edit'))){
+    const vt=voteTally(m);
+    if(adm){
+      const k='rv.'+m.id;
+      if(!getF(k+'.init')){const g={},a={};for(const e of ents){if(e.goals)g[e.pid]=e.goals;if(e.ast)a[e.pid]=e.ast}
+        const f=m.final;setF(k,{init:true,edit:getF(k+'.edit'),goals:f?{...f.goals}:g,ast:f?{...f.ast}:a})}
+      const sum=t=>(m[t]||[]).reduce((s,id)=>s+(+getF(k+'.goals.'+id,0)||0),0);
+      const mis=[[sum('a'),+m.ga,'Pecheras'],[sum('b'),+m.gb,'Sin pechera']].filter(([x,y])=>x!==y);
+      const row=id=>{const e=ents.find(x=>x.pid===id);return `<div class="pl"><span>${esc(pname(id))}${e?'':' <span class="note">(no cargó)</span>'}</span>${stepper(k+'.goals.'+id,'G')}${stepper(k+'.ast.'+id,'A')}</div>`};
+      body+=`<div class="card hot" style="margin:10px 0 0"><h3 style="margin-top:0">Revisar y confirmar</h3><p class="note">Goles y asistencias vienen precargados con lo que anotó cada uno: corregí lo que haga falta. El MVP sale solo de los votos.</p>
+        <h4 style="margin:10px 0 0"><span class="dot dA"></span>Pecheras</h4>${(m.a||[]).map(row).join('')}
+        <h4 style="margin:14px 0 0"><span class="dot dB"></span>Sin pechera</h4>${(m.b||[]).map(row).join('')}
+        <h4 style="margin:16px 0 4px">MVP: ${vt.winners.length?vt.winners.map(id=>`<span class="tag mvp">${esc(pname(id))}</span>`).join(' ')+` <span class="note">(${vt.max} voto${vt.max>1?'s':''}${vt.winners.length>1?' cada uno, comparten':''})</span>`:'<span class="note">sin votos</span>'}</h4>
+        ${votesList(m)}
+        ${st==='review'?`<div class="row"><button class="ghost sm" data-reopen="${esc(m.id)}">Reabrir votación 2 horas</button><span class="note">Para que vuelva a votar alguien a quien le anulaste el voto.</span></div>`:''}
+        ${mis.map(([x,y,l])=>`<p class="warnx">${l}: los goles anotados suman ${x}, pero el resultado dice ${y}.</p>`).join('')}
+        <div class="row" style="margin-top:12px"><button data-confirm="${esc(m.id)}" ${busy?'disabled':''}>Confirmar partido</button>${st==='closed'?`<button class="ghost" data-canceledit="${esc(m.id)}">Cancelar</button>`:''}</div></div>`;
+    }else if(st==='review'){
+      body+=`<p class="note">Se cerró la votación. ${vt.winners.length?`Más votado para MVP: <b>${vt.winners.map(id=>esc(pname(id))).join(', ')}</b>. `:''}Falta que el admin confirme.</p>`;
+    }
+  }
+  const showFinal=st==='closed';
+  return `<div class="card"><div class="row between" style="margin-bottom:8px"><span><b>${fmtDate(m.date)}</b> ${badge}</span>
+   ${adm?`<span class="row">${st==='closed'&&!getF('rv.'+m.id+'.edit')?`<button class="ghost sm" data-edit="${esc(m.id)}">Corregir</button>`:''}<button class="ghost sm" data-delask="${esc(m.id)}">Borrar</button></span>`:''}</div>
+   <div class="match">${teamSide(m,m.a,'a','Pecheras','dA',showFinal)}<div class="score">${+m.ga||0} – ${+m.gb||0}</div>${teamSide(m,m.b,'b','Sin pechera','dB',showFinal)}</div>
+   ${body}
+   <div class="confirm row" id="c_${esc(m.id)}"><span>¿Borrar este partido y sus votos?</span><button class="warn sm" data-del="${esc(m.id)}">Sí, borrar</button><button class="ghost sm" data-delno="${esc(m.id)}">No</button></div></div>`;
+}
+
+function vInicio(){
+  const mine=myPending(),adm=adminPending(),s=activeSeason();
+  const openOthers=S.matches.filter(m=>mState(m)==='open'&&!mine.includes(m));
+  let h='';
+  if(!S.seasons.length)h+=isAdmin()?`<div class="card hot"><h3 style="margin-top:0">Primer paso: creá la temporada</h3><p>Elegí desde qué día hasta qué día va y qué premios hay.</p><a class="btn" href="#temporadas">Crear temporada</a></div>`
+    :`<div class="card"><p class="mute">El admin todavía no creó la temporada.</p></div>`;
+  if(mine.length)h+=`<h2>Te toca votar</h2>`+mine.map(matchCard).join('');
+  if(adm.length)h+=`<h2>Para confirmar</h2>`+adm.map(matchCard).join('');
+  if(openOthers.length)h+=`<h2>Votación abierta</h2>`+openOthers.map(matchCard).join('');
+  if(s){const ms=matchesOf(s.id);h+=`<div class="card"><h3 style="margin-top:0">${esc(s.name)}</h3><p>${pl(ms.length,"partido jugado","partidos jugados")} · faltan ${daysBetween(today(),s.end)} días (termina el ${fmtDate(s.end)}).</p>
+    ${isAdmin()?'<a class="btn" href="#partidos" data-newmatch="1">Cargar partido de hoy</a>':''} <a class="btn ghost" href="#tabla">Ver tabla</a></div>`}
+  const done=seasonsSorted().find(x=>seasonState(x)==='done');
+  if(done&&!s)h+=awardsCard(done);
+  if(!mine.length&&!adm.length&&!openOthers.length&&S.seasons.length)h+=`<p class="note">No hay votaciones pendientes.</p>`;
+  return h;
+}
+
+function vNewMatch(){
+  const k='nm';if(!getF(k))setF(k,{date:today(),team:{},ga:0,gb:0});
+  const ps=[...S.players].sort((a,b)=>a.name.localeCompare(b.name));const team=getF(k+'.team',{});
+  const n=t=>Object.values(team).filter(x=>x===t).length;
+  const d=getF(k+'.date',''),s=seasonFor(d);
+  return `<div class="card hot"><h2>Cargar partido</h2>
+   <div class="row"><label class="f" style="max-width:220px">Fecha del partido<input type="date" data-f="nm.date" value="${esc(d)}"></label>
+   <span class="note">${s?`Temporada: <b>${esc(s.name)}</b>`:'<span class="warnx">Ninguna temporada incluye esa fecha.</span>'}</span></div>
+   <h3>¿Cómo se armaron los equipos?</h3>
+   ${ps.map(p=>{const t=team[p.id];return `<div class="pick"><span>${esc(p.name)}</span><div class="seg"><button type="button" data-set="nm.team.${esc(p.id)}|A" class="${t==='A'?'onA':''}">Pechera</button><button type="button" data-set="nm.team.${esc(p.id)}|B" class="${t==='B'?'onB':''}">Sin</button><button type="button" data-set="nm.team.${esc(p.id)}|" aria-label="No jugó">—</button></div></div>`}).join('')}
+   <p class="note">¿Falta alguien? Agregalo en la pestaña Grupo.</p>
+   <h3>Resultado</h3>
+   <div class="scorebox"><span class="dot dA"></span><span class="note">Pecheras (${n('A')})</span><input type="number" min="0" max="99" data-f="nm.ga" value="${+getF('nm.ga',0)}" aria-label="Goles Pecheras"><b class="num" style="font-size:28px">–</b><input type="number" min="0" max="99" data-f="nm.gb" value="${+getF('nm.gb',0)}" aria-label="Goles Sin pechera"><span class="note">Sin pechera (${n('B')})</span><span class="dot dB"></span></div>
+   <p class="note" style="text-align:center">Al guardar se abren 24 horas para que cada uno cargue sus goles, asistencias y vote el MVP.</p>
+   <div class="row" style="justify-content:center"><button data-createmat="1" ${busy?'disabled':''}>Guardar y abrir votación</button><button class="ghost" data-cancelnm="1">Cancelar</button></div></div>`;
+}
+function seasonPicker(id,sel){const ss=seasonsSorted();if(!ss.length)return'';return `<select data-pick="${id}" aria-label="Temporada" style="width:auto">${ss.map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(s.name)}${seasonState(s)==='active'?' (actual)':seasonState(s)==='done'?' (terminada)':' (próxima)'}</option>`).join('')}</select>`}
+function vPartidos(){
+  const sid=tableSeason||(defaultSeason()||{}).id;const ms=sid?matchesOf(sid):[];
+  return `${F.showNew&&isAdmin()?vNewMatch():''}
+  <div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Partidos</h2><span class="row">${seasonPicker('season',sid)}${isAdmin()&&!F.showNew?'<button data-newmatch="1">Cargar partido</button>':''}</span></div>
+  ${ms.length?ms.map(matchCard).join(''):'<div class="card empty">Todavía no hay partidos en esta temporada.</div>'}`;
+}
+function vTabla(){
+  const s=S.seasons.find(x=>x.id===tableSeason)||defaultSeason();
+  if(!s)return `<div class="card empty">Todavía no hay temporada.</div>`;
+  const rows=standings(s.id);const mid=(me()||{}).id;
+  rows.sort((a,b)=>sortKey==='name'?sortDir*a.name.localeCompare(b.name):(sortDir*(a[sortKey]-b[sortKey]))||(b.pts-a.pts)||(b.gol-a.gol)||a.name.localeCompare(b.name));
+  const C=[['name','Jugador','n'],['pj','PJ'],['g','G'],['e','E','hide-s'],['p','P','hide-s'],['pts','Pts'],['gol','Goles'],['ast','Asist.'],['mvp','MVP']];
+  const pend=matchesOf(s.id).filter(m=>m.status!=='closed').length;
+  return `<div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Tabla</h2>${seasonPicker('season',s.id)}</div>
+  ${rows.length?`<div class="scroll"><table><thead><tr><th class="n">#</th>${C.map(([k,l,c])=>`<th data-k="${k}" class="${c||''} ${k===sortKey?'s':''}">${l}${k===sortKey?(sortDir<0?' ▼':' ▲'):''}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map((r,i)=>`<tr class="${r.id===mid?'me':''}"><td class="pos n">${i+1}</td>${C.map(([k,,c])=>k==='name'?`<td class="n">${esc(r.name)}</td>`:`<td class="${c||''}"><span class="${k==='pts'?'num':''}">${r[k]}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+  :'<div class="card empty">Todavía no hay partidos confirmados.</div>'}
+  <p class="note">Puntos: 3 por ganar, 1 por empatar. Cuentan solo los partidos confirmados${pend?` (hay ${pend} sin confirmar)`:''}. Tocá una columna para ordenar.</p>
+  <div class="row"><button class="ghost" data-wa="${esc(s.id)}">Copiar tabla para WhatsApp</button></div><div id="copyOut"></div>`;
+}
+function awardsCard(s){
+  const rows=standings(s.id),pend=matchesOf(s.id).filter(m=>m.status!=='closed').length,st=seasonState(s);
+  return `<div class="card"><h3 style="margin-top:0">${st==='done'?'Premios':'Premios en juego'} · ${esc(s.name)}</h3>
+   ${AWARDS.map(([k,l,u,pk])=>{const L=leaders(rows,k);return `<div class="award"><svg class="cup"><use href="#cup"/></svg><div><small>${l}${s[pk]?` · Premio: ${esc(s[pk])}`:''}</small>
+   ${L?`<b>${L.who.map(r=>esc(r.name)).join(' y ')}</b> <span class="mute">${L.max} ${u(L.max)}${st==='done'?'':' (por ahora)'}</span>`:'<span class="mute">Sin datos todavía</span>'}</div></div>`}).join('')}
+   ${pend?`<p class="note">Hay ${pend} partido${pend>1?'s':''} sin confirmar: ${st==='done'?'los premios pueden cambiar cuando el admin los confirme':'todavía no cuentan'}.</p>`:''}</div>`;
+}
+function vTemporadas(){
+  const adm=isAdmin(),ss=seasonsSorted(),ed=getF('se.id',null);
+  const form=adm&&(F.showSeason||ed)?`<div class="card hot"><h2>${ed?'Editar temporada':'Nueva temporada'}</h2>
+   <form data-form="season"><div class="grid3">
+    <label class="f">Nombre<input data-f="se.name" value="${esc(getF('se.name',''))}" maxlength="40" placeholder="Apertura 2027"></label>
+    <label class="f">Empieza el<input type="date" data-f="se.start" value="${esc(getF('se.start',''))}"></label>
+    <label class="f">Termina el<input type="date" data-f="se.end" value="${esc(getF('se.end',''))}"></label></div>
+    <h3>Premios</h3><p class="note">Qué se lleva cada uno al final (opcional): un asado pago, una camiseta, una medalla…</p><div class="grid3">
+    <label class="f">Goleador<input data-f="se.prizeGol" value="${esc(getF('se.prizeGol',''))}" maxlength="60"></label>
+    <label class="f">Asistidor<input data-f="se.prizeAst" value="${esc(getF('se.prizeAst',''))}" maxlength="60"></label>
+    <label class="f">MVP de la temporada<input data-f="se.prizeMvp" value="${esc(getF('se.prizeMvp',''))}" maxlength="60"></label></div>
+    <div class="row" style="margin-top:14px"><button ${busy?'disabled':''}>${ed?'Guardar cambios':'Crear temporada'}</button><button type="button" class="ghost" data-cancelse="1">Cancelar</button></div></form></div>`:'';
+  return `${form}<div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Temporadas</h2>${adm&&!form?'<button data-newseason="1">Nueva temporada</button>':''}</div>
+  ${ss.length?ss.map(s=>{const st=seasonState(s);return `<div class="card"><div class="row between"><div><b style="font:700 22px 'Barlow Condensed'">${esc(s.name)}</b> <span class="tag ${st==='active'?'ok':st==='next'?'rev':''}">${st==='active'?'En juego':st==='next'?'Próxima':'Terminada'}</span><br>
+   <span class="mute">${fmtDate(s.start)} al ${fmtDate(s.end)} · ${pl(matchesOf(s.id).length,"partido","partidos")}</span></div>
+   ${adm?`<span class="row"><button class="ghost sm" data-editse="${esc(s.id)}">Editar</button>${matchesOf(s.id).length?'':`<button class="ghost sm" data-delse="${esc(s.id)}">Borrar</button>`}</span>`:''}</div></div>${awardsCard(s)}`}).join('')
+  :`<div class="card empty">Todavía no hay temporadas.${adm?' Creá la primera con su fecha de inicio y de fin.':''}</div>`}`;
+}
+function vGrupo(){
+  const adm=isAdmin(),link=location.origin+location.pathname+'?g='+S.gid,admins=S.group.admins||[];
+  const used=new Set(S.matches.flatMap(m=>[...(m.a||[]),...(m.b||[])]));
+  const ps=[...S.players].sort((a,b)=>a.name.localeCompare(b.name)),p=me();
+  const wa='https://wa.me/?text='+encodeURIComponent(`Sumate a "${S.group.name}" en Fútbol 5: ${link}`);
+  return `<h2>${esc(S.group.name)}</h2>
+  <div class="card"><h3 style="margin-top:0">Invitar al grupo</h3><p>Código: <b class="num" style="font-size:26px;letter-spacing:.08em">${esc(S.gid)}</b></p>
+   <p class="note" style="word-break:break-all">${esc(link)}</p>
+   <div class="row"><button class="ghost" data-copylink="1">Copiar link</button><a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">Mandar por WhatsApp</a></div><div id="copyOut"></div></div>
+  <div class="card"><h3 style="margin-top:0">Jugadores (${ps.length})</h3>
+   ${adm?`<form class="row" data-form="addPlayer" style="margin-bottom:8px"><input data-f="ap" value="${esc(getF('ap',''))}" placeholder="Agregar jugador" maxlength="40" style="max-width:260px" aria-label="Nombre del jugador"><button ${busy?'disabled':''}>Agregar</button></form>`:''}
+   ${ps.map(x=>`<div class="pick"><span class="who">${esc(x.name)} ${admins.includes(x.uid)&&x.uid?'<span class="tag ok">Admin</span>':''} ${x.uid?'':'<span class="tag">Sin entrar</span>'} ${p&&x.id===p.id?'<span class="tag mvp">Vos</span>':''}</span>
+    ${adm?`<span class="row">${x.uid&&x.uid!==api.uid?(admins.includes(x.uid)?`<button class="ghost sm" data-unadmin="${esc(x.id)}">Quitar admin</button>`:`<button class="ghost sm" data-mkadmin="${esc(x.id)}">Hacer admin</button>`):''}
+    ${x.uid&&x.uid!==api.uid?`<button class="ghost sm" data-reset="${esc(x.id)}">Reiniciar acceso</button>`:''}${used.has(x.id)||x.uid===api.uid?'':`<button class="ghost sm" data-delp="${esc(x.id)}">Quitar</button>`}</span>`:''}</div>`).join('')}
+   ${adm?'<p class="note">"Reiniciar acceso" libera el nombre para que esa persona vuelva a entrar con un PIN nuevo (por ejemplo, si se lo olvidó). Quien ya jugó no se puede quitar.</p>':''}</div>
+  <div class="card"><h3 style="margin-top:0">Mi cuenta</h3><p>Entraste como <b>${esc(p.name)}</b>.</p>
+   <form class="row" data-form="myPin" style="align-items:end"><label class="f">Cambiar mi PIN<input class="pin" data-f="mp" value="${esc(getF('mp',''))}" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off"></label><button class="ghost">Guardar PIN</button></form>
+   <div class="row" style="margin-top:12px"><button class="ghost" data-leave="1">Salir del grupo en este teléfono</button></div></div>`;
+}
+
+/* ================= render ================= */
+function render(){
+  renderHead();
+  const ae=document.activeElement,keep=ae&&ae.dataset&&ae.dataset.f,caret=ae&&ae.selectionStart;
+  let top='';
+  if(api&&api.mode==='demo')top+=`<div class="banner">Modo prueba: todavía no está conectada la base compartida, así que los datos quedan solo en este teléfono.</div>`;
+  if(S.boot)top+=`<div class="banner err">${esc(S.boot)}</div>`;
+  if(S.err)top+=`<div class="banner err">${esc(S.err)}</div>`;
+  if(S.flash)top+=`<div class="banner ${S.flashErr?'err':''}">${esc(S.flash)}</div>`;
+  let body;
+  if(!api)body=S.boot?'':'<div class="empty">Conectando…</div>';
+  else if(!S.gid)body=vHome();
+  else if(!['group','players','member'].every(k=>S.loaded[k]))body='<div class="empty">Cargando grupo…</div>';
+  else if(!S.group)body=`<div class="card empty">No existe un grupo con el código <b>${esc(S.gid)}</b>.<br><br><a class="btn" href="./">Volver</a></div>`;
+  else if(!me())body=vJoin();
+  else body=({inicio:vInicio,partidos:vPartidos,tabla:vTabla,temporadas:vTemporadas,grupo:vGrupo}[view]||vInicio)();
+  $('#main').innerHTML=top+body;
+  if(keep){const el=document.querySelector(`[data-f="${CSS.escape(keep)}"]`);if(el){el.focus();try{if(caret!=null)el.setSelectionRange(caret,caret)}catch(e){}}}
+}
+
+/* ================= acciones ================= */
+const validPin=p=>/^\d{4}$/.test(p||'');
+const cleanName=s=>(s||'').trim().replace(/\s+/g,' ').slice(0,40);
+async function createGroup(){
+  const name=cleanName(getF('ng.name')),my=cleanName(getF('ng.me')),pin=getF('ng.pin','');
+  if(!name||!my)return flash('Completá el nombre del grupo y el tuyo.',true);
+  if(!validPin(pin))return flash('El PIN tiene que ser de 4 números.',true);
+  let gid;for(let i=0;i<5;i++){gid=rid(6);if(!(await api.get('groups/'+gid)))break}
+  await api.set('groups/'+gid,{name,admins:[api.uid],createdBy:api.uid,createdAt:Date.now()});
+  const pid=rid(12);
+  await api.set(`groups/${gid}/players/${pid}`,{name:my,uid:api.uid,pinHash:await pinHash(gid,pid,pin),createdAt:Date.now()});
+  await api.set(`groups/${gid}/members/${api.uid}`,{pid});
+  rememberGroup(gid,name);location.href='?g='+gid+'#inicio';
+}
+async function join(){
+  const p=player(getF('join.pid')),pin=getF('join.pin','');if(!p)return;
+  if(!validPin(pin))return flash('El PIN tiene que ser de 4 números.',true);
+  const h=await pinHash(S.gid,p.id,pin);
+  if(p.uid){if(p.pinHash!==h)return flash('PIN incorrecto.',true);await api.update(G()+'/players/'+p.id,{uid:api.uid})}
+  else await api.update(G()+'/players/'+p.id,{uid:api.uid,pinHash:h});
+  await api.set(G()+'/members/'+api.uid,{pid:p.id});delete F.join;view='inicio';location.hash='inicio';
+}
+async function joinNew(){
+  const name=cleanName(getF('jn.name')),pin=getF('jn.pin','');
+  if(!name)return flash('Escribí tu nombre.',true);
+  if(!validPin(pin))return flash('El PIN tiene que ser de 4 números.',true);
+  if(S.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return flash('Ese nombre ya está en la lista: tocalo arriba.',true);
+  const pid=rid(12);
+  await api.set(G()+'/players/'+pid,{name,uid:api.uid,pinHash:await pinHash(S.gid,pid,pin),createdAt:Date.now()});
+  await api.set(G()+'/members/'+api.uid,{pid});delete F.jn;location.hash='inicio';
+}
+async function addPlayer(){
+  const name=cleanName(getF('ap'));if(!name)return;
+  if(S.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return flash('Ya existe '+name,true);
+  await api.set(G()+'/players/'+rid(12),{name,uid:null,pinHash:null,createdAt:Date.now()});F.ap='';
+}
+async function saveSeason(){
+  const d={name:cleanName(getF('se.name')),start:getF('se.start',''),end:getF('se.end',''),prizeGol:(getF('se.prizeGol','')||'').trim().slice(0,60),prizeAst:(getF('se.prizeAst','')||'').trim().slice(0,60),prizeMvp:(getF('se.prizeMvp','')||'').trim().slice(0,60)};
+  const id=getF('se.id',null);
+  if(!d.name)return flash('Ponele nombre a la temporada.',true);
+  if(!d.start||!d.end)return flash('Elegí desde qué día hasta qué día va.',true);
+  if(d.start>d.end)return flash('La fecha de fin tiene que ser después del inicio.',true);
+  const clash=S.seasons.find(s=>s.id!==id&&!(d.end<s.start||d.start>s.end));
+  if(clash)return flash(`Se superpone con "${clash.name}" (${fmtDate(clash.start)} al ${fmtDate(clash.end)}).`,true);
+  if(id){const out=matchesOf(id).filter(m=>m.date<d.start||m.date>d.end);if(out.length)return flash(`Hay ${out.length} partido(s) fuera de esas fechas.`,true);
+    await api.update(G()+'/seasons/'+id,d)}
+  else await api.set(G()+'/seasons/'+rid(12),{...d,createdAt:Date.now()});
+  delete F.se;F.showSeason=false;flash('Temporada guardada.');
+}
+async function createMatch(){
+  const d=getF('nm.date',''),team=getF('nm.team',{}),s=seasonFor(d);
+  const a=Object.keys(team).filter(k=>team[k]==='A'),b=Object.keys(team).filter(k=>team[k]==='B');
+  if(!s)return flash('Ninguna temporada incluye esa fecha. Creala o cambiá la fecha.',true);
+  if(!a.length||!b.length)return flash('Cada equipo necesita al menos un jugador.',true);
+  const now=Date.now();
+  await api.set(G()+'/matches/'+rid(12),{seasonId:s.id,date:d,a,b,ga:Math.max(0,Math.min(99,Math.round(+getF('nm.ga',0)||0))),gb:Math.max(0,Math.min(99,Math.round(+getF('nm.gb',0)||0))),status:'open',createdAt:now,closesAt:now+VOTE_MS,createdBy:api.uid});
+  delete F.nm;F.showNew=false;tableSeason=s.id;flash('Partido guardado: la votación queda abierta 24 horas.');
+}
+async function saveEntry(mid){
+  const p=me(),m=S.matches.find(x=>x.id===mid);if(!p||!m)return;
+  if(mState(m)!=='open')return flash('La votación de este partido ya cerró.',true);
+  const e=getF('e.'+mid,{});
+  if(!e.mvp)return flash('Elegí a quién votás como MVP.',true);
+  await api.set(G()+'/entries/'+mid+'_'+p.id,{mid,pid:p.id,goals:+e.goals||0,ast:+e.ast||0,mvp:e.mvp,at:Date.now()});
+  flash('¡Listo! Tu carga quedó guardada.');
+}
+async function confirmMatch(mid){
+  const k='rv.'+mid,m=S.matches.find(x=>x.id===mid);if(!m)return;
+  const ids=new Set([...(m.a||[]),...(m.b||[])]);
+  const clean=o=>Object.fromEntries(Object.entries(o||{}).filter(([id,v])=>ids.has(id)&&+v>0).map(([id,v])=>[id,+v]));
+  const final={goals:clean(getF(k+'.goals')),ast:clean(getF(k+'.ast')),mvp:voteTally(m).winners.filter(id=>ids.has(id))};
+  await api.update(G()+'/matches/'+mid,{status:'closed',final,closesAt:Math.min(m.closesAt,Date.now()),confirmedAt:Date.now()});
+  delete F.rv?.[mid];flash('Partido confirmado: ya cuenta en la tabla.');
+}
+async function copyText(txt){
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  const el=$('#copyOut');if(!el)return;
+  if(ok)el.innerHTML='<p class="note">Copiado.</p>';
+  else{el.innerHTML='<p class="note">Seleccioná el texto y copialo:</p><textarea readonly style="width:100%;min-height:120px"></textarea>';const ta=el.querySelector('textarea');ta.value=txt;ta.focus();ta.select()}
+}
+function tableText(sid){
+  const s=S.seasons.find(x=>x.id===sid);const rows=standings(sid).sort((a,b)=>b.pts-a.pts||b.gol-a.gol||a.name.localeCompare(b.name));
+  return [`⚽ ${S.group.name} · ${s.name}`,'',...rows.map((r,i)=>`${i+1}. ${r.name} — ${r.pts} pts (${r.pj} PJ) · ${r.gol} G · ${r.ast} A · ${r.mvp} MVP`),'',
+    ...AWARDS.map(([k,l])=>{const L=leaders(rows,k);return L?`${l}: ${L.who.map(r=>r.name).join(' y ')} (${L.max})`:''}).filter(Boolean)].join('\n');
+}
+
+const main=$('#main');
+main.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;let v=e.target.value;if(e.target.classList.contains('pin'))v=v.replace(/\D/g,'').slice(0,4),e.target.value=v;if(f==='code')v=v.toUpperCase();setF(f,v);if(f==='nm.date'||f==='nm.ga'||f==='nm.gb')renderSoon()});
+main.addEventListener('change',e=>{if(e.target.dataset.pick){tableSeason=e.target.value;render()}});
+let rs=0;const renderSoon=()=>{clearTimeout(rs);rs=setTimeout(render,400)};
+main.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.form;
+  if(f==='goCode'){const c=(getF('code','')||'').trim().toUpperCase();if(c)location.href='?g='+encodeURIComponent(c);return}
+  const fn={createGroup,join,joinNew,addPlayer,season:saveSeason,myPin:async()=>{const pin=getF('mp','');if(!validPin(pin))return flash('El PIN tiene que ser de 4 números.',true);const p=me();await api.update(G()+'/players/'+p.id,{name:p.name,pinHash:await pinHash(S.gid,p.id,pin)});F.mp='';flash('PIN cambiado.')}}[f];
+  if(fn)act(fn);
+});
+main.addEventListener('click',e=>{
+  const t=e.target.closest('button,th,a');if(!t)return;const d=t.dataset;
+  if(t.tagName==='TH'&&d.k){if(sortKey===d.k)sortDir*=-1;else{sortKey=d.k;sortDir=d.k==='name'?1:-1}render();return}
+  if(d.join){F.join={pid:d.join,pin:''};render();return}
+  if(d.st){const [path,dl]=d.st.split('|');setF(path,Math.max(0,Math.min(30,(+getF(path,0)||0)+(+dl))));render();return}
+  if(d.set){const i=d.set.lastIndexOf('|');const path=d.set.slice(0,i),v=d.set.slice(i+1)||null;setF(path,getF(path)===v&&path.endsWith('.mvp')?null:v);render();return}
+  if(d.tg){const [path,id]=d.tg.split('|');const arr=[...(getF(path,[])||[])];const i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1);setF(path,arr);render();return}
+  if(d.newmatch){F.showNew=true;view='partidos';if(location.hash!=='#partidos')location.hash='partidos';else render();window.scrollTo(0,0);return}
+  if(d.cancelnm){F.showNew=false;delete F.nm;render();return}
+  if(d.createmat){act(createMatch);return}
+  if(d.save){act(()=>saveEntry(d.save));return}
+  if(d.closenow){act(()=>api.update(G()+'/matches/'+d.closenow,{closesAt:Date.now()}));return}
+  if(d.confirm){act(()=>confirmMatch(d.confirm));return}
+  if(d.voidvote){act(async()=>{await api.update(G()+'/entries/'+d.voidvote,{mvp:null});flash('Voto anulado.')});return}
+  if(d.reopen){act(async()=>{await api.update(G()+'/matches/'+d.reopen,{closesAt:Date.now()+2*36e5});delete F.rv?.[d.reopen];flash('Votación reabierta por 2 horas.')});return}
+  if(d.edit){setF('rv.'+d.edit,{edit:true});render();return}
+  if(d.canceledit){delete F.rv[d.canceledit];render();return}
+  if(d.delask){document.getElementById('c_'+d.delask).classList.add('show');return}
+  if(d.delno){document.getElementById('c_'+d.delno).classList.remove('show');return}
+  if(d.del){act(async()=>{for(const en of entriesOf(d.del))await api.del(G()+'/entries/'+en.id);await api.del(G()+'/matches/'+d.del)});return}
+  if(d.newseason){F.showSeason=true;F.se={start:today(),end:ymd(new Date(Date.now()+90*864e5)),name:`Temporada ${S.seasons.length+1}`};render();window.scrollTo(0,0);return}
+  if(d.editse){const s=S.seasons.find(x=>x.id===d.editse);F.se={...s};render();window.scrollTo(0,0);return}
+  if(d.cancelse){delete F.se;F.showSeason=false;render();return}
+  if(d.delse){act(()=>api.del(G()+'/seasons/'+d.delse));return}
+  if(d.wa){copyText(tableText(d.wa));return}
+  if(d.copylink){copyText(location.origin+location.pathname+'?g='+S.gid);return}
+  if(d.mkadmin||d.unadmin){const p=player(d.mkadmin||d.unadmin);const ad=new Set(S.group.admins||[]);d.mkadmin?ad.add(p.uid):ad.delete(p.uid);act(()=>api.update(G(),{name:S.group.name,admins:[...ad]}));return}
+  if(d.reset){const p=player(d.reset);act(async()=>{const ad=(S.group.admins||[]).filter(u=>u!==p.uid);if(ad.length!==(S.group.admins||[]).length)await api.update(G(),{name:S.group.name,admins:ad});await api.update(G()+'/players/'+p.id,{uid:null,pinHash:null});flash(`Acceso de ${p.name} reiniciado.`)});return}
+  if(d.delp){act(()=>api.del(G()+'/players/'+d.delp));return}
+  if(d.leave){act(async()=>{await api.del(G()+'/members/'+api.uid);forgetGroup(S.gid);location.href='./'});return}
+});
+function route(){const h=location.hash.slice(1);view=['inicio','partidos','tabla','temporadas','grupo'].includes(h)?h:'inicio';render();}
+addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+// cuenta regresiva de la votación
+setInterval(()=>{let flip=false;for(const el of document.querySelectorAll('[data-cd]')){const left=+el.dataset.cd-Date.now();el.textContent=fmtLeft(left);if(left<=0)flip=true}if(flip&&!(document.activeElement&&document.activeElement.dataset.f))render()},30000);
+
+route();
+(async()=>{
+  try{api=window.F5_FIREBASE?await firebaseApi(window.F5_FIREBASE):demoApi()}
+  catch(e){console.error(e);S.boot=e.message||'No se pudo conectar.';render();return}
+  if(S.gid)openGroup();
+  render();
+})();
+}
+</script>
+</body>
+</html>
